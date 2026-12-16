@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 176" role="img" aria-label="FX Fighter">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2a44"/><stop offset="1" stop-color="#0b0f1a"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#e09a00"/></linearGradient>
+    <linearGradient id="tx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+  </defs>
+  <rect width="700" height="176" rx="40" fill="#0b0f1a"/>
+  <g transform="translate(16 16)">
+    <rect width="144" height="144" rx="32" fill="url(#bg)"/>
+    <g stroke-width="3" stroke-linecap="round">
+      <path d="M0 0" stroke="none"/>
+      <path d="M22 90v-8M22 110v10" stroke="#ff5d6c"/><rect x="15" y="90" width="14" height="20" rx="3" fill="#ff5d6c"/>
+      <path d="M44 66v-10M44 100v14" stroke="#2fd18b"/><rect x="37" y="66" width="14" height="34" rx="3" fill="#2fd18b"/>
+      <path d="M66 46v-10M66 82v12" stroke="#2fd18b"/><rect x="59" y="46" width="14" height="36" rx="3" fill="#2fd18b"/>
+    </g>
+    <path d="M50 120 L112 36" stroke="#ffffff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+    <g transform="rotate(-18 92 78)">
+      <path d="M66 74c0-20 12-32 32-32 18 0 30 10 30 26 0 14-8 24-20 28v10H78v-12c-8-4-12-12-12-20z" fill="url(#gl)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M78 96h30v14H78z" fill="#fff" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M96 60c10 0 18 4 22 12M84 66c-3 5-2 12 4 16" fill="none" stroke="#8a5a00" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M104 28l4-10M118 34l8-6M122 48l10-2" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="190" y="92" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-size="72" font-weight="800" fill="#ffffff" letter-spacing="-1">FX <tspan fill="url(#tx)">Fighter</tspan></text>
+  <text x="192" y="132" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="600" fill="#8b97b5" letter-spacing="1">¥300,000 → ¥20,000,000 · play money only</text>
+</svg>
