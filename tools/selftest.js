@@ -3,7 +3,7 @@
   const out = [], errs = [], P = window.__ps, $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
   window.addEventListener('error', e => errs.push(e.message + ' @' + (e.lineno || '')));
   window.addEventListener('unhandledrejection', e => errs.push('rejection ' + e.reason));
-  const ok = (c, m) => out.push((c ? 'ok   ' : 'FAIL ') + m);
+  let cv0; const ok = (c, m) => out.push((c ? 'ok   ' : 'FAIL ') + m);
   const click = el => { if (!el) throw new Error('missing element'); el.click(); };
   const step = n => { for (let i = 0; i < n; i++) P.handle(P.E.step(P.S)); P.update(); };
   try {
@@ -66,6 +66,7 @@
     ok(getComputedStyle($('#spd')).display === 'none' && P.S.live !== false, 'no speed or pause buttons in the open market'); { P.S.live = true; const px = P.S.v.EUR, ev = P.E.micro(P.S); ok(Array.isArray(ev) && P.S.v.EUR !== px && Math.abs(P.S.v.EUR / px - 1) < 0.001, 'a live tick moves the price a little'); P.S.live = false; }
     { const t0 = P.S.t; P.catchUp(300); ok(P.S.t - t0 >= 290 && $('#dlg').open && $('#dlg-b').textContent.includes('While you were away'), 'catch-up after being away'); $('#dlg').close(); P.S.live = true; }
     { const r = P.E.open(P.S, 'EUR/USD', 1, 2000, 0, 0, 10); if (r.pos) P.E.close(P.S, r.pos.n, 1, 'Closed by you', []); click($('#nav [data-v=profile]')); ok($('#prof').textContent.includes('Total paid') && $('#prof .fbars .fb'), 'profile lists fees by wallet and day'); }
+    { click($('#nav [data-v=trade]')); const n0 = P.U.n; click($('#zoomtools [data-z=in]')); const n1 = P.U.n; click($('#zoomtools [data-z=out]')); click($('#zoomtools [data-z=out]')); const n2 = P.U.n; ok(n1 < n0 && n2 > n1, 'zoom buttons change the number of candles ' + [n0, n1, n2]); cv0 = $('#chart'); cv0.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: 300, clientY: 100, cancelable: true })); ok(P.U.n < n2, 'the wheel zooms in'); P.U.pan = 20; P.draw && P.draw(); click($('#zoomtools [data-z=live]')); ok(P.U.pan === 0, 'Latest jumps back'); click($('#zoomtools [data-z=r]')); ok(!P.U.zn, 'reset clears the zoom'); }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
     click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
     ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;

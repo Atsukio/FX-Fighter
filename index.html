@@ -78,7 +78,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .ticker .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
 .ticker.up .dot{background:var(--up)}.ticker.dn .dot{background:var(--dn)}
 .ticker.real{background:var(--band);color:var(--onband);font-weight:600}.ticker.real .dot{background:var(--onband)}
-canvas{display:block;width:100%;height:330px;touch-action:pan-y}
+canvas{display:block;width:100%;height:330px;touch-action:pan-y;cursor:grab}
 @media(max-width:600px){canvas{height:260px}}
 /* ticket */
 .bs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -276,7 +276,8 @@ body[data-mode=free] #spd{display:none}
         <div class="tools" id="tools" role="toolbar" aria-label="Chart tools">
           <span class="grp"><button data-ct="c">Candles</button><button data-ct="b">Bars</button><button data-ct="l">Line</button><button data-ct="a">Area</button></span><i class="sep"></i>
           <span class="grp"><button data-i="sma">SMA 20</button><button data-i="ema">EMA 50</button><button data-i="bb">Bollinger</button><button data-i="piv">Pivots</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button></span><i class="sep"></i>
-          <span class="grp"><button data-d="h">H-line</button><button data-d="t">Trendline</button><button data-d="x">Clear</button></span><span class="sm mute" id="thint"></span>
+          <span class="grp"><button data-d="h">H-line</button><button data-d="t">Trendline</button><button data-d="x">Clear</button></span><i class="sep"></i>
+          <span class="grp" id="zoomtools"><button data-z="in" aria-label="Zoom in" title="Zoom in (or scroll on the chart)">+</button><button data-z="out" aria-label="Zoom out" title="Zoom out">&minus;</button><button data-z="live" title="Jump to the latest candle">Latest</button><button data-z="r" title="Reset the zoom">Reset</button></span><span class="sm mute" id="thint"></span>
         </div>
         <div class="cwrap"><canvas id="chart" role="img" aria-label="Price chart with indicators"></canvas></div>
       </div>
@@ -691,17 +692,19 @@ function drawChart() {
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
   const all = agg(S.candles[id], M.tf); if (!all.length) return;
-  const C = colors(), up = C.up, dn = C.dn, maxN = Math.max(24, Math.min(150, Math.floor((w - 72) / 6))), n = Math.min(all.length, maxN), off = all.length - n, cs = all.slice(off);
+  const C = colors(), up = C.up, dn = C.dn, maxN = Math.max(24, Math.min(150, Math.floor((w - 72) / 6))), zk = id + '|' + M.tf; if (U.zk !== zk) { U.zk = zk; U.zn = 0; U.pan = 0; }
+  const cap = Math.min(all.length, 400), n = Math.max(Math.min(12, cap), Math.min(cap, U.zn || maxN)), pan = Math.max(0, Math.min(all.length - n, U.pan || 0)), end = all.length - pan, off = end - n, cs = all.slice(off, end);
+  U.pan = pan; U.maxN = maxN; U.cap = cap; U.n = n; U.off = off; U.len = all.length;
   const closes = all.map(c => c[4]), q = E.quote(S, id), I = {};
   if (M.ind.sma) I.sma = sma(closes, 20); if (M.ind.ema) I.ema = ema(closes, 50); if (M.ind.bb) I.bb = bands(closes, 20, 2);
   if (M.ind.rsi) I.rsi = rsi(closes); if (M.ind.macd) I.macd = macd(closes);
-  const vis = a => a.slice(off);
+  const vis = a => a.slice(off, end);
   // pivot points from the previous day's high, low and close
   let piv = null; const raw = S.candles[id], day = Math.floor(raw[raw.length - 1][0] / 96), pd = raw.filter(c => Math.floor(c[0] / 96) === day - 1);
   if (M.ind.piv && pd.length > 48) { const hh = Math.max(...pd.map(c => c[2])), ll = Math.min(...pd.map(c => c[3])), P = (hh + ll + pd[pd.length - 1][4]) / 3; piv = [['R2', P + hh - ll], ['R1', 2 * P - ll], ['P', P], ['S1', 2 * P - hh], ['S2', P - hh + ll]]; }
   // layout
   const L = 6, R = 68, T = 44, B = 20, mainB = h - B - subs * SUBH, ph = mainB - T - 8, pw = w - L - R, bw = pw / n, X = i => L + bw * (i + 0.5);
-  let lo = Math.min(...cs.map(c => c[3]), q.bid), hi = Math.max(...cs.map(c => c[2]), q.ask);
+  let lo = Math.min(...cs.map(c => c[3]), ...(pan ? [] : [q.bid])), hi = Math.max(...cs.map(c => c[2]), ...(pan ? [] : [q.ask]));
   for (const k of ['sma', 'ema']) if (I[k]) for (const v of vis(I[k])) if (v === v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (I.bb) for (const k of [1, 2]) for (const v of vis(I.bb[k])) if (v === v) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const span0 = hi - lo || hi * 0.001, lines = [], dr = M.draw[id] || [];
@@ -734,7 +737,7 @@ function drawChart() {
     cx.strokeStyle = BLUE; cx.lineWidth = 2; cx.stroke(); cx.lineWidth = 1;
   } else cs.forEach((c, i) => { const x = X(i), col = c[4] >= c[1] ? up : dn; cx.strokeStyle = col; cx.fillStyle = col;
     cx.beginPath(); cx.moveTo(x, Y(c[2])); cx.lineTo(x, Y(c[3])); if (M.ct === 'b') { cx.moveTo(x - bw * 0.4, Y(c[1])); cx.lineTo(x, Y(c[1])); cx.moveTo(x, Y(c[4])); cx.lineTo(x + bw * 0.4, Y(c[4])); } cx.stroke();
-    if (M.ct === 'c') { const y1 = Y(c[1]), y2 = Y(c[4]); cx.fillRect(x - Math.max(1, bw * 0.34), Math.min(y1, y2), Math.max(2, bw * 0.68), Math.max(1.5, Math.abs(y1 - y2))); } });
+    if (M.ct === 'c') { const y1 = Y(c[1]), y2 = Y(c[4]); cx.fillRect(x - Math.max(1, Math.min(14, bw * 0.34)), Math.min(y1, y2), Math.max(2, Math.min(28, bw * 0.68)), Math.max(1.5, Math.abs(y1 - y2))); } });
   if (I.sma) trace(vis(I.sma), GOLD, 1.6); if (I.ema) trace(vis(I.ema), BLUE, 1.6);
   // bid and ask, as on a trading terminal
   if (Y(q.bid) - Y(q.ask) > 5) for (const [v, col, tx] of [[q.ask, up, 'ask'], [q.bid, dn, 'bid']]) { cx.strokeStyle = col; cx.globalAlpha = 0.5; cx.setLineDash([2, 3]); cx.beginPath(); cx.moveTo(L, Y(v)); cx.lineTo(w - R, Y(v)); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1; }
@@ -779,6 +782,27 @@ function drawChart() {
   if (I.sma) leg('SMA 20 ' + f(I.sma[off + k]), GOLD); if (I.ema) leg('EMA 50 ' + f(I.ema[off + k]), BLUE); if (I.bb) leg('BB 20 2  ' + f(I.bb[2][off + k]) + ' / ' + f(I.bb[1][off + k]), VIOLET);
   if (!Object.values(I).length && !piv) { cx.fillStyle = C.axis; cx.fillText('Add indicators and drawing tools from the bar above', L + 6, 31); }
 }
+// zoom and pan: wheel or pinch to zoom, drag to move back in time, buttons below
+const zoomTo = (n2, f) => {                                      // f: fraction of the plot width to keep still (1 = the latest candle)
+  const n = U.n || U.maxN || 60, cap = U.cap || 150; n2 = Math.round(Math.max(Math.min(12, cap), Math.min(cap, n2)));
+  U.pan = Math.max(0, Math.round((U.len || 0) - (U.off || 0) - f * n - (1 - f) * n2)); U.zn = n2; drawChart();
+};
+const zoomBy = (k, f = 1) => { const n = U.n || U.maxN || 60; zoomTo(n * k, f); };
+cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(), pw = r.width - 74, f = Math.max(0, Math.min(1, (e.clientX - r.left - 6) / pw)); zoomBy(e.deltaY < 0 ? 0.85 : 1 / 0.85, f); }, { passive: false });
+const ptrs = new Map(); let drag = null, pinch = 0;
+cv.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; }
+  else if (!U.tool) { drag = { x: e.clientX, pan: U.pan || 0, moved: false }; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 0) { zoomBy(pinch / d, 0.5); pinch = d; } return; }
+  if (drag && G) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) { drag.moved = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } if (drag.moved) { U.pan = Math.max(0, drag.pan + Math.round(dx / G.bw)); drawChart(); } }
+});
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; drag = null; });
+$('#zoomtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const z = b.dataset.z;
+  if (z === 'in') zoomBy(0.7); else if (z === 'out') zoomBy(1 / 0.7); else if (z === 'live') { U.pan = 0; drawChart(); } else { U.zn = 0; U.pan = 0; drawChart(); } });
 const hoverOf = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointermove', e => { [U.hx, U.hy] = hoverOf(e); drawChart(); });
 cv.addEventListener('pointerleave', () => { U.hx = U.hy = null; drawChart(); });

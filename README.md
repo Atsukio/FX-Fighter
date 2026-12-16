@@ -33,7 +33,7 @@ It is an original game and uses none of the original series' artwork or assets.
 
 | | |
 |---|---|
-| **Terminal chart** | Candles, bars, line and area. SMA 20, EMA 50, Bollinger bands, pivots, RSI and MACD. Horizontal and trend line drawing tools, bid/ask lines, position and order lines with live P&L. Fine grid like MT5 and TradingView. |
+| **Terminal chart** | Candles, bars, line and area. SMA 20, EMA 50, Bollinger bands, pivots, RSI and MACD. Horizontal and trend line drawing tools, bid/ask lines, position and order lines with live P&L. Fine grid like MT5 and TradingView. Zoom with the mouse wheel, pinch or the + and - buttons, and drag to look back in time. |
 | **Made-up coins** | New fictional coins are listed as you play, each following the life story of a famous kind of crypto tale (never a real coin): a sleeper where nothing happens for ages, a meme rocket that goes to the moon, a rug pull, a "guaranteed returns" scheme, a game-token bridge hack, an exchange-token collapse, a fast chain that stumbles. Whispers can arrive early and a post-mortem tells you afterwards what kind of story it was. |
 | **Market Watch** | 9 forex pairs and 4 real coins (plus any made-up listings) with sparklines, session pills (Sydney, Tokyo, London, New York) and session-based volatility. |
 | **Orders** | Market and wait-for-price orders, stop loss, take profit, partial close, margin-call price shown before you trade. |
