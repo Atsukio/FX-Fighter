@@ -29,7 +29,24 @@
     ok($('#lbody').textContent.includes('EUR/USD'), 'position listed'); step(3);
     ok(/[+-]¥/.test($('[data-pl]').textContent), 'live P&L ' + $('[data-pl]').textContent);
     click($('#lbody [data-a=edit]')); ok(!!$('#lbody [data-e=sl]'), 'edit stops opens'); click($('#lbody [data-a=save]'));
-    click($('#lbody [data-a=close]')); ok(P.S.pos.length === 0 && P.S.hist.length === 1, 'closed from list');
+    const narrowUI = innerWidth <= 700, cb = $('#lbody [data-a=close]');
+    click(cb); if (narrowUI) { ok(P.S.pos.length === 1 && cb.classList.contains('arm'), 'phone: first tap on Close only arms it'); click(cb); }
+    ok(P.S.pos.length === 0 && P.S.hist.length === 1, 'closed from list');
+    // bottom bar, order sheet and bulk close
+    if (innerWidth < 820) {
+      ok(getComputedStyle($('#qbar')).display !== 'none' && getComputedStyle($('#ticket')).display === 'none', 'phone: bottom bar shown, ticket hidden until opened');
+      click($('#qsell')); ok(document.body.classList.contains('sh-t') && getComputedStyle($('#ticket')).display !== 'none' && $('#ticket').dataset.side === 'sell', 'phone: Sell opens the order sheet on the Sell side');
+      click($('#sidesw [data-sd=buy]')); ok($('#ticket').dataset.side === 'buy', 'side switch');
+      click($('#buy')); ok(P.S.pos.length === 1 && !document.body.classList.contains('sh-t'), 'phone: trade from sheet closes it');
+      ok(/1 open/.test($('#qpn').textContent) && /[+-]¥/.test($('#qpl').textContent), 'bar shows open count and profit: ' + $('#qpn').textContent + ' ' + $('#qpl').textContent);
+      $('#onetap').checked = true; click($('#qbuy')); ok(P.S.pos.length === 2 && !document.body.classList.contains('sh-t'), 'one-tap trades at once'); $('#onetap').checked = false;
+      click($('#qpos')); ok(document.body.classList.contains('sh-p') && getComputedStyle($('#lists')).display !== 'none', 'positions sheet opens');
+      const tr0 = $('#lbody .tbl.pos tr[data-n]'); if (narrowUI) { click(tr0.querySelector('td')); ok(tr0.classList.contains('ex'), 'tapping a row expands its details'); }
+    } else { click($('#buy')); click($('#buy')); }
+    ok($('#lbody [data-b=all]') && P.S.pos.length === 2, 'bulk buttons shown with 2 trades');
+    click($('#lbody [data-b=all]')); ok($('#dlg').open && /Close all 2/.test($('#dlg-b').textContent), 'close all asks first'); click($('#dlg-b [data-d=bulk]'));
+    ok(P.S.pos.length === 0 && P.S.hist.length === 3, 'close all closed both'); if (document.body.classList.contains('sh-p')) click($('#sbk'));
+    ok(!document.body.classList.contains('sh-p'), 'backdrop closes the sheet');
     // waiting order
     click($('#ordt [data-o=w]')); $('#at').value = (P.E.mid(P.S, 'EUR/USD') * 0.995).toFixed(5); click($('#sell')); ok(P.S.orders.length === 1, 'waiting order placed'); click($('#ordt [data-o=m]'));
     click($('#ltabs [data-l=ord]')); click($('#lbody [data-a=cancel]')); ok(P.S.orders.length === 0, 'order cancelled');

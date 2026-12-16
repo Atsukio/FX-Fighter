@@ -7,3 +7,9 @@
   for (let i = 0; i < 120; i++) P.handle(P.E.step(P.S));
   $('#buy').click(); for (let i = 0; i < 30; i++) P.handle(P.E.step(P.S)); P.update();
 })();
+// ?shot&sheet opens the order sheet; ?shot&pos opens the trades sheet (phone layout)
+(function () {
+  const $ = q => document.querySelector(q), s = location.search;
+  if (/sheet/.test(s) && $('#qbuy')) $('#qbuy').click();
+  if (/pos/.test(s) && $('#qpos')) { $('#buy').click(); $('#qpos').click(); const r = $('#lbody .tbl.pos tr[data-n]'); if (r && /exp/.test(s)) r.classList.add('ex'); }
+})();
