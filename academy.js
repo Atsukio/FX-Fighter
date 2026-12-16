@@ -210,6 +210,7 @@
 
   const g = (t, d) => ({ t, d });
   const glossary = [
+    g('Rug pull', 'A crypto scam: the team pumps a coin, then pulls the money out and disappears, leaving the price near zero.'), g('Ponzi scheme', 'Old investors are paid with new investors\' money and promised steady, guaranteed returns. It collapses when new money stops coming.'), g('Pump and dump', 'Hyping a coin to push the price up, then selling to the people who bought the hype.'), g('Bridge hack', 'Thieves drain the link that moves coins between blockchains. It has caused some of the largest crypto thefts.'), g('Insider trading', 'Trading on important news before the public hears it. Illegal in regulated markets and a reason to be careful with whispers.'),
     g('Ask', 'The price you pay to buy.'), g('Bid', 'The price you get when you sell.'), g('Spread', 'The gap between bid and ask. A cost on every trade.'),
     g('Pip', 'The standard unit of price movement: 0.0001 for most pairs, 0.01 for yen pairs.'), g('Lot', 'A trade size. A standard lot is 100,000 units, a mini 10,000 and a micro 1,000.'),
     g('Base currency', 'The first currency in a pair. The price is the cost of one unit of it.'), g('Quote currency', 'The second currency in a pair, in which the price is measured.'),
