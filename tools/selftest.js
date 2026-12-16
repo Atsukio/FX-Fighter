@@ -55,6 +55,9 @@
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // replays
+    { let n = 0; while (P.S.stories.length < 6 && n++ < 6000) P.handle(P.E.step(P.S)); click($('#nav [data-v=news]')); ok($$('#newsv .story').length >= 4, 'news page lists stories (' + $$('#newsv .story').length + ')');
+      ok(/This run/.test($('#newsv').textContent), 'news shows the run world'); click($('#newsv [data-th]')); ok(!!$('#newsv .cm') || /No comments yet/.test($('#newsv').textContent), 'a discussion opens');
+      click($('#newsv [data-f=scam]')); ok($$('#newsv .story').every(x => /Scam/.test(x.textContent)), 'filter works'); click($('#newsv [data-f=all]')); click($('#nav [data-v=trade]')); }
     { click($('#tourbtn')); ok(!!$('.tour') && $('.tour h3').textContent === 'Your goal', 'tour opens on the goal step');
       let n = 0; while ($('.tour') && n++ < 20) { const sp = $('.tour .spot').getBoundingClientRect(); ok(sp.width > 0 && sp.height > 0, 'tour spotlight has size: ' + $('.tour h3').textContent); click($('.tour [data-t=next]')); }
       ok(!$('.tour') && n >= 8, 'tour walked ' + n + ' steps and closed'); }

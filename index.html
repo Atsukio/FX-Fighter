@@ -232,6 +232,14 @@ input,select{border-radius:4px}input:focus,select:focus{border-color:var(--chees
 dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour .tip{border-radius:8px}.tour .spot{border-radius:6px}
 .stats24{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:2px 2px 8px}.stats24 b{display:block;color:var(--ink);font-weight:500;font-size:13px}
 .themebtn{min-width:36px;padding-inline:8px}
+.nbadge{font-style:normal;background:var(--cheese);color:#181a20;border-radius:9px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:5px}
+.story{margin-bottom:10px}.story h3{font-size:16px;line-height:1.3;margin:6px 0 4px}.story .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.tag.c-news{background:#4f8fd32a;color:#6aa9f0}.tag.c-rumour,.tag.c-fomo{background:#fcd53524;color:var(--cheese)}.tag.c-conspiracy{background:#8b6fd32a;color:#a68cf0}.tag.c-bullrun{background:var(--upbg);color:var(--up)}.tag.c-bearrun,.tag.c-scam{background:var(--dnbg);color:var(--dn)}
+.verdict{font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px}.verdict.up{background:var(--upbg)}.verdict.dn{background:var(--dnbg)}.verdict.z{background:var(--panel2);color:var(--mute)}.verdict.live{background:var(--panel2);color:var(--cheese)}
+.srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.mood{height:6px;background:var(--dn);border-radius:3px;overflow:hidden;width:90px}.mood i{display:block;height:100%;background:var(--up)}
+.cm{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;animation:fadein .3s}.cm.re{margin-left:28px}.cm b{font-weight:600}.cm .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.cm .tg{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px}.cm .lk{color:var(--mute);font-size:12px;margin-top:2px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 12px;border-radius:4px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}.legend button[aria-pressed=true]{color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
 </style>
 </head>
 <body>
@@ -239,7 +247,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
   <div class="bar">
     <a class="brand" href="#trade" aria-label="FX Fighter"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#1c2130"/><path d="M9 23V9.5h7.5M9 16h6M18.5 9.5 25 23M25 9.5 18.5 23" fill="none" stroke="#ffcc2e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>FX Fighter</a>
     <nav id="nav" role="tablist" aria-label="Sections">
-      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
+      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
     </nav>
     <div class="nw"><small>Net worth · goal ¥20,000,000</small><b id="nw" class="num">¥300,000</b><div class="quest" role="img" aria-label="Progress to the 20 million yen goal" id="quest"><i id="qb"></i></div></div>
   </div>
@@ -310,6 +318,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
   </div>
 </section>
 
+<section id="v-news" class="view"><h1 class="h1 disp">News</h1><div id="newsv"></div></section>
 <section id="v-replays" class="view"><h1 class="h1 disp">Historic replays</h1>
   <p class="lead">Trade through real market moments with the real sequence of headlines. Prices start at the actual levels of the day. Moves are rounded and compressed, so treat them as simplified, not tick data. Each replay starts you fresh with the same wallets.</p>
   <div class="cards" id="rcards"></div></section>
@@ -391,6 +400,7 @@ function handle(ev) {
       if (n.wire) toast((n.kind === 'leak' ? '🤫 ' : '📰 ') + n.src + ': ' + n.text, n.kind === 'leak' ? 'gold' : '', 5500);
       else if (n.real || n.big) { toast((n.up ? '▲ ' : '▼ ') + n.text, n.real ? 'gold' : '', n.real ? 7000 : 4500); if (speed() > 1) setSpeed(n.real ? 1 : 3, true); }
     } else if (e.k === 'close') { if (e.h && e.h.why !== 'Closed by you') toast(e.h.id + ' ' + e.h.why.toLowerCase() + ': ' + sgn(e.h.gain, 2), e.h.gain >= 0 ? 'good' : 'bad'); }
+    else if (e.k === 'story') { if (e.st === 'new' && M.view !== 'news') { U.unread = (U.unread || 0) + 1; badge(); } if (M.view === 'news') U.nsig = ''; }
     else if (e.k === 'halt') { toast('⛔ ' + e.id + ' trading halted. You cannot open trades on it for a while.', 'bad', 6000); U.sig = ''; buildChips(); }
     else if (e.k === 'resume') { toast('✅ ' + e.id + ' has reopened', 'good'); U.sig = ''; buildChips(); }
     else if (e.k === 'list' || e.k === 'delist') { U.sig = ''; buildChips(); renderTrade(); }
@@ -422,13 +432,13 @@ function go(v) {
   M.view = v; U.edit = null;
   for (const el of $$('.view')) el.classList.toggle('on', el.id === 'v-' + v);
   for (const b of $$('#nav button')) b.setAttribute('aria-selected', b.dataset.v === v);
-  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy();
+  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy();
   else if (v === 'insights') renderInsights(); else renderProfile();
   history.replaceState(null, '', '#' + v); scrollTo(0, 0); update();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'replays', 'academy', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
 
 function setSpeed(i, quiet) {
   M.speed = i; for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
@@ -825,6 +835,28 @@ function renderAcct() {
   if (w !== 'op') { const i = $('#lvl i'); const p = a.used ? Math.min(100, (a.level - 0.5) / 2.5 * 100) : 100; i.style.width = Math.max(2, p) + '%'; i.style.background = a.level < 0.8 ? 'var(--dn)' : a.level < 1.5 ? 'var(--cheese)' : 'var(--up)'; }
 }
 
+// ---------- news: rumours, conspiracies, runs, FOMO and scams ----------
+const badge = () => { const b = $('#nbadge'); b.hidden = !U.unread || M.view === 'news'; b.textContent = U.unread > 9 ? '9+' : U.unread; };
+const NOTE = { news: 'Reported headline. News is usually real, but it does not always move prices.', rumour: 'Unconfirmed. Rumours are true about half the time and may or may not move prices.', conspiracy: 'Claims without proof. Most do nothing, and a few shake nervous traders.', bullrun: 'A rally. It may be real buying or a pumped-up fake.', bearrun: 'A sell-off. It may be real selling or fake fear.', fomo: 'Fear of missing out: crowds chasing a move that has already happened.', scam: 'Someone is after your money. Scams rarely move prices.' };
+function renderNews() {
+  const th = E.theme(S), f = U.nf || 'all', open = U.nopen = U.nopen || {};
+  const list = S.stories.filter(x => f === 'all' || x.cat === f);
+  const vis = st => st.thread.filter(c => c.after ? st.st === 'done' : c.t <= S.t);
+  const mood = cs => { const u = cs.filter(c => c.s > 0).length, d = cs.filter(c => c.s < 0).length; return u + d ? Math.round(u / (u + d) * 100) : 50; };
+  const cmt = (st, c, i) => { const u = S.users[c.u] || { n: '?', k: 'newbie', h: 0 }, done = st.st === 'done', tag = u.k === 'veteran' ? 'Pro' : done && u.k === 'scammer' ? 'Flagged' : done && u.k === 'insider' ? 'Insider?' : '';
+    return '<div class="cm' + (c.re != null ? ' re' : '') + '"><span class="av" style="background:hsl(' + u.h + ' 50% 42%)">' + u.n[0].toUpperCase() + '</span><div><b>' + u.n + '</b>' + (tag ? '<span class="tg">' + tag + '</span>' : '') + (c.s ? ' <span class="' + (c.s > 0 ? 'up' : 'dn') + '">' + (c.s > 0 ? '▲' : '▼') + '</span>' : '') + ' <span class="mute sm">' + E.when(c.after ? st.t + 60 : c.t) + '</span><div>' + c.x + '</div><div class="lk">♥ ' + c.l + '</div></div></div>'; };
+  $('#newsv').innerHTML = (th ? '<div class="card"><h3>This run\'s world: ' + th.name + '</h3><p class="sm">' + th.blurb + '</p><p class="sm mute" style="margin:0">Every game has its own mood, its own cast of commenters and its own stories. Some stories move prices, some do nothing, and some are lies. Nobody tells you which until later, so treat everything as unconfirmed.</p></div>' : '') +
+    '<div class="legend" id="nfl">' + [['all', 'All']].concat(Object.entries(E.CATS)).map(([k, v]) => '<button data-f="' + k + '" aria-pressed="' + (f === k) + '">' + v + '</button>').join('') + '</div>' +
+    (list.length ? list.map(st => { const cs = vis(st), o = !!open[st.id], pr = E.pairOf(st.c), mv = st.moved;
+      return '<article class="card story"><div class="meta"><span class="tag c-' + st.cat + '">' + E.CATS[st.cat] + '</span><span>' + st.src + '</span><span>' + E.when(st.t) + '</span>' + (st.st === 'done' ? '<span class="verdict ' + (st.tone === 'up' ? 'up' : st.tone === 'dn' ? 'dn' : 'z') + '">' + st.out + '</span>' : '<span class="verdict live">UNCONFIRMED</span>') + '</div><h3>' + st.head + '</h3><p class="sm mute" style="margin:0">' + st.body + '</p>' +
+        (st.st === 'done' ? '<div class="ex"><b>What happened.</b> ' + (st.note || NOTE[st.cat]) + (mv != null ? ' Market moved: <b class="' + cl(mv) + '">' + (mv >= 0 ? '+' : '') + nf(mv, 2) + '%</b> since the story broke' + (Math.abs(mv) < 0.3 ? ' (barely at all)' : '') + '.' : '') + '</div>' : '<p class="sm mute" style="margin:8px 0 0">' + NOTE[st.cat] + ' It could move the market, or it might do nothing.</p>') +
+        '<div class="srow"><button class="btn sm alt" data-th="' + st.id + '">' + (o ? 'Hide' : 'Discussion') + ' (' + cs.length + ')</button><button class="btn sm alt" data-trade="' + pr + '">Open ' + pr + '</button><span class="sm mute">Chat mood</span><span class="mood" title="' + mood(cs) + '% bullish"><i style="width:' + mood(cs) + '%"></i></span><span class="sm mute">' + mood(cs) + '% bullish</span></div>' + (o ? cs.map((c, i) => cmt(st, c, i)).join('') || '<p class="sm mute">No comments yet.</p>' : '') + '</article>'; }).join('') : '<div class="empty">No stories yet. Let the market run for a while and the news will start to flow.</div>');
+  U.nsig = S.stories.length + ':' + (S.stories[0] ? S.stories[0].id : 0) + ':' + S.stories.filter(x => x.st === 'done').length + ':' + f + ':' + (S.t >> 5); U.unread = 0; badge();
+}
+$('#newsv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) { U.nf = b.dataset.f; renderNews(); } else if (b.dataset.th) { const id = b.dataset.th; U.nopen = U.nopen || {}; U.nopen[id] = !U.nopen[id]; renderNews(); }
+  else if (b.dataset.trade) { const id = b.dataset.trade; if (E.allowed(S, id) && INS[id]) { M.w = INS[id].a; M.sel[M.w] = id; go('trade'); } else toast('That market is not trading right now', 'bad'); } });
+
 // ---------- replays ----------
 const REPLAY_ORDER = SC.list.slice().sort(() => Math.random() - 0.5);   // never in date order, so the order gives nothing away
 function renderReplays() {
@@ -912,6 +944,7 @@ function loop() {
   acc += Math.min(dt, 1) * M.speed; let n = Math.floor(acc); acc -= n; n = Math.min(n, 40); if (!n) return;
   for (let i = 0; i < n; i++) { const ev = E.step(S); if (ev.length) handle(ev); if (S.bust) break; }
   update(); if (M.view === 'insights' && S.t % 30 < n) renderInsights();
+  if (M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
 }
 setInterval(loop, 200);
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) save(); });
@@ -972,7 +1005,7 @@ if (!M.seen) {
 }
 const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
-const v0 = location.hash.slice(1); go(['trade', 'replays', 'academy', 'insights', 'profile'].includes(v0) ? v0 : M.view);
+const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
 window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save };
 if (wantTest) { const sc = document.createElement('script'); sc.src = location.search.includes('shot') ? 'tools/shot.js' : 'tools/selftest.js'; document.body.append(sc); }
