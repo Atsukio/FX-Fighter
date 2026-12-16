@@ -32,6 +32,7 @@
     const narrowUI = innerWidth <= 700, cb = $('#lbody [data-a=close]');
     click(cb); if (narrowUI) { ok(P.S.pos.length === 1 && cb.classList.contains('arm'), 'phone: first tap on Close only arms it'); click(cb); }
     ok(P.S.pos.length === 0 && P.S.hist.length === 1, 'closed from list');
+    if (innerWidth >= 1180) { ok($$('#bk-a .bkr').length === 10 && $$('#bk-b .bkr').length === 10 && /\d/.test($('#bk-m').textContent), 'order book ladder shown'); ok($('#lists').getBoundingClientRect().top >= $('.ctr').getBoundingClientRect().bottom - 2, 'trades list spans below the chart column'); }
     // bottom bar, order sheet and bulk close
     if (innerWidth < 820) {
       ok(getComputedStyle($('#qbar')).display !== 'none' && getComputedStyle($('#ticket')).display === 'none', 'phone: bottom bar shown, ticket hidden until opened');

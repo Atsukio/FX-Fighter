@@ -79,7 +79,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .ticker.up .dot{background:var(--up)}.ticker.dn .dot{background:var(--dn)}
 .ticker.real{background:var(--band);color:var(--onband);font-weight:600}.ticker.real .dot{background:var(--onband)}
 canvas{display:block;width:100%;height:330px;touch-action:pan-y;cursor:grab}
-@media(max-width:600px){canvas{height:260px}}
+@media(max-width:600px){canvas{height:260px}.ch-head .nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;width:100%}.ch-head .nm span:first-child{flex:1 0 100%;font-size:15px;color:var(--mute);margin:0}.ch-head .nm #ch-p{font-size:34px;line-height:1.1;margin:0}.ch-head .nm #ch-c{font-size:14px;margin:0}.stats24{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px 10px}}
 /* ticket */
 .bs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bs button{border-radius:14px;padding:10px;color:#fff;text-align:center;min-height:64px}
@@ -163,7 +163,19 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .watch td{padding:3px 4px;text-align:right;border-top:1px solid var(--line);line-height:1.25}.watch th:first-child,.watch td:first-child{text-align:left}
 .sym{font-weight:700;min-height:40px;padding:0 8px;border-radius:8px;text-align:left;width:100%}.sym[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
 .watch svg{width:56px;height:18px;display:block;margin:2px 0 0 auto}.watch polyline{fill:none;stroke:var(--mute);stroke-width:1.5}
-@media(min-width:1180px){.grid{grid-template-columns:270px minmax(0,1fr) 350px}.watch{display:block}.chips{display:none}}
+.book{display:none}
+@media(min-width:1180px){
+ .grid{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-areas:"book ctr watch" "book ctr side" "lists lists lists";align-items:start}
+ .main{display:contents}.ctr{grid-area:ctr;display:flex;flex-direction:column;gap:12px;min-width:0}
+ .book{display:block;grid-area:book}.watch{display:block;grid-area:watch}.side{grid-area:side;display:flex;flex-direction:column;gap:12px}.lists{grid-area:lists}
+ .chips{display:none}
+}
+.book{padding:10px 8px}.bkh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}.bkh h3{margin:0}
+.bkc,.bkr{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:4px;padding:1px 4px;font-size:12px}.bkc{color:var(--mute);padding-bottom:4px}.bkc span:nth-child(n+2),.bkr span:nth-child(n+2){text-align:right}
+.bkr{position:relative;font-variant-numeric:tabular-nums;line-height:20px}.bkr i{position:absolute;right:0;top:0;bottom:0;opacity:.16;z-index:0}.bkr span{position:relative;z-index:1}
+.bkr.a i{background:var(--dn)}.bkr.b i{background:var(--up)}.bkr.a span:first-child{color:var(--dn)}.bkr.b span:first-child{color:var(--up)}
+.bkm{display:flex;align-items:baseline;gap:8px;padding:6px 4px;font:600 17px Inter,sans-serif;border-block:1px solid var(--line);margin:3px 0}.bkm small{font-size:12px;color:var(--mute);font-weight:400}
+.bkn{margin:8px 4px 0;font-size:11px}
 .tbl{font-size:14px}.tbl th{font-size:12px;color:var(--mute);text-align:right;padding:6px 8px;font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td{padding:8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl th:first-child,.tbl td:first-child{text-align:left}.tbl .pl{font-weight:700}.tbl .acts{display:flex;gap:6px;justify-content:flex-end}.tbl .editr td{padding:0 0 8px}
@@ -334,8 +346,9 @@ body[data-mode=free] #spd{display:none}
 <section id="v-trade" class="view">
   <div class="wallets" id="wallets"></div>
   <div class="grid">
+    <aside class="card book" id="book" aria-label="Simulated order book"><div class="bkh"><h3>Order book</h3><span class="sm mute">simulated</span></div><div class="bkc"><span>Price</span><span>Amount</span><span>Total</span></div><div id="bk-a"></div><div class="bkm" id="bk-m"></div><div id="bk-b"></div><p class="sm mute bkn">Depth is simulated for the look of it. Your orders fill at the bid or ask shown, whatever the size.</p></aside>
     <aside class="card watch" id="watchc"><h3>Market watch</h3><table id="watch"><thead><tr><th>Symbol</th><th>Bid / Ask</th><th>Day</th></tr></thead><tbody></tbody></table></aside>
-    <div class="main">
+    <div class="main"><div class="ctr">
       <div class="chips scroll" id="chips" role="group" aria-label="Markets"></div>
       <div class="card chartc">
         <div class="ctop"><div class="ch-head"><div class="nm"><span style="margin:0" id="ch-n"></span><span id="ch-p" class="num"></span><span id="ch-c" class="sm num"></span></div>
@@ -365,6 +378,7 @@ body[data-mode=free] #spd{display:none}
         </div>
         <div class="calc" id="calc"></div>
         <div class="err" id="tk-err" role="alert"></div>
+      </div>
       </div>
       <div class="card lists" id="lists">
         <div class="sxr"><b>Trades</b><button class="sx" data-sheet="x" aria-label="Close trades">&times;</button></div>
@@ -413,8 +427,8 @@ body[data-mode=free] #spd{display:none}
 <div id="sbk"></div>
 <div id="qbar" role="toolbar" aria-label="Quick trade">
   <button id="qpos" class="qp" aria-label="Open positions"><b id="qpn">0 open</b><span id="qpl" class="num"></span><small id="qpm"></small></button>
-  <button id="qsell" class="qs"><small>Sell</small><b id="qs-p" class="num"></b></button>
-  <button id="qbuy" class="qb"><small>Buy</small><b id="qb-p" class="num"></b></button>
+  <button id="qsell" class="qs"><b>Sell</b></button>
+  <button id="qbuy" class="qb"><b>Buy</b></button>
   <button id="qopt" class="qo" hidden>Choose an option</button>
 </div>
 <div id="toasts" aria-live="polite"></div>
@@ -979,7 +993,20 @@ function update() {
 function qbarUpdate(id, q) {
   const ac = E.account(S, M.w); $('#qpn').textContent = ac.n + ' open'; const l = $('#qpl'); l.textContent = ac.n ? sgn(ac.open, 0) : '-'; l.className = 'num ' + (ac.n ? cl(ac.open) : 'mute');
   $('#qpm').textContent = M.w !== 'op' && ac.used ? 'Margin ' + nf(ac.level * 100) + '%' : (S.orders.some(o => o.a === M.w) ? S.orders.filter(o => o.a === M.w).length + ' waiting' : 'Trades');
-  if (M.w !== 'op') { $('#qs-p').textContent = fpx(id, q.bid); $('#qb-p').textContent = fpx(id, q.ask); }
+  const pe = $('#ch-p'); if (pe) pe.className = 'num ' + cl(dayChg(id));
+  renderBook(id, q);
+}
+// simulated depth ladder (looks like an exchange order book; fills still happen at bid/ask)
+function renderBook(id, q) {
+  const bk = $('#book'); if (!bk || !bk.offsetParent || M.w === 'op') return;
+  const i = INS[id], step = Math.max(i.pip || 0, q.mid * 0.00002) * (i.kind === 'fx' ? 1 : 3), N = 10, lot = i.lot || 1, sec = Math.floor(Date.now() / 1000);
+  const rnd = (k) => { const x = Math.sin((k + 1) * 12.9898 + id.length * 78.233 + (sec >> 1) * 0.37) * 43758.5453; return x - Math.floor(x); };
+  const rows = (side, p0, dirn) => { let cum = 0; const r = []; for (let k = 0; k < N; k++) { const a = Math.round((0.3 + rnd(k * 2 + side) * 1.4) * (1 + k * 0.12) * 40) * lot * (i.kind === 'fx' ? 1000 : 1) / (i.kind === 'fx' ? 1 : 1000); cum += a; r.push({ p: p0 + dirn * k * step, a, c: cum }); } return r; };
+  const A = rows(1, q.ask, 1), B = rows(2, q.bid, -1), mx = Math.max(A[N - 1].c, B[N - 1].c);
+  const K = v => v >= 1e6 ? nf(v / 1e6, 2) + 'M' : v >= 1e3 ? nf(v / 1e3, 2) + 'K' : nf(v, v < 10 ? 3 : 0);
+  const row = (r, c) => '<div class="bkr ' + c + '"><i style="width:' + (r.c / mx * 100) + '%"></i><span>' + fpx(id, r.p) + '</span><span>' + K(r.a) + '</span><span>' + K(r.c) + '</span></div>';
+  $('#bk-a').innerHTML = A.slice().reverse().map(r => row(r, 'a')).join(''); $('#bk-b').innerHTML = B.map(r => row(r, 'b')).join('');
+  const d = dayChg(id); $('#bk-m').innerHTML = '<span class="' + cl(d) + '">' + fpx(id, q.mid) + '</span><small>Spread ' + (i.kind === 'fx' ? nf(q.spr / i.pip, 1) + ' pips' : nf(q.spr / q.mid * 100, 3) + '%') + '</small>';
 }
 function renderAcct() {
   const el = $('#acct'), w = M.w, a = E.account(S, w);
