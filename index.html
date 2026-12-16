@@ -211,7 +211,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
  .ticket .calc{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;margin-top:10px}.ticket .calc div{gap:8px}
 }
 }.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
-.tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}.tbl td small{display:inline;font-size:12px;color:var(--mute)}.tbl .liqv{color:#f5a300;font-weight:600}.tbl .dn small,.tbl .up small{color:inherit;opacity:.8}
+.tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}.info{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--mute);border-radius:50%;font:600 10px Inter,sans-serif;color:var(--mute);cursor:help;position:relative;vertical-align:middle;font-style:normal}.info:hover,.info:focus{color:var(--ink);border-color:var(--ink);outline:0}.infotip{position:fixed;z-index:70;width:230px;padding:8px 10px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:400 12px/1.4 Inter,sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}.tbl td small{display:inline;font-size:12px;color:var(--mute)}.tbl .liqv{color:#f5a300;font-weight:600}.tbl .dn small,.tbl .up small{color:inherit;opacity:.8}
 .ticket .tkh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ticket .tkh .ch-head{flex:1;margin:0!important}
 .onetap{align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:0}.onetap input{width:18px;height:18px}
 @media(max-width:819px){
@@ -749,7 +749,7 @@ function liqPx(p) {
 const away = (p, x) => nf(Math.abs(x - E.exitPx(S, p)) / E.exitPx(S, p) * 100, 2) + '%';
 function slHtml(p) { if (!p.sl) return 'none'; const left = E.pnl(S, p) - moneyAt(p, p.sl); return fpx(p.id, p.sl) + '<br><small>' + sgn(moneyAt(p, p.sl), 0) + ' at stop</small><br><small>' + mon(Math.max(0, left), 0) + ' left · ' + away(p, p.sl) + '</small>'; }
 function tpHtml(p) { if (!p.tp) return 'none'; const left = moneyAt(p, p.tp) - E.pnl(S, p); return fpx(p.id, p.tp) + '<br><small>' + sgn(moneyAt(p, p.tp), 0) + ' at target</small><br><small>' + mon(Math.max(0, left), 0) + ' to go · ' + away(p, p.tp) + '</small>'; }
-function liqHtml(p) { const x = liqPx(p), ac1 = E.account(S, p.a), mg = '<br><small class="mgl">' + p.lev + 'x · holds ' + mon(p.margin, 0) + ' margin (' + nf(p.margin / Math.max(1, ac1.equity) * 100, 1) + '% of wallet)</small>'; if (!x) { const ac0 = E.account(S, p.a); return ac0.used ? '<span class="mute">Not reachable</span><br><small>' + (p.dir > 0 ? 'price would have to fall below zero' : 'wallet cash covers this trade') + ': your free cash is bigger than the trade can lose</small>' + mg : '<span class="mute">None</span><br><small>no margin is held</small>'; } const ac = E.account(S, p.a), buf = ac.equity - 0.5 * ac.used;
+function liqHtml(p) { const x = liqPx(p), ac1 = E.account(S, p.a), mg = '<br><small class="mgl">' + p.lev + 'x · holds ' + mon(p.margin, 0) + ' margin (' + nf(p.margin / Math.max(1, ac1.equity) * 100, 1) + '% of wallet)</small>'; if (!x) { const ac0 = E.account(S, p.a); return ac0.used ? '<span class="mute">Not reachable</span> <span class="info" tabindex="0" role="note" aria-label="Why" data-tip="Your free cash is bigger than this trade can lose, so the price would have to fall below zero before a margin call. It cannot be force-closed.">i</span>' + mg : '<span class="mute">None</span><br><small>no margin is held</small>'; } const ac = E.account(S, p.a), buf = ac.equity - 0.5 * ac.used;
   return '<span class="liqv">' + fpx(p.id, x) + '</span><br><small>' + mon(Math.max(0, buf), 0) + ' margin left (' + nf(Math.max(0, buf) / Math.max(1, ac.equity) * 100, 0) + '% of wallet)</small><br><small>' + away(p, x) + ' · ' + nf(Math.abs(x - E.exitPx(S, p)) / unitDist(p.id), 1) + ' ' + unitName(p.id) + ' away</small>' + mg; }
 function renderList(force) {
   const t = M.tab, w = M.w, body = $('#lbody'), ps = S.pos.filter(p => p.a === w), os = S.orders.filter(o => o.a === w), hs = S.hist.filter(h => h.a === w);
@@ -794,6 +794,14 @@ $('#lbody').addEventListener('click', e => {
     if (r.error) toast(r.error, 'bad'); else { U.edit = null; toast('Stops updated', 'good', 1800); } U.sig = ''; save(); update(); }
 });
 
+// small (i) hints: one floating tip that is never clipped by a scrolling table
+{ let tip = null; const hide = () => { if (tip) { tip.remove(); tip = null; } };
+  const show = el => { hide(); tip = document.createElement('div'); tip.className = 'infotip'; tip.textContent = el.dataset.tip; document.body.appendChild(tip);
+    const r = el.getBoundingClientRect(), th = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - 238, r.right - 230)) + 'px'; tip.style.top = (r.top - th - 8 > 8 ? r.top - th - 8 : r.bottom + 8) + 'px'; };
+  document.addEventListener('mouseover', e => { const el = e.target.closest('.info'); if (el) show(el); });
+  document.addEventListener('mouseout', e => { if (e.target.closest('.info')) hide(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('.info'); if (el) show(el); });
+  document.addEventListener('focusout', hide); addEventListener('scroll', hide, true); }
 function armClose(b) { b.classList.add('arm'); b.dataset.t = b.textContent; b.textContent = 'Sure?'; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('arm'); b.textContent = b.dataset.t; }, 2600); buzz(10); }
 // swipe a position row to the left to arm its Close button
 { let sx = 0, sy = 0, row = null;
