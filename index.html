@@ -364,6 +364,7 @@ function load(mode) {
   M.mode = 'free'; S = initState(E.create());
 }
 load(M.mode);
+if (!M.sv) { M.sv = 2; if (M.mode === 'free') M.speed = M.speed > 1 ? 30 : 10; }   // older saves counted game ticks per second; 10 is today's pace (150x real time)
 const save = () => { if (M.mode === 'free') S.at = Date.now(); ST('fxfighter-meta', M); ST(KEYS[M.mode], S); };
 
 // ---------- helpers ----------
@@ -376,6 +377,11 @@ const unitDist = id => INS[id].kind === 'fx' ? INS[id].pip : E.mid(S, id) / 100;
 const unitName = id => INS[id].kind === 'fx' ? 'pips' : '%';
 const num = v => { const x = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(x) ? x : 0; };
 const dayChg = id => { const a = S.candles[id], i = Math.max(0, a.length - 97); return a.length ? E.mid(S, id) / a[i][4] - 1 : 0; };
+const FREEX = { 1: 1, 3: 30, 10: 150, 30: 600 };                  // open market: how many times faster than the real clock
+const tps = () => M.mode === 'free' ? (FREEX[M.speed] || 1) / 150 : M.speed;     // game ticks (2.5 game minutes) per real second
+const dflt = () => M.mode === 'free' ? 10 : 1;
+const slow = t => { if (M.mode === 'free') { if (M.speed > 3) setSpeed(3, true); } else if (M.speed > t) setSpeed(t, true); };
+const utcMin = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const speed = () => SPEEDS.indexOf(M.speed) < 0 ? 1 : M.speed;
 
 // ---------- toasts and dialogs ----------
@@ -399,7 +405,7 @@ function handle(ev) {
     if (e.k === 'news') {
       const n = e.n; U.news++;
       if (n.wire) toast((n.kind === 'leak' ? '🤫 ' : '📰 ') + n.src + ': ' + n.text, n.kind === 'leak' ? 'gold' : '', 5500);
-      else if (n.real || n.big) { toast((n.up ? '▲ ' : '▼ ') + n.text, n.real ? 'gold' : '', n.real ? 7000 : 4500); if (speed() > 1) setSpeed(n.real ? 1 : 3, true); }
+      else if (n.real || n.big) { toast((n.up ? '▲ ' : '▼ ') + n.text, n.real ? 'gold' : '', n.real ? 7000 : 4500); slow(n.real ? 1 : 3); }
     } else if (e.k === 'close') { if (e.h && e.h.why !== 'Closed by you') toast(e.h.id + ' ' + e.h.why.toLowerCase() + ': ' + sgn(e.h.gain, 2), e.h.gain >= 0 ? 'good' : 'bad'); }
     else if (e.k === 'story') { if (e.st === 'new' && M.view !== 'news') { U.unread = (U.unread || 0) + 1; badge(); } if (M.view === 'news') U.nsig = ''; }
     else if (e.k === 'halt') { toast('⛔ ' + e.id + ' trading halted. You cannot open trades on it for a while.', 'bad', 6000); U.sig = ''; buildChips(); }
@@ -407,7 +413,7 @@ function handle(ev) {
     else if (e.k === 'list' || e.k === 'delist') { U.sig = ''; buildChips(); renderTrade(); }
     else if (e.k === 'fill') toast('Order filled: ' + INS[e.p.id].name, 'good');
     else if (e.k === 'cancel') toast('Order cancelled: ' + e.why, 'bad');
-    else if (e.k === 'margin') { toast('Margin call! Your worst trade was closed (' + sgn(e.h.gain, 2) + ')', 'bad', 7000); setSpeed(1, true); }
+    else if (e.k === 'margin') { toast('Margin call! Your worst trade was closed (' + sgn(e.h.gain, 2) + ')', 'bad', 7000); slow(1); }
     else if (e.k === 'goal') toast('Daily goal done! +' + mon(e.bonus) + ' bonus in your forex wallet', 'gold', 6000);
     else if (e.k === 'rank') toast('Rank up: ' + e.r.name + '!', 'gold', 6000);
     else if (e.k === 'badge') toast('Badge: ' + e.b[1] + ' - ' + e.b[2], 'gold', 6000);
@@ -420,10 +426,10 @@ function handle(ev) {
 function dlgAct(a) {
   if (a === 'close') dlg.close();
   else if (a === 'restart') { dlg.close(); newGame(M.mode === 'sc' && S.sc ? { sc: SC.byId[S.sc.id] } : null); }
-  else if (a === 'keep') { dlg.close(); setSpeed(1); }
+  else if (a === 'keep') { dlg.close(); setSpeed(dflt()); }
   else if (a === 'replays') { dlg.close(); go('replays'); }
   else if (a === 'learn') { dlg.close(); go('academy'); }
-  else if (a === 'play') { dlg.close(); setSpeed(1); }
+  else if (a === 'play') { dlg.close(); setSpeed(dflt()); }
   else if (a === 'comeback') { dlg.close(); newGame({ stake: 100000 }); }
   else if (a === 'tour') { dlg.onclose = null; dlg.close(); startTour(); }
 }
@@ -443,7 +449,8 @@ window.addEventListener('hashchange', () => { const v = location.hash.slice(1); 
 
 function setSpeed(i, quiet) {
   if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
-  document.body.dataset.mode = M.mode; M.speed = i; for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
+  document.body.dataset.mode = M.mode; M.speed = i; const fx = M.mode === 'free';
+  for (const b of $$('#spd button')) if (+b.dataset.s) { b.textContent = (fx ? FREEX[b.dataset.s] : b.dataset.s) + 'x'; b.title = fx ? (+b.dataset.s === 1 ? 'Real time: the game clock matches the real clock' : FREEX[b.dataset.s] + ' times faster than real time') : ''; } for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
   if (!quiet) save();
 }
 $('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.s); });
@@ -453,9 +460,9 @@ document.addEventListener('keydown', e => {
 
 function newGame(opts) {
   M.mode = opts ? 'sc' : 'free';
-  S = initState(E.create(opts)); U = Object.assign(U, { edit: null, opt: null, sig: '', news: 0 });
+  S = initState(E.create(opts || { clockMin: utcMin() })); U = Object.assign(U, { edit: null, opt: null, sig: '', news: 0 });
   if (opts) M.w = 'fx'; else M.w = M.w;
-  M.sel = {}; setSpeed(opts ? 1 : 1, true); save(); go('trade');
+  M.sel = {}; setSpeed(dflt(), true); save(); go('trade');
   if (opts) { const sc = opts.sc; modal('<h2 class="disp">' + sc.title + '</h2><p class="mute">' + sc.date + '</p><p>' + sc.blurb + '</p><p>Trading: ' + sc.ins.join(', ') + '. The replay lasts ' + sc.len + ' game hours. The game slows down when major news lands.</p><p class="sm mute">' + (sc.fun ? 'A silly retelling of the real event, with made-up characters. ' : '') + 'Inspired by real events but never a copy: timing, sizes and start prices change every run, so memorising the real chart will not save you. Watch the newsroom: whispers can come early and headlines can come late.</p><div class="dbtns"><button class="btn" data-d="play">Start</button></div>', () => setSpeed(1)); setSpeed(0, true); }
 }
 
@@ -867,7 +874,7 @@ function renderReplays() {
     REPLAY_ORDER.map(s => '<div class="card rc"><div class="meta"><span class="tag">' + s.date + '</span><span class="tag">' + s.tag + '</span><span class="tag">' + s.level + '</span></div><h3>' + s.title + '</h3><p>' + s.blurb + '</p><p class="sm mute">' + s.len + ' game hours · ' + s.ins.length + ' markets' + (best[s.id] != null ? ' · your best result <b class="' + cl(best[s.id]) + '">' + (best[s.id] >= 0 ? '+' : '') + nf(best[s.id], 1) + '%</b>' : '') + '</p><div class="btns"><button class="btn" data-r="' + s.id + '">' + (M.mode === 'sc' && S.sc && S.sc.id === s.id && !S.sc.done ? 'Resume replay' : 'Start replay') + '</button></div></div>').join('');
 }
 $('#rcards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r;
-  if (r === 'free') { if (M.mode !== 'free') { save(); M.mode = 'free'; load('free'); } go('trade'); setSpeed(1); }
+  if (r === 'free') { if (M.mode !== 'free') { save(); M.mode = 'free'; load('free'); } go('trade'); setSpeed(dflt()); }
   else if (M.mode === 'sc' && S.sc && S.sc.id === r && !S.sc.done) { go('trade'); setSpeed(1); }
   else { if (M.mode === 'free') ST(KEYS.free, S); newGame({ sc: SC.byId[r] }); } });
 function replayEnd() {
@@ -938,12 +945,12 @@ document.addEventListener('click', e => { if (e.target.closest('#nav,#lessons,#l
 
 // ---------- main loop ----------
 let acc = 0, last = M.mode === 'free' && S.at && S.at < Date.now() ? S.at : Date.now();
-const AWAY_MAX = 12 * 3600;                                      // the market keeps running while you are away, up to 12 real hours
+const AWAY_MAX = 7 * 86400, REAL = 150;                          // while you are away the market runs in real time (one tick per 150 s), up to 7 days
 function catchUp(n) {                                            // simulate the time you were away without a toast for every event
-  const w0 = E.netWorth(S), t0 = S.t, keep = [], c = { close: 0, margin: 0, news: 0, fill: 0 };
+  const w0 = E.netWorth(S), t0 = S.t, keep = [], c = { close: 0, margin: 0, news: 0 };
   for (let i = 0; i < n && !S.bust && !S.won; i++) {
     for (const e of E.step(S)) {
-      if (e.k === 'close' && e.h && e.h.why !== 'Closed by you') c.close++; else if (e.k === 'margin') c.margin++; else if (e.k === 'news') c.news++; else if (e.k === 'fill') c.fill++;
+      if (e.k === 'close' && e.h && e.h.why !== 'Closed by you') c.close++; else if (e.k === 'margin') c.margin++; else if (e.k === 'news') c.news++;
       if (['story', 'list', 'delist', 'bust', 'win', 'rank', 'badge'].includes(e.k)) keep.push(e);
     }
   }
@@ -951,7 +958,7 @@ function catchUp(n) {                                            // simulate the
   handle(keep.filter(e => e.k !== 'story' || e.st === 'new').slice(-12));
   if (S.bust || S.won) return;
   const d = E.netWorth(S) - w0, hrs = (S.t - t0) * 2.5 / 60;
-  modal('<h2 class="disp">While you were away</h2><p>The market kept moving: about <b>' + nf(hrs, hrs < 10 ? 1 : 0) + ' game hours</b> passed (' + nf(n / 60, n < 600 ? 1 : 0) + ' minutes of real time).</p><div class="stats"><div class="stat"><b class="num ' + (d >= 0 ? 'up' : 'dn') + '">' + sgn(d, 0) + '</b><span>Net worth change</span></div><div class="stat"><b class="num">' + c.news + '</b><span>News items</span></div><div class="stat"><b class="num">' + (c.close + c.margin) + '</b><span>Trades closed for you</span></div></div><p class="mute">Like a real market, it does not wait. Stop losses, take profits and margin calls all still work while you are away, so use them.</p><div class="dbtns"><button class="btn" data-d="close">Back to the market</button></div>');
+  modal('<h2 class="disp">While you were away</h2><p>The market kept running in real time: about <b>' + (hrs < 1 ? nf(hrs * 60) + ' minutes' : nf(hrs, hrs < 10 ? 1 : 0) + ' hours') + '</b> passed.</p><div class="stats"><div class="stat"><b class="num ' + (d >= 0 ? 'up' : 'dn') + '">' + sgn(d, 0) + '</b><span>Net worth change</span></div><div class="stat"><b class="num">' + c.news + '</b><span>News items</span></div><div class="stat"><b class="num">' + (c.close + c.margin) + '</b><span>Trades closed for you</span></div></div><p class="mute">Like a real market, it does not wait. Stop losses, take profits and margin calls all still work while you are away, so use them.</p><div class="dbtns"><button class="btn" data-d="close">Back to the market</button></div>');
 }
 function loop() {
   const now = Date.now(); let dt = (now - last) / 1000; last = now;
@@ -959,9 +966,11 @@ function loop() {
   if (!live && (document.hidden || dlg.open)) return;
   if (M.speed) U.last = M.speed;
   if (!M.speed) return;
-  if (live && dt > 3) { if (S.bust || S.won) return; acc = 0; const n = Math.floor(Math.min(dt, AWAY_MAX)); if (n > 60) return catchUp(n); acc = n; }
-  else acc += Math.min(dt, 1) * M.speed;
-  let n = Math.floor(acc); acc -= n; n = Math.min(n, 40); if (!n) return;
+  const away = live && dt > 3;
+  if (live) { if (S.bust || S.won) return; acc += away ? Math.min(dt, AWAY_MAX) / REAL : dt * tps(); } else acc += Math.min(dt, 1) * M.speed;
+  let n = Math.floor(acc); acc -= n; if (!n) return;
+  if (away && n > 2) return catchUp(n);
+  n = Math.min(n, 40);
   for (let i = 0; i < n; i++) { const ev = E.step(S); if (ev.length) handle(ev); if (S.bust) break; }
   update(); if (M.view === 'insights' && S.t % 30 < n) renderInsights();
   if (M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
@@ -973,7 +982,7 @@ addEventListener('pagehide', save); setInterval(save, 20000);
 // ---------- guided tour ----------
 const TOUR = [
   ['.nw', 'Your goal', 'This is your <b>net worth</b>: cash plus the value of open trades. The bar shows the journey from ¥300,000 to <b>¥20,000,000</b> (it uses a log scale so early progress counts). Your rank shows how far you have come.'],
-  ['#spd', 'Time and speed', 'The market runs on a game clock. Speed it up to 30x if you are impatient. Like a real market, the open game <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays can be paused.'],
+  ['#spd', 'Time and speed', 'The market runs on a game clock. <b>1x is real time</b>: the game clock matches the real clock (GMT), so Tokyo, London and New York open when they really do. Speed it up to 30x, 150x or 600x if you are impatient. Like a real market, the open game <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays can be paused.'],
   ['#sess', 'Sessions and daily goal', 'Forex runs around the clock in four sessions. London and New York together are busiest, with the tightest spreads. The bar next to it is a small <b>daily goal</b> that pays a bonus.'],
   ['#wallets', 'Three wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b> and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel.'],
   ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],

@@ -203,7 +203,8 @@ let rnd = Math.random;
     }
     s.peak = netWorth(s); s.curve = [Math.round(s.peak)];
     newGoal(s); if (!sc) schedule(s, 0);
-    while (s.t < WARM) step(s, true);
+    s.warm = !sc && opts && opts.clockMin != null ? WARM - DAY / 3 + Math.floor(((opts.clockMin % 1440) + 1440) % 1440 * TPC / 15) : WARM;   // start on the real clock's time of day
+    while (s.t < s.warm) step(s, true);
     s.nextAlt = s.t + Math.round(DAY * between(0.6, 1.5));
     if (!sc) { const th = pick(THEMES); s.theme = th.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); s.users = makeUsers(th); s.nextStory = s.t + Math.round(HOUR * between(2, 5)); if (th.alt) s.nextAlt = s.t + Math.round(DAY * 0.4); } else s.users = makeUsers(null);
     s.news = [];
@@ -765,7 +766,7 @@ let rnd = Math.random;
     if (ops.length >= 3) { const z = ops.filter(x => x.why === 'Expired' && x.gain <= 0).length;
       out.push({ tone: z / ops.length > 0.5 ? 'warn' : 'info', title: z + ' of your ' + ops.length + ' options expired worthless',
         body: 'An option needs the price to move past the strike by more than the premium you paid, before time runs out. Cheap far-out-of-the-money options feel like bargains because they are usually wrong.' }); }
-    const days = Math.max(1, (s.t - WARM) / DAY);
+    const days = Math.max(1, (s.t - (s.warm || WARM)) / DAY);
     if (N / days > 12) out.push({ tone: 'warn', title: 'About ' + Math.round(N / days) + ' trades per day', body: 'Every round trip pays the spread. Trading more often does not make you right more often.' });
     const dd = s.peak ? 1 - netWorth(s) / s.peak : 0;
     if (dd > 0.1) out.push({ tone: 'warn', title: 'You are ' + Math.round(dd * 100) + '% below your peak net worth',

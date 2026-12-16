@@ -26,7 +26,7 @@ A browser trading game. Play money only: start with ¥300,000, goal ¥20,000,000
 - Forex up to 500x for every rank (crypto is fixed 5x). Random pairs are halted for a few game hours now and then. The News page shows per-run stories (rumours, scams, FOMO, bull and bear runs) with fake-user threads.
 - Rejected idea: a Binance-style Spot wallet where you hold individual currencies. The user dropped it (forex margin does not need the quote currency), so do not rebuild it.
 
-- The open (random) market is real time and never pauses: no pause button or Space, no pausing for modals or hidden tabs. `S.at` (set in `save`) lets the loop catch up on return, up to 12 real hours at 1 tick per second, via `catchUp` and a "While you were away" modal. Only historic replays (`M.mode==='sc'`) can pause.
+- The open (random) market is real time and never pauses: no pause button or Space, no pausing for modals or hidden tabs. `S.at` (set in `save`) lets the loop catch up on return, up to 7 real days at 1 tick per 150 s (real time), via `catchUp` and a "While you were away" modal. In the open market 1x is real time (1 tick = 2.5 game minutes = 150 real seconds; `FREEX` maps buttons to 1/30/150/600x) and `create({clockMin})` starts on the real GMT time of day. Only historic replays (`M.mode==='sc'`) can pause.
 
 ## Commands
 - `npm test`: engine tests (must pass; they are seeded and sampling-sensitive, e.g. the realised/implied volatility ratio allows up to 1.6).
