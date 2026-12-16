@@ -63,6 +63,7 @@
       ok(!$('.tour') && n >= 8, 'tour walked ' + n + ' steps and closed'); }
     { let n = 0; while (!P.S.alts.length && n++ < 3000) P.handle(P.E.step(P.S)); const al = P.S.alts[0]; ok(!!al, 'a made-up coin gets listed');
       click($('#wallets [data-w=cx]')); ok(!!al && !!$('#chips [data-id="' + al.id + '"]'), 'new coin appears in the crypto chips'); click($('#wallets [data-w=op]')); ok(!al || !$('#chips [data-id="' + al.id + '"]'), 'no options on new coins'); click($('#wallets [data-w=fx]')); }
+    ok(getComputedStyle($('#spd [data-s="0"]')).display === 'none', 'no pause button in the open market'); P.M.speed = 0; $('#spd [data-s="3"]').click(); ok(P.M.speed === 3, 'speed buttons still work'); { const t0 = P.S.t; P.catchUp(3600); ok(P.S.t - t0 >= 3500 && $('#dlg').open && $('#dlg-b').textContent.includes('While you were away'), 'catch-up after being away'); $('#dlg').close(); P.M.speed = 1; }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
     click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
     ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;

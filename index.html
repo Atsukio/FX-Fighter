@@ -240,6 +240,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
 .cm{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;animation:fadein .3s}.cm.re{margin-left:28px}.cm b{font-weight:600}.cm .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
 .cm .tg{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px}.cm .lk{color:var(--mute);font-size:12px;margin-top:2px}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 12px;border-radius:4px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}.legend button[aria-pressed=true]{color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
+body[data-mode=free] #spd [data-s="0"]{display:none}
 </style>
 </head>
 <body>
@@ -363,7 +364,7 @@ function load(mode) {
   M.mode = 'free'; S = initState(E.create());
 }
 load(M.mode);
-const save = () => { ST('fxfighter-meta', M); ST(KEYS[M.mode], S); };
+const save = () => { if (M.mode === 'free') S.at = Date.now(); ST('fxfighter-meta', M); ST(KEYS[M.mode], S); };
 
 // ---------- helpers ----------
 const inW = (i, w) => w === 'op' ? !INS[i].alt : INS[i].a === w;
@@ -441,12 +442,13 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
 
 function setSpeed(i, quiet) {
-  M.speed = i; for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
+  if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
+  document.body.dataset.mode = M.mode; M.speed = i; for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
   if (!quiet) save();
 }
 $('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.s); });
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); setSpeed(M.speed ? 0 : (U.last || 1)); }
+  if (e.code === 'Space' && M.mode === 'sc' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName) && !dlg.open) { e.preventDefault(); setSpeed(M.speed ? 0 : (U.last || 1)); }
 });
 
 function newGame(opts) {
@@ -935,25 +937,43 @@ function renderProfile() {
 document.addEventListener('click', e => { if (e.target.closest('#nav,#lessons,#lbody')) return; });
 
 // ---------- main loop ----------
-let acc = 0, last = performance.now();
+let acc = 0, last = M.mode === 'free' && S.at && S.at < Date.now() ? S.at : Date.now();
+const AWAY_MAX = 12 * 3600;                                      // the market keeps running while you are away, up to 12 real hours
+function catchUp(n) {                                            // simulate the time you were away without a toast for every event
+  const w0 = E.netWorth(S), t0 = S.t, keep = [], c = { close: 0, margin: 0, news: 0, fill: 0 };
+  for (let i = 0; i < n && !S.bust && !S.won; i++) {
+    for (const e of E.step(S)) {
+      if (e.k === 'close' && e.h && e.h.why !== 'Closed by you') c.close++; else if (e.k === 'margin') c.margin++; else if (e.k === 'news') c.news++; else if (e.k === 'fill') c.fill++;
+      if (['story', 'list', 'delist', 'bust', 'win', 'rank', 'badge'].includes(e.k)) keep.push(e);
+    }
+  }
+  U.sig = ''; buildChips(); update(); if (M.view === 'news') renderNews(); else if (M.view === 'insights') renderInsights();
+  handle(keep.filter(e => e.k !== 'story' || e.st === 'new').slice(-12));
+  if (S.bust || S.won) return;
+  const d = E.netWorth(S) - w0, hrs = (S.t - t0) * 2.5 / 60;
+  modal('<h2 class="disp">While you were away</h2><p>The market kept moving: about <b>' + nf(hrs, hrs < 10 ? 1 : 0) + ' game hours</b> passed (' + nf(n / 60, n < 600 ? 1 : 0) + ' minutes of real time).</p><div class="stats"><div class="stat"><b class="num ' + (d >= 0 ? 'up' : 'dn') + '">' + sgn(d, 0) + '</b><span>Net worth change</span></div><div class="stat"><b class="num">' + c.news + '</b><span>News items</span></div><div class="stat"><b class="num">' + (c.close + c.margin) + '</b><span>Trades closed for you</span></div></div><p class="mute">Like a real market, it does not wait. Stop losses, take profits and margin calls all still work while you are away, so use them.</p><div class="dbtns"><button class="btn" data-d="close">Back to the market</button></div>');
+}
 function loop() {
-  const now = performance.now(); let dt = (now - last) / 1000; last = now;
-  if (document.hidden || dlg.open) return;
+  const now = Date.now(); let dt = (now - last) / 1000; last = now;
+  const live = M.mode === 'free';
+  if (!live && (document.hidden || dlg.open)) return;
   if (M.speed) U.last = M.speed;
   if (!M.speed) return;
-  acc += Math.min(dt, 1) * M.speed; let n = Math.floor(acc); acc -= n; n = Math.min(n, 40); if (!n) return;
+  if (live && dt > 3) { if (S.bust || S.won) return; acc = 0; const n = Math.floor(Math.min(dt, AWAY_MAX)); if (n > 60) return catchUp(n); acc = n; }
+  else acc += Math.min(dt, 1) * M.speed;
+  let n = Math.floor(acc); acc -= n; n = Math.min(n, 40); if (!n) return;
   for (let i = 0; i < n; i++) { const ev = E.step(S); if (ev.length) handle(ev); if (S.bust) break; }
   update(); if (M.view === 'insights' && S.t % 30 < n) renderInsights();
   if (M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
 }
 setInterval(loop, 200);
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (M.mode !== 'free') last = Date.now(); } else if (M.mode !== 'free') last = Date.now(); else loop(); });
 addEventListener('pagehide', save); setInterval(save, 20000);
 
 // ---------- guided tour ----------
 const TOUR = [
   ['.nw', 'Your goal', 'This is your <b>net worth</b>: cash plus the value of open trades. The bar shows the journey from ¥300,000 to <b>¥20,000,000</b> (it uses a log scale so early progress counts). Your rank shows how far you have come.'],
-  ['#spd', 'Time and speed', 'The market runs on a game clock. Pause, or speed it up to 30x. <b>Space</b> pauses. The game also pauses when you switch tabs or a window is open, so nothing happens while you are away.'],
+  ['#spd', 'Time and speed', 'The market runs on a game clock. Speed it up to 30x if you are impatient. Like a real market, the open game <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays can be paused.'],
   ['#sess', 'Sessions and daily goal', 'Forex runs around the clock in four sessions. London and New York together are busiest, with the tightest spreads. The bar next to it is a small <b>daily goal</b> that pays a bonus.'],
   ['#wallets', 'Three wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b> and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel.'],
   ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],
@@ -1001,13 +1021,13 @@ document.addEventListener('click', e => { if (e.target.id === 'tour2') startTour
 // ---------- start ----------
 if (!M.seen) {
   M.seen = true; setSpeed(0, true);
-  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. Press Space to pause.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
+  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. The market never pauses, even when you are away, so use stops.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
 }
 const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
 const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
-window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save };
+window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save, catchUp };
 if (wantTest) { const sc = document.createElement('script'); sc.src = location.search.includes('shot') ? 'tools/shot.js' : 'tools/selftest.js'; document.body.append(sc); }
 }
 </script>
