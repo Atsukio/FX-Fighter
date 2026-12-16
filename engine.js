@@ -22,6 +22,9 @@
   const START = { fx: 200000, cx: 60000, op: 40000 };     // 300,000 yen of capital in total
   const GOAL = 20000000;                                   // the quest: turn it into 20 million yen
   const WALLETS = [['fx', 'Forex'], ['cx', 'Crypto'], ['op', 'Options']];
+  // Exchange fees, a percentage of each trade's value, like popular exchanges charge: forex margin 0.02% and crypto margin 0.05% of the
+  // position's full size on opening and on closing, options 0.1% of the premium on buying and on selling.
+  const FEE = { fx: 0.0002, cx: 0.0005, op: 0.001 };
   const CLEV = 5, STOP_OUT = 0.5, LESSON_BONUS = 2000;
   const LEVS = [1, 2, 3, 5, 10, 15, 25, 50, 75, 100, 200, 300, 500];
   const RANKS = [
@@ -137,6 +140,7 @@ let rnd = Math.random;
     const d = p.dir * (exitPx(s, p) - p.px) * p.units;
     return d * qv(s, p.id);
   }
+  const notional = (s, id, units) => units * (INS[id].kind === 'cx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY;
   function account(s, a) {
     const ps = s.pos.filter(p => p.a === a);
     const open = ps.reduce((x, p) => x + pnl(s, p), 0), used = ps.reduce((x, p) => x + p.margin, 0);
@@ -152,7 +156,7 @@ let rnd = Math.random;
   const marginFor = (s, id, units, lev) => units * (INS[id].kind === 'cx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY / levOf(s, id, lev);
   function maxUnits(s, id, lev) {
     const i = INS[id], q = quote(s, id);
-    const per = marginFor(s, id, 1, lev) + q.spr * 1.5 * qv(s, id);
+    const per = marginFor(s, id, 1, lev) + q.spr * 1.5 * qv(s, id) + notional(s, id, 1) * FEE[i.kind];
     return round(Math.floor(account(s, i.a).free * 0.999 / per / i.lot + 1e-9) * i.lot, i.lot);
   }
   const clock = s => { const d = Math.floor(s.t / DAY), m = Math.floor((s.t % DAY) / TPC) * 15;
@@ -188,7 +192,7 @@ let rnd = Math.random;
       ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries(COINS.map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
       nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, stories: [], users: [], theme: null, themeEnd: 0, nextStory: 0, sid: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
-      w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: Math.round(START[a] * stake), start: Math.round(START[a] * stake) }])),
+      w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: Math.round(START[a] * stake), start: Math.round(START[a] * stake) }])), fees: 0,
       peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
       stats: { n: 0, wins: 0, gross: 0, loss: 0, best: 0, worst: 0, streak: 0, pairs: [] }, badges: [], busted: false, bust: false, won: false,
     };
@@ -590,6 +594,7 @@ let rnd = Math.random;
     const pos = { n: s.id++, a: i.a, kind: i.kind, id, dir, units, px, t: s.t, cost: 0, lev, margin: marginFor(s, id, units, lev),
       sl: slD > 0 ? px - dir * slD : 0, tp: tpD > 0 ? px + dir * tpD : 0 };
     pos.hadSL = !!pos.sl; pos.sz = pos.margin / Math.max(1, eq);
+    pos.fee0 = notional(s, id, units) * FEE[i.kind]; s.w[i.a].bal -= pos.fee0; s.fees = (s.fees || 0) + pos.fee0;
     s.pos.push(pos);
     return { pos };
   }
@@ -614,11 +619,11 @@ let rnd = Math.random;
     if (!(n >= 1)) return { error: 'Buy at least one contract.' };
     if (exp <= s.t) return { error: 'That expiry has passed.' };
     if (s.pos.filter(p => p.kind === 'op').length >= 20) return { error: 'You already hold 20 option positions.' };
-    const mult = multOf(s, id), q = optQuote(s, id, type, k, exp, mult), cost = q.ask * n;
-    if (cost > s.w.op.bal + 1e-9) return { error: 'Not enough cash in the options wallet.' };
+    const mult = multOf(s, id), q = optQuote(s, id, type, k, exp, mult), cost = q.ask * n, fee0 = cost * FEE.op;
+    if (cost + fee0 > s.w.op.bal + 1e-9) return { error: 'Not enough cash in the options wallet (the exchange fee is ' + (FEE.op * 100).toFixed(1) + '% of the premium).' };
     const sz = cost / Math.max(1, s.w.op.bal);
-    s.w.op.bal -= cost;
-    const pos = { n: s.id++, a: 'op', kind: 'op', id, type, k, exp, mult, dir: 1, units: n, px: q.ask, t: s.t, cost, margin: 0, sz };
+    s.w.op.bal -= cost + fee0; s.fees = (s.fees || 0) + fee0;
+    const pos = { n: s.id++, a: 'op', kind: 'op', id, type, k, exp, mult, dir: 1, units: n, px: q.ask, t: s.t, cost, margin: 0, sz, fee0 };
     s.pos.push(pos);
     return { pos };
   }
@@ -640,19 +645,20 @@ let rnd = Math.random;
     if (part < 1) units = op ? Math.max(1, Math.round(p.units * part)) : Math.max(i.lot, round(p.units * part, i.lot));
     if (units >= p.units) units = p.units;
     const frac = units / p.units, w = s.w[p.a];
-    let px, gain, mv;
+    let px, gain, mv, feeC = 0;
     if (op) {
       const per = why === 'Expired' ? intrinsic(s, p.id, p.type, p.k, p.mult) : optQuote(s, p.id, p.type, p.k, p.exp, p.mult).bid;
       const value = per * units, costPart = p.cost * frac;
-      px = per; gain = value - costPart; w.bal += value; mv = costPart ? gain / costPart * 100 : 0; p.cost -= costPart;
+      feeC = value * FEE.op; px = per; gain = value - costPart; w.bal += value - feeC; mv = costPart ? gain / costPart * 100 : 0; p.cost -= costPart;
     } else {
       px = exitPx(s, p);
       gain = p.dir * (px - p.px) * units * qv(s, p.id);
-      w.bal += gain; mv = p.kind === 'fx' ? p.dir * (px - p.px) / i.pip : p.dir * (px / p.px - 1) * 100;
+      feeC = notional(s, p.id, units) * FEE[p.kind]; w.bal += gain - feeC; mv = p.kind === 'fx' ? p.dir * (px - p.px) / i.pip : p.dir * (px / p.px - 1) * 100;
       p.margin *= 1 - frac;
     }
+    const f0 = (p.fee0 || 0) * frac; p.fee0 = (p.fee0 || 0) - f0; s.fees = (s.fees || 0) + feeC; gain -= feeC + f0;
     if (units >= p.units) s.pos = s.pos.filter(x => x !== p); else p.units -= units;
-    const h = { a: p.a, id: p.id, kind: p.kind, dir: p.dir, units, px: p.px, out: px, gain, mv, why, t: s.t, t0: p.t, sl: !!p.hadSL, sz: p.sz || 0, type: p.type, k: p.k };
+    const h = { a: p.a, id: p.id, kind: p.kind, dir: p.dir, units, px: p.px, out: px, gain, mv, why, t: s.t, t0: p.t, sl: !!p.hadSL, sz: p.sz || 0, type: p.type, k: p.k, fee: feeC + f0 };
     s.hist.unshift(h); s.hist.length = Math.min(s.hist.length, 200);
 
     const st = s.stats, d = s.today;
@@ -769,7 +775,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, restore, halted, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    create, step, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };

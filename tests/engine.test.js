@@ -1,5 +1,6 @@
 // Run with: node test.js
 const E = require('../engine.js'), SC = require('../scenarios.js'), A = require('../academy.js'), assert = require('assert');
+const FEES = Object.assign({}, E.FEE); Object.assign(E.FEE, { fx: 0, cx: 0, op: 0 });   // most tests check exact maths, so fees are switched on again for their own tests at the end
 let x = 12345;
 E.seed(() => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; });
 const near = (a, b, e = 1e-6) => assert(Math.abs(a - b) < e, a + ' is not ' + b);
@@ -193,3 +194,18 @@ console.log('visuals, halts and comeback ok');
   E.seed(Math.random); s = E.create({ sc: SC.byId.brexit }); run(s, 36 * E.HOUR + 1); assert(s.stories.length >= 6 && s.stories.some(x => x.cat === 'rumour'), 'replay stories');
 }
 console.log('news stories ok');
+
+// exchange fees
+{
+  Object.assign(E.FEE, FEES); assert(E.FEE.fx > 0 && E.FEE.cx > E.FEE.fx);
+  // margin: a fee on the full position size each way, and the history shows profit after fees
+  s = E.create(); const b0 = s.w.fx.bal, units = 10000, n1 = E.notional(s, 'EUR/USD', units);
+  const pf = E.open(s, 'EUR/USD', 1, units, 0, 0, 10).pos; near(s.w.fx.bal, b0 - n1 * E.FEE.fx, 1e-6); near(pf.fee0, n1 * E.FEE.fx, 1e-6);
+  const hf = E.close(s, pf.n, 1, 'x', []); assert(hf.fee > pf.fee0 && hf.gain < 0 && s.fees > 0, 'round trip costs spread and fees'); near(s.w.fx.bal, b0 + hf.gain, 1e-6);
+  // options: a fee on the premium when buying and selling
+  s = E.create(); const ob = s.w.op.bal, ex0 = E.expiries(s)[0], po0 = E.buyOption(s, 'EUR/USD', 'C', E.strikes(s, 'EUR/USD', ex0.d)[3], ex0.exp, 1); assert(po0.pos, 'option buy'); const po = po0.pos; near(ob - s.w.op.bal, po.cost * (1 + E.FEE.op), 1e-6);
+  // sizing leaves room for the fee: the biggest allowed trade is never refused
+  s = E.create(); const mu = E.maxUnits(s, 'EUR/USD', 500); assert(mu > 0 && !E.open(s, 'EUR/USD', 1, mu, 0, 0, 500).error, 'max size opens at 500x');
+  Object.assign(E.FEE, { fx: 0, cx: 0, op: 0 });
+}
+console.log('fees ok');
