@@ -163,11 +163,11 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .watch td{padding:3px 4px;text-align:right;border-top:1px solid var(--line);line-height:1.25}.watch th:first-child,.watch td:first-child{text-align:left}
 .sym{font-weight:700;min-height:40px;padding:0 8px;border-radius:8px;text-align:left;width:100%}.sym[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
 .watch svg{width:56px;height:18px;display:block;margin:2px 0 0 auto}.watch polyline{fill:none;stroke:var(--mute);stroke-width:1.5}
-.book{display:none}
+.book,.mtr{display:none}
 @media(min-width:1180px){
  .grid{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-areas:"book ctr watch" "book ctr side" "lists lists lists";align-items:start}
  .main{display:contents}.ctr{grid-area:ctr;display:flex;flex-direction:column;gap:12px;min-width:0}
- .book{display:block;grid-area:book}.watch{display:block;grid-area:watch}.side{grid-area:side;display:flex;flex-direction:column;gap:12px}.lists{grid-area:lists}
+ .mtr{display:block}.book{display:block;grid-area:book}.watch{display:block;grid-area:watch}.side{grid-area:side;display:flex;flex-direction:column;gap:12px}.lists{grid-area:lists}
  .chips{display:none}
 }
 .book{padding:10px 8px}.bkh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 6px}.bkh h3{margin:0}
@@ -176,6 +176,9 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .bkr.a i{background:var(--dn)}.bkr.b i{background:var(--up)}.bkr.a span:first-child{color:var(--dn)}.bkr.b span:first-child{color:var(--up)}
 .bkm{display:flex;align-items:baseline;gap:8px;padding:6px 4px;font:600 17px Inter,sans-serif;border-block:1px solid var(--line);margin:3px 0}.bkm small{font-size:12px;color:var(--mute);font-weight:400}
 .bkn{margin:8px 4px 0;font-size:11px}
+.mtr{padding:10px 8px}.mtt{display:flex;gap:14px;padding:0 4px 8px}.mtt button{font-weight:600;font-size:14px;color:var(--mute);padding:2px 0;border-bottom:2px solid transparent}.mtt button[aria-selected=true]{color:var(--ink);border-color:var(--cheese)}
+.mtr .bkr{line-height:19px}.mtr .bkr span:first-child{color:var(--ink)}.mtr .bkr.b span:first-child{color:var(--up)}.mtr .bkr.a span:first-child{color:var(--dn)}.mtr .bkr span:nth-child(3){color:var(--mute)}.mtr .bkr i{display:none}.mtr .bkr .pl{font-weight:600}
+.mtr .emp{padding:10px 4px;font-size:13px;color:var(--mute)}
 .tbl{font-size:14px}.tbl th{font-size:12px;color:var(--mute);text-align:right;padding:6px 8px;font-weight:500;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td{padding:8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl th:first-child,.tbl td:first-child{text-align:left}.tbl .pl{font-weight:700}.tbl .acts{display:flex;gap:6px;justify-content:flex-end}.tbl .editr td{padding:0 0 8px}
@@ -387,6 +390,7 @@ body[data-mode=free] #spd{display:none}
       </div>
     </div>
     <div class="side">
+      <div class="card mtr" id="mtr"><div class="mtt" id="mtt" role="tablist"><button data-m="mk" aria-selected="true">Market trades</button><button data-m="my" aria-selected="false">My trades</button></div><div class="bkc"><span id="mt-h1">Price</span><span id="mt-h2">Amount</span><span id="mt-h3">Time</span></div><div id="mt-b"></div></div>
       <div class="card optbox" id="optbox" hidden>
         <div class="tkh"><div class="ch-head"><h3 style="margin:0">Options</h3><span class="sm mute" id="ob-info"></span></div><button class="sx" data-sheet="x" aria-label="Close options sheet">&times;</button></div>
         <div class="seg" id="exps" role="group" aria-label="Expiry"></div>
@@ -997,7 +1001,26 @@ function qbarUpdate(id, q) {
   renderBook(id, q);
 }
 // simulated depth ladder (looks like an exchange order book; fills still happen at bid/ask)
+// market trades feed (simulated, like the exchange tape) and your own trades
+const MT = { id: '', rows: [], at: 0, tab: 'mk' };
+$('#mtt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; MT.tab = b.dataset.m; for (const x of $$('#mtt button')) x.setAttribute('aria-selected', x === b); MT.sig = ''; renderTape(sel(), E.quote(S, sel())); });
+function renderTape(id, q) {
+  const el = $('#mtr'); if (!el || !el.offsetParent || M.w === 'op') return; const i = INS[id], now = Date.now();
+  if (MT.id !== id) { MT.id = id; MT.rows = []; MT.at = 0; }
+  const clk = M.mode === 'free' ? new Date().toISOString().slice(11, 19) : E.clock(S).text;
+  if (now - MT.at >= 900) { MT.at = now; const n = 1 + Math.floor(Math.random() * 3), lot = i.lot || 1;
+    for (let k = 0; k < n; k++) { const buy = Math.random() < 0.5, a = Math.round((0.2 + Math.random() * Math.random() * 6) * 10) * lot * (i.kind === 'fx' ? 100 : 1) / (i.kind === 'fx' ? 1 : 100);
+      MT.rows.unshift({ p: buy ? q.ask : q.bid, a, b: buy, t: clk }); } MT.rows.length = Math.min(MT.rows.length, 22); }
+  const sig = MT.tab + ':' + MT.rows.length + ':' + (MT.rows[0] && MT.rows[0].t + MT.rows[0].p) + ':' + S.hist.length;
+  if (sig === MT.sig) return; MT.sig = sig;
+  const K = v => v >= 1e6 ? nf(v / 1e6, 2) + 'M' : v >= 1e3 ? nf(v / 1e3, 2) + 'K' : nf(v, v < 10 ? 3 : 0);
+  if (MT.tab === 'mk') { $('#mt-h1').textContent = 'Price'; $('#mt-h2').textContent = 'Amount'; $('#mt-h3').textContent = 'Time';
+    $('#mt-b').innerHTML = MT.rows.map(r => '<div class="bkr ' + (r.b ? 'b' : 'a') + '"><span>' + fpx(id, r.p) + '</span><span>' + K(r.a) + '</span><span>' + r.t + '</span></div>').join(''); }
+  else { const hs = S.hist.filter(x => x.a === M.w).slice(0, 12); $('#mt-h1').textContent = 'Pair'; $('#mt-h2').textContent = 'Result'; $('#mt-h3').textContent = 'Closed';
+    $('#mt-b').innerHTML = hs.length ? hs.map(x => '<div class="bkr"><span>' + x.id + '</span><span class="pl ' + cl(x.gain) + '">' + sgn(x.gain, 0) + '</span><span>' + E.when(x.t) + '</span></div>').join('') : '<div class="emp">Your closed trades appear here.</div>'; }
+}
 function renderBook(id, q) {
+  renderTape(id, q);
   const bk = $('#book'); if (!bk || !bk.offsetParent || M.w === 'op') return;
   const i = INS[id], step = Math.max(i.pip || 0, q.mid * 0.00002) * (i.kind === 'fx' ? 1 : 3), N = 10, lot = i.lot || 1, sec = Math.floor(Date.now() / 1000);
   const rnd = (k) => { const x = Math.sin((k + 1) * 12.9898 + id.length * 78.233 + (sec >> 1) * 0.37) * 43758.5453; return x - Math.floor(x); };
