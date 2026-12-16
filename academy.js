@@ -216,7 +216,7 @@
     L('orders', 'Analysis', 'Order types: market, limit and stop', 4, 'Get in at the price you want, or while you sleep.', [
       { h: 'Market order', p: ['Buys or sells right now at the current price. Fast and simple, but you take the spread and any slippage.'] },
       { h: 'Waiting orders', p: ['A limit order waits for a better price: buy below the market or sell above it. A stop order waits for a worse price, to catch a breakout: buy above the market or sell below it.',
-        'In the ticket, choose "Wait for price" and enter your level. FX Fighter works out whether it is a limit or a stop for you. When the price reaches it, the trade opens with your stop loss and take profit attached.'] },
+        'In the ticket, choose "At price" and enter your level. FX Fighter works out whether it is a limit or a stop for you. When the price reaches it, the trade opens with your stop loss and take profit attached.'] },
       { h: 'Why use them', p: ['They remove the need to stare at the screen, they let you buy where your idea is cheap and they stop you chasing the price after it has already moved.'] }],
       'Use waiting orders to decide your entry calmly in advance.',
       'Place a waiting buy 15 pips below the market and fast forward until it fills.',

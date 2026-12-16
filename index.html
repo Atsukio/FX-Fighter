@@ -173,7 +173,21 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .imp{display:inline-flex;gap:2px;align-items:flex-end}.imp i{width:5px;height:12px;border-radius:2px;background:var(--line)}.imp.i3 i{background:var(--dn)}.imp.i2 i:nth-child(-n+2){background:var(--cheese)}
 /* Binance-style mobile trading: bottom bar, order sheet, positions sheet */
 #qbar,#sbk,.sx,.sidesw,.onetap{display:none}
-.sxr{display:none}.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
+.sxr{display:none}
+.ticket .tkf{display:grid;grid-template-columns:1fr 1fr}.ticket .f.w{grid-column:1/-1}.ticket .f label{display:block}
+@media(min-width:820px){
+ .ticket .tkh{margin-bottom:8px}
+ .ticket .tkm{display:grid;grid-template-columns:minmax(96px,120px) minmax(0,1fr) minmax(96px,120px);gap:10px;align-items:stretch}
+ .ticket .bs{display:contents}.ticket #sell{grid-column:1;grid-row:1}.ticket #buy{grid-column:3;grid-row:1}
+ .ticket .tkf{grid-column:2;grid-row:1;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 10px}
+ .ticket .f{grid-column:span 2}.ticket .f.w{grid-column:span 2}.ticket .f label{margin:0 0 3px;white-space:nowrap;font-size:12px}.ticket .f .seg{padding:2px}.ticket .f .seg button{padding:0 3px;white-space:nowrap;font-size:12px;min-height:36px}.ticket .f #lev-n{display:none}
+ .ticket .f:nth-child(2){grid-column:span 4}.ticket .f:nth-child(3),.ticket .f:nth-child(4),.ticket .f:nth-child(5){padding-top:6px}
+ .ticket .f:nth-child(5){order:3}.ticket .f:nth-child(3){order:4}.ticket .f:nth-child(4){order:5}
+ .ticket .presets{flex-wrap:nowrap;margin-top:4px}.ticket .presets button{flex:1;padding:4px 3px;min-height:30px;font-size:12px;white-space:nowrap}
+ .ticket .bs button{display:flex;flex-direction:column;justify-content:center;min-height:0;height:100%}
+ .ticket .calc{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;margin-top:10px}.ticket .calc div{gap:8px}
+}
+}.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
 .tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}
 .ticket .tkh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ticket .tkh .ch-head{flex:1;margin:0!important}
 .onetap{align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:0}.onetap input{width:18px;height:18px}
@@ -332,6 +346,22 @@ body[data-mode=free] #spd{display:none}
         <div class="cwrap"><canvas id="chart" role="img" aria-label="Price chart with indicators"></canvas></div>
       </div>
       <div class="tipbar" id="tipbar" hidden></div>
+      <div class="card ticket" id="ticket">
+        <div class="tkh"><div class="ch-head"><h3 id="tk-n" style="margin:0"></h3><span class="sm mute" id="tk-sp"></span></div><label class="onetap" title="Skip this sheet: the Buy and Sell buttons in the bottom bar trade at once with the size shown here"><input type="checkbox" id="onetap"> One-tap</label><button class="sx" data-sheet="x" aria-label="Close order sheet">&times;</button></div>
+        <div class="sidesw" id="sidesw" role="group" aria-label="Side"><button class="b" data-sd="buy" aria-pressed="true">Buy</button><button class="s" data-sd="sell" aria-pressed="false">Sell</button></div>
+        <div class="tkm">
+        <div class="bs"><button class="sell" id="sell"><small>Sell</small><b id="sell-p" class="num"></b></button><button class="buy" id="buy"><small>Buy</small><b id="buy-p" class="num"></b></button></div>
+          <div class="tkf">
+            <div class="f w"><label for="lev">Leverage <span id="lev-n" class="mute"></span></label><select id="lev"></select></div>
+            <div class="f w"><label for="size"><span id="size-l">Size</span> <span id="size-hint"></span></label><input id="size" inputmode="decimal" autocomplete="off"><div class="presets" id="presets"><button data-f="0">Min</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Max</button><button data-f="risk" title="Size so that the stop loss costs 1% of the wallet">1% risk</button></div></div>
+            <div class="f"><label for="sl">Stop loss <span class="un"></span></label><input id="sl" inputmode="decimal" placeholder="none"></div>
+            <div class="f"><label for="tp">Take profit <span class="un"></span></label><input id="tp" inputmode="decimal" placeholder="none"></div>
+            <div class="f w"><label>Order</label><div class="seg" id="ordt"><button data-o="m" aria-pressed="true">Now</button><button data-o="w" aria-pressed="false" title="Wait for the price to reach a level you choose">At price</button></div><div id="atw" hidden><label for="at">Trade when price reaches</label><input id="at" inputmode="decimal"></div></div>
+          </div>
+        </div>
+        <div class="calc" id="calc"></div>
+        <div class="err" id="tk-err" role="alert"></div>
+      </div>
       <div class="card lists" id="lists">
         <div class="sxr"><b>Trades</b><button class="sx" data-sheet="x" aria-label="Close trades">&times;</button></div>
         <div class="tabs" id="ltabs" role="tablist"><button data-l="pos">Positions<span class="n" id="n-pos">0</span></button><button data-l="ord">Orders<span class="n" id="n-ord" hidden>0</span></button><button data-l="his">History</button><button data-l="new">News</button></div>
@@ -339,21 +369,6 @@ body[data-mode=free] #spd{display:none}
       </div>
     </div>
     <div class="side">
-      <div class="card ticket" id="ticket">
-        <div class="tkh"><div class="ch-head"><h3 id="tk-n" style="margin:0"></h3><span class="sm mute" id="tk-sp"></span></div><label class="onetap" title="Skip this sheet: the Buy and Sell buttons in the bottom bar trade at once with the size shown here"><input type="checkbox" id="onetap"> One-tap</label><button class="sx" data-sheet="x" aria-label="Close order sheet">&times;</button></div>
-        <div class="sidesw" id="sidesw" role="group" aria-label="Side"><button class="b" data-sd="buy" aria-pressed="true">Buy</button><button class="s" data-sd="sell" aria-pressed="false">Sell</button></div>
-        <div class="bs"><button class="sell" id="sell"><small>Sell</small><b id="sell-p" class="num"></b></button><button class="buy" id="buy"><small>Buy</small><b id="buy-p" class="num"></b></button></div>
-        <label for="lev">Leverage <span id="lev-n" class="mute"></span></label><select id="lev"></select>
-        <label for="size"><span id="size-l">Size</span> <span id="size-hint"></span></label>
-        <input id="size" inputmode="decimal" autocomplete="off">
-        <div class="presets" id="presets"><button data-f="0">Min</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Max</button><button data-f="risk" title="Size so that the stop loss costs 1% of the wallet">1% risk</button></div>
-        <div class="row2"><div><label for="sl">Stop loss <span class="un"></span></label><input id="sl" inputmode="decimal" placeholder="none"></div><div><label for="tp">Take profit <span class="un"></span></label><input id="tp" inputmode="decimal" placeholder="none"></div></div>
-        <label>Order</label>
-        <div class="seg" id="ordt"><button data-o="m" aria-pressed="true">Now</button><button data-o="w" aria-pressed="false">Wait for price</button></div>
-        <div id="atw" hidden><label for="at">Trade when price reaches</label><input id="at" inputmode="decimal"></div>
-        <div class="calc" id="calc"></div>
-        <div class="err" id="tk-err" role="alert"></div>
-      </div>
       <div class="card optbox" id="optbox" hidden>
         <div class="tkh"><div class="ch-head"><h3 style="margin:0">Options</h3><span class="sm mute" id="ob-info"></span></div><button class="sx" data-sheet="x" aria-label="Close options sheet">&times;</button></div>
         <div class="seg" id="exps" role="group" aria-label="Expiry"></div>
@@ -787,7 +802,7 @@ let G = null;
 const SUBH = 92, BLUE = '#3b8cff', GOLD = '#f5a300', VIOLET = '#9b7bff';
 function drawChart() {
   if (M.view !== 'trade') return;
-  const id = sel(), subs = (M.ind.rsi ? 1 : 0) + (M.ind.macd ? 1 : 0), H = (innerWidth < 600 ? 270 : 340) + subs * SUBH;
+  const id = sel(), subs = (M.ind.rsi ? 1 : 0) + (M.ind.macd ? 1 : 0), H = (innerWidth < 600 ? 270 : Math.max(260, Math.min(340, innerHeight - 800))) + subs * SUBH;
   if (cv.style.height !== H + 'px') cv.style.height = H + 'px';
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), w = r.width, h = r.height; if (!w) return;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }

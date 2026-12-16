@@ -16,7 +16,7 @@
     lev.value = '5'; lev.dispatchEvent(new Event('change')); ok(/Margin held \(5x\)/.test($('#calc').textContent) && /Margin call \(buy/.test($('#calc').textContent), 'ticket shows 5x margin and margin-call price');
     const h0 = $('#chart').style.height; for (const k of ['sma', 'ema', 'bb', 'piv', 'rsi', 'macd']) { const b = $('#tools [data-i=' + k + ']'); click(b); click(b); }
     for (const k of ['rsi', 'macd']) click($('#tools [data-i=' + k + ']'));
-    ok(parseInt($('#chart').style.height) >= (innerWidth < 600 ? 270 : 340) + 2 * 92, 'indicator panes enlarge the chart ' + h0 + ' -> ' + $('#chart').style.height);
+    ok(parseInt($('#chart').style.height) >= (innerWidth < 600 ? 270 : 260) + 2 * 92, 'indicator panes enlarge the chart ' + h0 + ' -> ' + $('#chart').style.height);
     for (const k of ['l', 'a', 'b', 'c']) click($('#tools [data-ct=' + k + ']'));
     const cv = $('#chart'), r = cv.getBoundingClientRect(), pev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { clientX: r.left + x, clientY: r.top + y, bubbles: true }));
     pev('pointermove', 200, 150); click($('#tools [data-d=h]')); pev('pointerdown', 200, 150); ok((P.M.draw['EUR/USD'] || []).length === 1, 'horizontal line drawn');
