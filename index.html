@@ -189,21 +189,23 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 /* Binance-style mobile trading: bottom bar, order sheet, positions sheet */
 #qbar,#sbk,.sx,.sidesw,.onetap{display:none}
 .sxr{display:none}.pinw{display:none}
-.ticket .tkf{display:grid;grid-template-columns:1fr 1fr}.ticket .f.w{grid-column:1/-1}.ticket .f label{display:block}
+.tkp{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tkp .f.w{grid-column:1/-1}.ticket .f label{display:block}.ticket .f .seg{padding:2px}.ticket .f .seg button{padding:0 4px;white-space:nowrap;font-size:13px;min-height:36px}.ticket .f #lev-n{display:none}
+.tkx{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+.pnl .prow{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:4px;padding:0 12px;min-height:40px;font-size:14px}.pnl .prow span{color:var(--mute)}.pnl .prow b{font-weight:500}
+.pnl label{margin-top:8px}.pnl .rng{width:100%;margin:12px 0 0;accent-color:var(--cheese);height:20px}
+.pnl .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin:0 2px 10px}
+.pnl .bs{display:block}.pnl .bs button{width:100%;min-height:44px;border-radius:4px;font-size:15px;font-weight:600;color:#fff}.pnl .bs b{font:600 15px Inter,sans-serif}
+
 @media(min-width:820px){
  .tools{gap:2px 4px;padding:4px 10px 6px}.tools button{min-height:28px;padding:2px 7px;font-size:12px}.tools .sep{display:none}.tools .grp{margin-right:6px}
  .pinw{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.pinl{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;cursor:pointer}.pinl input{width:16px;height:16px}
  .pind{display:none;font-size:13px;font-weight:600;color:var(--mute);text-decoration:underline;min-height:28px}
  body.pin .ticket{position:sticky;bottom:0;z-index:20;box-shadow:0 -10px 26px #0007}body.pin .ticket .calc{display:none}body.pin .ticket{padding:10px 14px 8px}body.pin .ticket .err{min-height:0;margin:0}body.pin .ticket .err:not(:empty){margin-top:4px}.ticket .presets button{letter-spacing:-.2px}body.pin .pind{display:inline-block}body.pin.pin-d .ticket .calc{display:flex}
  .ticket .tkh{margin-bottom:8px}
- .ticket .tkm{display:grid;grid-template-columns:minmax(96px,120px) minmax(0,1fr) minmax(96px,120px);gap:10px;align-items:stretch}
- .ticket .bs{display:contents}.ticket #sell{grid-column:1;grid-row:1}.ticket #buy{grid-column:3;grid-row:1}
- .ticket .tkf{grid-column:2;grid-row:1;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 10px}
- .ticket .f{grid-column:span 2}.ticket .f.w{grid-column:span 2}.ticket .f label{margin:0 0 3px;white-space:nowrap;font-size:12px}.ticket .f .seg{padding:2px}.ticket .f .seg button{padding:0 3px;white-space:nowrap;font-size:12px;min-height:36px}.ticket .f #lev-n{display:none}
- .ticket .f:nth-child(2){grid-column:span 4}.ticket .f:nth-child(3),.ticket .f:nth-child(4),.ticket .f:nth-child(5){padding-top:6px}
- .ticket .f:nth-child(5){order:3}.ticket .f:nth-child(3){order:4}.ticket .f:nth-child(4){order:5}
- .ticket .presets{flex-wrap:nowrap;margin-top:4px}.ticket .presets button{flex:1;padding:4px 3px;min-height:30px;font-size:12px;white-space:nowrap}
- .ticket .bs button{display:flex;flex-direction:column;justify-content:center;min-height:0;height:100%}
+ .tkp{grid-template-columns:minmax(120px,1.1fr) minmax(70px,.8fr) minmax(70px,.8fr) minmax(70px,.8fr) auto;align-items:end;gap:0 10px}.tkp .f.w{grid-column:auto}.tkp .presets{grid-column:auto;flex-wrap:nowrap;margin:0}.tkp .presets button{min-height:36px;white-space:nowrap;font-size:12px;padding:4px 8px;border-radius:4px}
+ .tkp .f label{margin:0 0 3px;font-size:12px;white-space:nowrap}.tkp select,.tkp input{min-height:36px;padding-block:0}.tkx{margin-top:10px}
+ .pnl .prow{min-height:34px}.pnl label{margin-top:6px;font-size:12px}.pnl input#size,.pnl input#size2{min-height:36px;padding-block:0}.pnl .rng{margin:6px 0 0}.pnl .ticks{margin-bottom:6px}.pnl .bs button{min-height:40px}
+ .tkx{grid-template-columns:1fr 1fr;gap:18px}
  .ticket .calc{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;margin-top:10px}.ticket .calc div{gap:8px}
 }
 }.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
@@ -231,10 +233,9 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
  .sidesw button{min-height:42px;border-radius:10px;font-weight:700;color:var(--mute)}
  .sidesw button[aria-pressed=true].b{background:#0a8c63;color:#fff}.sidesw button[aria-pressed=true].s{background:#d4372b;color:#fff}
  .onetap{display:flex}
- .ticket .bs{grid-template-columns:1fr}.ticket[data-side=buy] #sell,.ticket[data-side=sell] #buy{display:none}
- .ticket .bs button{min-height:58px}
  .ticket label{margin-top:12px}.presets button{min-height:44px;padding:6px 14px}
  .ticket select,.ticket input{min-height:46px}
+ .ticket[data-side=buy] .sellp,.ticket[data-side=sell] .buyp{display:none}.pnl .rng{min-height:0;margin-top:16px}
  .tabs button{min-height:46px}
  .lists .tabs{position:sticky;top:-14px;background:var(--panel);z-index:2;margin-top:0}
 }
@@ -369,14 +370,25 @@ body[data-mode=free] #spd{display:none}
       <div class="card ticket" id="ticket">
         <div class="tkh"><div class="ch-head"><h3 id="tk-n" style="margin:0"></h3><span class="sm mute" id="tk-sp"></span></div><label class="onetap" title="Skip this sheet: the Buy and Sell buttons in the bottom bar trade at once with the size shown here"><input type="checkbox" id="onetap"> One-tap</label><span class="pinw"><label class="pinl" title="Keep the Buy and Sell strip on screen while you scroll"><input type="checkbox" id="pin"> Pin</label><button class="pind" id="pind" title="Show the cost and risk summary">Details</button></span><button class="sx" data-sheet="x" aria-label="Close order sheet">&times;</button></div>
         <div class="sidesw" id="sidesw" role="group" aria-label="Side"><button class="b" data-sd="buy" aria-pressed="true">Buy</button><button class="s" data-sd="sell" aria-pressed="false">Sell</button></div>
-        <div class="tkm">
-        <div class="bs"><button class="sell" id="sell"><small>Sell</small><b id="sell-p" class="num"></b></button><button class="buy" id="buy"><small>Buy</small><b id="buy-p" class="num"></b></button></div>
-          <div class="tkf">
-            <div class="f w"><label for="lev">Leverage <span id="lev-n" class="mute"></span></label><select id="lev"></select></div>
-            <div class="f w"><label for="size"><span id="size-l">Size</span> <span id="size-hint"></span></label><input id="size" inputmode="decimal" autocomplete="off"><div class="presets" id="presets"><button data-f="0">Min</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Max</button><button data-f="risk" title="Size so that the stop loss costs 1% of the wallet">1% risk</button></div></div>
-            <div class="f"><label for="sl">Stop loss <span class="un"></span></label><input id="sl" inputmode="decimal" placeholder="none"></div>
-            <div class="f"><label for="tp">Take profit <span class="un"></span></label><input id="tp" inputmode="decimal" placeholder="none"></div>
-            <div class="f w"><label>Order</label><div class="seg" id="ordt"><button data-o="m" aria-pressed="true">Now</button><button data-o="w" aria-pressed="false" title="Wait for the price to reach a level you choose">At price</button></div><div id="atw" hidden><label for="at">Trade when price reaches</label><input id="at" inputmode="decimal"></div></div>
+        <div class="tkp">
+          <div class="f w"><label>Order</label><div class="seg" id="ordt"><button data-o="m" aria-pressed="true">Now</button><button data-o="w" aria-pressed="false" title="Wait for the price to reach a level you choose">At price</button></div><div id="atw" hidden><label for="at">Trade when price reaches</label><input id="at" inputmode="decimal"></div></div>
+          <div class="f w"><label for="lev">Leverage <span id="lev-n" class="mute"></span></label><select id="lev"></select></div>
+          <div class="f"><label for="sl">Stop loss <span class="un"></span></label><input id="sl" inputmode="decimal" placeholder="none"></div>
+          <div class="f"><label for="tp">Take profit <span class="un"></span></label><input id="tp" inputmode="decimal" placeholder="none"></div>
+          <div class="presets f w" id="presets"><button data-f="0">Min size</button><button data-f="risk" title="Size so that the stop loss costs 1% of the wallet">1% risk</button></div>
+        </div>
+        <div class="tkx">
+          <div class="pnl buyp">
+            <div class="prow"><span>Price</span><b class="prc">Market price</b></div>
+            <label for="size"><span id="size-l">Size</span> <span id="size-hint"></span></label><input id="size" inputmode="decimal" autocomplete="off">
+            <input type="range" class="rng" id="pct" min="0" max="100" step="1" value="0" aria-label="Share of the maximum size"><div class="ticks"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <div class="bs"><button class="buy" id="buy"><span>Buy</span> <b id="buy-p" class="num"></b></button></div>
+          </div>
+          <div class="pnl sellp">
+            <div class="prow"><span>Price</span><b class="prc">Market price</b></div>
+            <label for="size2">Amount</label><input id="size2" inputmode="decimal" autocomplete="off">
+            <input type="range" class="rng" id="pct2" min="0" max="100" step="1" value="0" aria-label="Share of the maximum size"><div class="ticks"><span>0</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <div class="bs"><button class="sell" id="sell"><span>Sell</span> <b id="sell-p" class="num"></b></button></div>
           </div>
         </div>
         <div class="calc" id="calc"></div>
@@ -604,8 +616,18 @@ function renderTrade() {
   U.sig = ''; renderList(true); update();
 }
 
+// the Buy and Sell panels share one size: the second input and both sliders mirror it
+function syncAmt() {
+  const id = sel(), mx = E.maxUnits(S, id, levNow()), u = num($('#size').value), p = mx > 0 ? Math.max(0, Math.min(100, Math.round(u / mx * 100))) : 0;
+  if (document.activeElement !== $('#pct')) $('#pct').value = p; if (document.activeElement !== $('#pct2')) $('#pct2').value = p;
+  if (document.activeElement !== $('#size2')) $('#size2').value = $('#size').value;
+}
+function fromPct(p) { const id = sel(), i = INS[id], mx = E.maxUnits(S, id, levNow()); const u = Math.max(i.lot, Math.floor(mx * p / 100 / i.lot + 1e-9) * i.lot); $('#size').value = fun(id, u); $('#tk-err').textContent = ''; ticketCalc(); }
+for (const el of ['#pct', '#pct2']) $(el).addEventListener('input', e => { fromPct(+e.target.value); e.target.value = e.target.value; });
+$('#size2').addEventListener('input', e => { $('#size').value = e.target.value; ticketCalc(); });
 function ticketCalc() {
   const id = sel(), i = INS[id]; if (M.w === 'op') return;
+  syncAmt();
   const lev = levNow(), u = num($('#size').value), q = E.quote(S, id), sl = num($('#sl').value) * unitDist(id), tp = num($('#tp').value) * unitDist(id);
   const mx = E.maxUnits(S, id, lev), m = E.marginFor(S, id, u, lev), acc = E.account(S, i.a), qv = E.qv(S, id);
   const notional = u * (i.kind === 'cx' ? q.mid : S.v[i.b]) / S.v.JPY, risk = sl * u * qv, gain = tp * u * qv;
@@ -626,7 +648,7 @@ $('#presets').addEventListener('click', e => {
   } else u = b.dataset.f === '0' ? i.lot : Math.max(i.lot, Math.floor(mx * +b.dataset.f / i.lot + 1e-9) * i.lot);
   $('#size').value = fun(id, Math.max(u, i.lot)); $('#tk-err').textContent = ''; ticketCalc();
 });
-$('#ordt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.ord = b.dataset.o;
+$('#ordt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.ord = b.dataset.o; for (const x of $$('.prc')) x.textContent = U.ord === 'w' ? 'Your price' : 'Market price';
   for (const x of $$('#ordt button')) x.setAttribute('aria-pressed', x === b); $('#atw').hidden = U.ord === 'm';
   if (U.ord === 'w') $('#at').value = fpx(sel(), E.mid(S, sel())); });
 function trade(dir, quick) {
@@ -1209,7 +1231,7 @@ const TOUR = [
   ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],
   ['.chartc', 'The chart', 'Candles show open, high, low and close. Use the toolbar for <b>indicators</b> (moving averages, Bollinger bands, RSI, MACD) and <b>drawing tools</b> (horizontal and trend lines). Your trades appear as lines with live profit or loss.'],
   ['#qbar', 'Trade from the bottom bar', 'On a phone, <b>Buy</b> and <b>Sell</b> sit at the bottom of the screen, with the live prices. Tap one to open the order sheet, where you pick the size and leverage. The left button shows your open trades and profit: tap it to see them, close them (tap twice to confirm) or close them all. Turn on <b>One-tap</b> in the order sheet to trade at once.'],
-  ['#ticket .bs', 'Buy or sell', '<b>Buy</b> if you expect the price to rise. <b>Sell</b> if you expect it to fall. You buy at the higher <i>ask</i> and sell at the lower <i>bid</i>. The gap between them, the <b>spread</b>, is the cost of trading.'],
+  ['#ticket .tkx', 'Buy or sell', '<b>Buy</b> if you expect the price to rise. <b>Sell</b> if you expect it to fall. You buy at the higher <i>ask</i> and sell at the lower <i>bid</i>. The gap between them, the <b>spread</b>, is the cost of trading.'],
   ['#size', 'Size and leverage', 'Size is how much you trade. <b>Leverage</b> lets you trade bigger than your cash by borrowing, and multiplies wins and losses. Start with 5x or less. The <b>1% risk</b> button picks a size for you based on your stop.'],
   ['#sl', 'Stop loss and take profit', 'A <b>stop loss</b> closes the trade if price goes against you by this much. A <b>take profit</b> closes it when you are happy. Always set a stop. The ticket shows what you lose or gain, and the price where a <b>margin call</b> would close your trade.'],
   ['.lists', 'Positions, orders and news', 'See open <b>Positions</b> with live profit, edit their stops or close them. Waiting <b>Orders</b>, your trade <b>History</b> and the <b>News</b> feed are here too. Headlines, whispers and late reports can all move prices.'],
