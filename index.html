@@ -304,7 +304,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
         <div class="seg" id="exps" role="group" aria-label="Expiry"></div>
         <table class="chain" id="chain" style="margin-top:8px"><thead><tr><th>Call</th><th>Strike</th><th>Put</th></tr></thead><tbody></tbody></table>
         <div id="optsel" hidden>
-          <div class="calc"><div><b id="os-t"></b></div><div><span>Price per contract</span><b id="os-p" class="num"></b></div><div><span>Each contract covers</span><span id="os-m"></span></div></div>
+          <div class="calc"><div><b id="os-t"></b></div><div><span>Price per contract</span><b id="os-p" class="num"></b></div><div><span>Exchange fee (0.1% of price)</span><b id="os-f" class="num"></b></div><div><span>Each contract covers</span><span id="os-m"></span></div></div>
           <label for="nc">Contracts</label><input id="nc" inputmode="numeric" value="1">
           <div class="calc"><div><span>Total cost = most you can lose</span><b id="os-c" class="num"></b></div><div><span>Breakeven at expiry</span><span id="os-b" class="num"></span></div></div>
           <svg class="pay" id="pay" role="img" aria-label="Profit at expiry"></svg>
@@ -508,7 +508,7 @@ function ticketCalc() {
   const room = (acc.equity - 0.5 * (acc.used + m)) / Math.max(1e-9, u * qv);       // price distance to a margin call if this were the only open trade
   const fp = v => v > 0 ? fpx(id, v) : 'never';
   $('#size-hint').textContent = '(max ' + fun(id, mx) + ')';
-  $('#calc').innerHTML = '<div><span>Position value</span><b class="num">' + mon(notional) + '</b></div><div><span>Margin held (' + lev + 'x)</span><b class="num">' + mon(m) + '</b></div>' +
+  $('#calc').innerHTML = '<div><span>Position value</span><b class="num">' + mon(notional) + '</b></div><div><span>Margin held (' + lev + 'x)</span><b class="num">' + mon(m) + '</b></div><div><span>Exchange fee (' + nf(E.FEE[i.a] * 100, 2) + '% each way)</span><b class="num">' + mon(notional * E.FEE[i.a]) + ' to open</b></div>' +
     '<div><span>If the stop is hit</span><b class="dn num">' + (sl ? '-' + mon(risk) + ' (' + nf(risk / Math.max(1, acc.equity) * 100, 1) + '% of wallet)' : 'no stop, risk is open ended') + '</b></div>' +
     '<div><span>If the target is hit</span><b class="up num">' + (tp ? '+' + mon(gain) : 'none set') + '</b></div>' +
     '<div><span>Margin call (buy / sell)</span><b class="num">' + (u > 0 && room > 0 ? fp(q.ask - room) + ' / ' + fpx(id, q.bid + room) : '-') + '</b></div>';
@@ -560,7 +560,7 @@ function updateOptions() {
   if (!U.opt) return;
   const o = U.opt, q = E.optQuote(S, id, o.t, o.k, o.exp, mult), n = Math.max(1, Math.floor(num($('#nc').value))), i = INS[id];
   $('#os-t').textContent = id + ' ' + (o.t === 'C' ? 'call' : 'put') + ' at ' + fpx(id, o.k) + ', expires ' + E.when(o.exp);
-  $('#os-p').textContent = mon(q.ask, 2); $('#os-m').textContent = (i.kind === 'fx' ? nf(mult) + ' units' : fun(id, mult) + ' ' + id);
+  $('#os-p').textContent = mon(q.ask, 2); $('#os-f').textContent = mon(q.ask * E.FEE.op, 2); $('#os-m').textContent = (i.kind === 'fx' ? nf(mult) + ' units' : fun(id, mult) + ' ' + id);
   $('#os-c').textContent = mon(q.ask * n, 2);
   const prem = q.ask / mult / E.qv(S, id), be = o.t === 'C' ? o.k + prem : o.k - prem;
   $('#os-b').textContent = fpx(id, be) + ' (' + (be > mid ? '+' : '') + nf((be / mid - 1) * 100, 2) + '%)';
@@ -926,7 +926,7 @@ function renderInsights() {
 }
 function renderProfile() {
   const w = E.netWorth(S);
-  $('#prof').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + mon(w) + '</b><span>Net worth</span></div><div class="stat"><b>' + E.rank(S).name + '</b><span>Rank</span></div><div class="stat"><b class="num">' + M.badges.length + '/' + E.BADGES.length + '</b><span>Badges</span></div><div class="stat"><b class="num">' + Object.values(M.lessons).filter(l => l.passed).length + '/' + AC.lessons.length + '</b><span>Lessons passed</span></div></div>' +
+  $('#prof').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + mon(w) + '</b><span>Net worth</span></div><div class="stat"><b>' + E.rank(S).name + '</b><span>Rank</span></div><div class="stat"><b class="num">' + M.badges.length + '/' + E.BADGES.length + '</b><span>Badges</span></div><div class="stat"><b class="num">' + mon(S.fees || 0) + '</b><span>Exchange fees paid</span></div><div class="stat"><b class="num">' + Object.values(M.lessons).filter(l => l.passed).length + '/' + AC.lessons.length + '</b><span>Lessons passed</span></div></div>' +
     '<div class="two"><div class="card"><h3>Ranks</h3><div class="ladder">' + E.RANKS.map((r, i) => '<div class="' + (i === S.rank ? 'on' : '') + '"><span>' + r.name + '</span><span class="num">' + (i ? mon(r.at) + ' · ' : 'start') + '</span></div>').join('') + '</div><p class="sm mute">Ranks use total net worth across the three wallets. Every rank can use up to 500x forex leverage, but more leverage is more risk, not more skill.</p></div>' +
     '<div class="card"><h3>Badges</h3><div class="badges">' + E.BADGES.map(b => '<div class="bdg ' + (M.badges.includes(b[0]) ? '' : 'off') + '"><i>' + b[1][0] + '</i><span><b>' + b[1] + '</b><br><small class="mute">' + b[2] + '</small></span></div>').join('') + '</div></div></div>' +
     '<div class="card" style="margin-top:12px"><h3>About this game</h3><p class="sm">FX Fighter uses play money (yen) and a simulated market. Retail traders at Japanese brokers are limited to 25 times leverage; the 50x to 500x tiers here stand in for overseas brokers and are far riskier. At 500x a move of just 0.1% against you can close the trade. Replays follow the real order of events with rounded, compressed price moves. Fees such as overnight financing, weekends and taxes are left out. It is for fun and learning, not financial advice, and real trading can lose you money fast.</p><div class="dbtns"><button class="btn alt" id="tour2">Replay the guided tour</button><button class="btn alt" id="reset">Reset this game</button></div></div>';
