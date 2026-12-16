@@ -471,6 +471,52 @@ let rnd = Math.random;
   }
   const fresh = (s, c, up) => NEWS[c][up ? 0 : 1].filter(h => !s.news.slice(0, 12).some(n => n.text === h));
 
+  function settle(s, ev) {
+    for (const o of [...s.orders]) {
+      if (halted(s, o.id)) continue;
+      const q = quote(s, o.id), px = o.dir > 0 ? q.ask : q.bid;
+      if (o.above ? px >= o.at : px <= o.at) {
+        s.orders = s.orders.filter(x => x !== o);
+        const r = open(s, o.id, o.dir, o.units, o.sl, o.tp, o.lev);
+        ev.push(r.error ? { k: 'cancel', o, why: r.error } : { k: 'fill', p: r.pos });
+      }
+    }
+    for (const p of [...s.pos]) {
+      if (p.kind === 'op') { if (p.exp <= s.t) ev.push({ k: 'close', h: close(s, p.n, 1, 'Expired', ev) }); continue; }
+      const px = exitPx(s, p);
+      if (p.sl && p.dir * (px - p.sl) <= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Stop loss', ev) });     // fills at the gapped price, as in real life
+      else if (p.tp && p.dir * (px - p.tp) >= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Take profit', ev) });
+    }
+    for (const a of ['fx', 'cx']) {
+      while (s.pos.some(p => p.a === a) && account(s, a).level < STOP_OUT) {
+        const worst = s.pos.filter(p => p.a === a).reduce((x, y) => (pnl(s, y) < pnl(s, x) ? y : x));
+        ev.push({ k: 'margin', h: close(s, worst.n, 1, 'Margin call', ev) });
+        s.busted = true;
+      }
+      if (s.w[a].bal < 0) s.w[a].bal = 0;
+    }
+    if (!s.pos.length && !s.bust && WALLETS.every(([a]) => s.w[a].bal < 3000)) { s.orders = []; s.bust = true; ev.push({ k: 'bust' }); }
+  }
+  // A live tick: once a second the open market moves a little, like an exchange feed. The random drift of the last full tick (2.5 game minutes = LIVE real seconds)
+  // is paid out smoothly over those seconds, plus a little noise; orders, stops and margin calls are checked every time.
+  const LIVE = 150, MICRO = 0.041;
+  function micro(s) {
+    const ev = []; if (s.sc && !s.sc.done) return ev;
+    if (!s.dr) s.dr = {};
+    const sm = SESS[Math.floor((s.t % DAY) / HOUR)], left = Math.max(1, s.left || 1); s.left = left - 1;
+    const dollar = gauss() * FXV * 0.6 * sm * MICRO, market = gauss() * MK * MICRO;
+    for (const c of CCY) {
+      if (c === 'USD') continue;
+      const d = (s.dr[c] || 0) / left; s.dr[c] = (s.dr[c] || 0) - d;
+      s.v[c] *= Math.exp(d + gauss() * FXV * 0.8 * sm * MICRO + dollar);
+    }
+    for (const k of COINS) { const d = (s.dr[k.id] || 0) / left; s.dr[k.id] = (s.dr[k.id] || 0) - d; s.c[k.id] *= Math.exp(d + k.beta * market + gauss() * k.idio * MICRO); }
+    for (const a of s.alts || []) if (s.c[a.id] > 0) s.c[a.id] *= Math.exp(gauss() * 0.0008);
+    for (const id in INS) { const ca = s.candles[id]; if (!ca || !ca.length) continue; const m = +mid(s, id).toPrecision(7), k = ca[ca.length - 1]; k[2] = Math.max(k[2], m); k[3] = Math.min(k[3], m); k[4] = m; }
+    settle(s, ev);
+    return ev;
+  }
+
   function step(s, quiet) {
     const ev = [], sc = s.sc, scripted = sc && !sc.done, random = !sc || sc.done;
     if (!s.alts || s.alts.map(a => a.id).join() !== altSig) restore(s);
@@ -496,14 +542,18 @@ let rnd = Math.random;
     }
     if (scripted && !quiet) while (sc.i < sc.events.length && sc.t0 + sc.events[sc.i].h * HOUR <= s.t) runEvent(s, sc.events[sc.i++], ev);
     if (scripted && !quiet && sc.wire) while (sc.w < sc.wire.length && sc.t0 + sc.wire[sc.w].h * HOUR <= s.t) runWire(s, sc.wire[sc.w++], ev);
+    if (s.live) { if (!s.dr) s.dr = {}; s.left = LIVE; }
     const sm = SESS[Math.floor((s.t % DAY) / HOUR)], dollar = gauss() * FXV * 0.6 * sm, pull = sc ? 0 : 1;
     for (const c of CCY) {
       if (c === 'USD') continue;
-      s.v[c] *= Math.exp(gauss() * FXV * 0.8 * sm * (s.hot[c] > s.t ? 1.8 : 1) * (s.vm[c] == null ? 1 : s.vm[c]) + dollar * (s.vm[c] == null ? 1 : Math.max(s.vm[c], 0.3)) + pull * Math.log(BASE[c] / s.v[c]) * 0.0006);
+      const x = gauss() * FXV * 0.8 * sm * (s.hot[c] > s.t ? 1.8 : 1) * (s.vm[c] == null ? 1 : s.vm[c]) + dollar * (s.vm[c] == null ? 1 : Math.max(s.vm[c], 0.3)) + pull * Math.log(BASE[c] / s.v[c]) * 0.0006;
+      if (s.live) s.dr[c] = (s.dr[c] || 0) + x; else s.v[c] *= Math.exp(x);
     }
+
     const market = gauss() * MK * (s.hot.CRYPTO > s.t ? 1.6 : 1);
     for (const k of COINS) {
-      s.c[k.id] *= Math.exp(k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002);
+      const x = k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002;
+      if (s.live) s.dr[k.id] = (s.dr[k.id] || 0) + x; else s.c[k.id] *= Math.exp(x);
     }
     if (!quiet) runStories(s, ev);
     if (random && !quiet && s.theme) {
@@ -553,30 +603,7 @@ let rnd = Math.random;
       for (const id of sc.ins) { const m = mid(s, id); if (m < sc.lo[id]) sc.lo[id] = m; if (m > sc.hi[id]) sc.hi[id] = m; }
       if (s.t >= sc.t0 + sc.len * HOUR) { sc.done = true; sc.end = s.t; sc.worth = netWorth(s); ev.push({ k: 'scEnd' }); }
     }
-    for (const o of [...s.orders]) {
-      if (halted(s, o.id)) continue;
-      const q = quote(s, o.id), px = o.dir > 0 ? q.ask : q.bid;
-      if (o.above ? px >= o.at : px <= o.at) {
-        s.orders = s.orders.filter(x => x !== o);
-        const r = open(s, o.id, o.dir, o.units, o.sl, o.tp, o.lev);
-        ev.push(r.error ? { k: 'cancel', o, why: r.error } : { k: 'fill', p: r.pos });
-      }
-    }
-    for (const p of [...s.pos]) {
-      if (p.kind === 'op') { if (p.exp <= s.t) ev.push({ k: 'close', h: close(s, p.n, 1, 'Expired', ev) }); continue; }
-      const px = exitPx(s, p);
-      if (p.sl && p.dir * (px - p.sl) <= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Stop loss', ev) });     // fills at the gapped price, as in real life
-      else if (p.tp && p.dir * (px - p.tp) >= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Take profit', ev) });
-    }
-    for (const a of ['fx', 'cx']) {
-      while (s.pos.some(p => p.a === a) && account(s, a).level < STOP_OUT) {
-        const worst = s.pos.filter(p => p.a === a).reduce((x, y) => (pnl(s, y) < pnl(s, x) ? y : x));
-        ev.push({ k: 'margin', h: close(s, worst.n, 1, 'Margin call', ev) });
-        s.busted = true;
-      }
-      if (s.w[a].bal < 0) s.w[a].bal = 0;
-    }
-    if (!s.pos.length && !s.bust && WALLETS.every(([a]) => s.w[a].bal < 3000)) { s.orders = []; s.bust = true; ev.push({ k: 'bust' }); }
+    settle(s, ev);
     if (s.t % TPC === 0) { s.curve.push(Math.round(netWorth(s))); if (s.curve.length > 600) s.curve = s.curve.filter((_, i) => i % 2 === 0); }
     if (s.t % DAY === 0) { ev.push({ k: 'day', profit: s.today.profit, done: s.goal.done }); checkRank(s, ev); newGoal(s); }
     return ev;
@@ -776,7 +803,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };

@@ -28,7 +28,7 @@ It is an original game and uses none of the original series' artwork or assets.
 - **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
 - **Leverage and margin:** choose leverage per trade, up to **500× on forex from the very first trade** (crypto is capped at 5×). At 500× a 0.1% move against you closes the trade, so it is a fast way to learn why leverage is dangerous. Go below a 50% margin level and your worst trade is closed.
 - **Exchange fees:** like real exchanges, every trade pays a small cut: 0.02% of the position size on forex and 0.05% on crypto (on opening and on closing), and 0.1% of the premium on options. Your Profile shows the total you have paid.
-- **Real-time market:** in the open market 1x is real time. The game clock starts on your real GMT time of day, so Tokyo, London and New York open when they really do, and speed buttons (30x, 150x, 600x) fast-forward from there. It never pauses, and keeps running while you are away (up to 7 days; weekends are not closed in the game).
+- **Real-time market:** the open market runs on the real GMT clock and never pauses, so Tokyo, London and New York open when they really do. Prices update every second, like an exchange feed, while news, stories and candles follow the game's 2.5-minute ticks. It keeps running while you are away (up to 7 days, with a "While you were away" summary). Historic replays have speed buttons and can be paused.
 - **Ranks:** Rookie, Sparring partner, Challenger, Contender, Champion, Legend.
 
 | | |

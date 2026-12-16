@@ -240,7 +240,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
 .cm{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;animation:fadein .3s}.cm.re{margin-left:28px}.cm b{font-weight:600}.cm .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
 .cm .tg{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px}.cm .lk{color:var(--mute);font-size:12px;margin-top:2px}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 12px;border-radius:4px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}.legend button[aria-pressed=true]{color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
-body[data-mode=free] #spd [data-s="0"]{display:none}
+body[data-mode=free] #spd{display:none}
 </style>
 </head>
 <body>
@@ -355,16 +355,17 @@ const SPEEDS = [0, 1, 3, 10, 30];
 const KEYS = { free: 'fxfighter-free', sc: 'fxfighter-sc' };
 
 // ---------- saved data ----------
+const utcMin = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 let M = Object.assign({ view: 'trade', w: 'fx', tf: 1, speed: 1, seen: false, lessons: {}, badges: [], results: {}, sel: {}, mode: 'free', tab: 'pos' }, LD('fxfighter-meta') || {});
 let S, U = { ord: 'm', opt: null, expI: 0, edit: null, sig: '', lesson: null, quiz: null, hover: null, news: 0 };
 const initState = s => { E.restore(s); s.lessons = M.lessons; for (const b of s.badges) if (!M.badges.includes(b)) M.badges.push(b); s.badges = M.badges; return s; };
 function load(mode) {
   const s = LD(KEYS[mode]);
   if (s && s.ver === 4 && s.t > 0) { S = initState(s); return; }
-  M.mode = 'free'; S = initState(E.create());
+  M.mode = 'free'; S = initState(E.create({ clockMin: utcMin() }));
 }
 load(M.mode);
-if (!M.sv) { M.sv = 2; if (M.mode === 'free') M.speed = M.speed > 1 ? 30 : 10; }   // older saves counted game ticks per second; 10 is today's pace (150x real time)
+if (M.sv !== 3) { M.sv = 3; if (M.mode === 'free') M.speed = 1; }   // the open market is real time only now
 const save = () => { if (M.mode === 'free') S.at = Date.now(); ST('fxfighter-meta', M); ST(KEYS[M.mode], S); };
 
 // ---------- helpers ----------
@@ -377,11 +378,7 @@ const unitDist = id => INS[id].kind === 'fx' ? INS[id].pip : E.mid(S, id) / 100;
 const unitName = id => INS[id].kind === 'fx' ? 'pips' : '%';
 const num = v => { const x = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(x) ? x : 0; };
 const dayChg = id => { const a = S.candles[id], i = Math.max(0, a.length - 97); return a.length ? E.mid(S, id) / a[i][4] - 1 : 0; };
-const FREEX = { 1: 1, 3: 30, 10: 150, 30: 600 };                  // open market: how many times faster than the real clock
-const tps = () => M.mode === 'free' ? (FREEX[M.speed] || 1) / 150 : M.speed;     // game ticks (2.5 game minutes) per real second
-const dflt = () => M.mode === 'free' ? 10 : 1;
-const slow = t => { if (M.mode === 'free') { if (M.speed > 3) setSpeed(3, true); } else if (M.speed > t) setSpeed(t, true); };
-const utcMin = () => { const d = new Date(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const dflt = () => 1, slow = t => { if (M.mode !== 'free' && M.speed > t) setSpeed(t, true); };
 const speed = () => SPEEDS.indexOf(M.speed) < 0 ? 1 : M.speed;
 
 // ---------- toasts and dialogs ----------
@@ -449,8 +446,7 @@ window.addEventListener('hashchange', () => { const v = location.hash.slice(1); 
 
 function setSpeed(i, quiet) {
   if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
-  document.body.dataset.mode = M.mode; M.speed = i; const fx = M.mode === 'free';
-  for (const b of $$('#spd button')) if (+b.dataset.s) { b.textContent = (fx ? FREEX[b.dataset.s] : b.dataset.s) + 'x'; b.title = fx ? (+b.dataset.s === 1 ? 'Real time: the game clock matches the real clock' : FREEX[b.dataset.s] + ' times faster than real time') : ''; } for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
+  document.body.dataset.mode = M.mode; M.speed = i; for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === i);
   if (!quiet) save();
 }
 $('#spd').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.s); });
@@ -809,7 +805,8 @@ function questBar(w) { const p = Math.max(0, Math.min(1, Math.log(Math.max(w, 1)
 function sessionBar(c) { const h = c.hour, open = { Sydney: h >= 21 || h < 6, Tokyo: h < 9, London: h >= 8 && h < 17, 'New York': h >= 13 && h < 22 }; for (const el of $$('#sess span')) el.classList.toggle('on', !!open[el.dataset.s]); }
 function update() {
   const w = E.netWorth(S), rk = E.rank(S), nxt = E.RANKS[S.rank + 1], c = E.clock(S);
-  $('#nw').textContent = mon(w); questBar(w); sessionBar(c); $('#clk').textContent = 'Day ' + c.day + ' · ' + c.text;
+  $('#nw').textContent = mon(w); questBar(w); if (M.mode === 'free') { const d = new Date(); c.hour = d.getUTCHours() + d.getUTCMinutes() / 60; c.text = d.toISOString().slice(11, 19) + ' GMT'; }
+  sessionBar(c); $('#clk').textContent = 'Day ' + c.day + ' · ' + c.text;
   $('#rank').textContent = rk.name + (nxt ? ' · next ' + mon(nxt.at) : ' · top rank');
   const g = S.goal, gv = E.goalAt(S), gp = $('#goal-b'); $('#goal-t').textContent = g.done ? 'Daily goal done ✓' : (S.sc && !S.sc.done ? 'Replay: ' + SC.byId[S.sc.id].title + ' · ' + Math.min(100, Math.round((S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100)) + '%' : 'Goal: ' + g.text + ' (' + (g.k === 'profit' ? mon(gv) + '/' + mon(g.n) : gv + '/' + g.n) + ')');
   gp.style.width = (S.sc && !S.sc.done ? Math.min(100, (S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100) : g.done ? 100 : gv / g.n * 100) + '%';
@@ -944,7 +941,7 @@ function renderProfile() {
 document.addEventListener('click', e => { if (e.target.closest('#nav,#lessons,#lbody')) return; });
 
 // ---------- main loop ----------
-let acc = 0, last = M.mode === 'free' && S.at && S.at < Date.now() ? S.at : Date.now();
+let acc = 0, usec = 0, last = M.mode === 'free' && S.at && S.at < Date.now() ? S.at : Date.now();
 const AWAY_MAX = 7 * 86400, REAL = 150;                          // while you are away the market runs in real time (one tick per 150 s), up to 7 days
 function catchUp(n) {                                            // simulate the time you were away without a toast for every event
   const w0 = E.netWorth(S), t0 = S.t, keep = [], c = { close: 0, margin: 0, news: 0 };
@@ -962,18 +959,27 @@ function catchUp(n) {                                            // simulate the
 }
 function loop() {
   const now = Date.now(); let dt = (now - last) / 1000; last = now;
-  const live = M.mode === 'free';
-  if (!live && (document.hidden || dlg.open)) return;
-  if (M.speed) U.last = M.speed;
-  if (!M.speed) return;
-  const away = live && dt > 3;
-  if (live) { if (S.bust || S.won) return; acc += away ? Math.min(dt, AWAY_MAX) / REAL : dt * tps(); } else acc += Math.min(dt, 1) * M.speed;
-  let n = Math.floor(acc); acc -= n; if (!n) return;
-  if (away && n > 2) return catchUp(n);
+  if (M.mode !== 'free') {                                         // historic replays: game seconds, can be paused
+    if (document.hidden || dlg.open) return;
+    if (M.speed) U.last = M.speed;
+    if (!M.speed) return;
+    acc += Math.min(dt, 1) * M.speed; let n = Math.floor(acc); acc -= n; n = Math.min(n, 40); if (!n) return;
+    for (let i = 0; i < n; i++) { const ev = E.step(S); if (ev.length) handle(ev); if (S.bust) break; }
+    update(); if (M.view === 'insights' && S.t % 30 < n) renderInsights();
+    if (M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
+    return;
+  }
+  // the open market: real time, never paused. A full tick (2.5 game minutes) lands every 150 real seconds, and prices move every second in between.
+  S.live = true; if (S.bust || S.won) return;
+  acc += Math.min(dt, AWAY_MAX) / REAL; let n = Math.floor(acc); acc -= n;
+  if (dt > 3 && n > 2) { S.live = false; S.dr = {}; catchUp(n); S.live = true; return; }
   n = Math.min(n, 40);
   for (let i = 0; i < n; i++) { const ev = E.step(S); if (ev.length) handle(ev); if (S.bust) break; }
-  update(); if (M.view === 'insights' && S.t % 30 < n) renderInsights();
-  if (M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
+  usec += Math.min(dt, E.LIVE); const k = Math.floor(usec); usec -= k;
+  for (let i = 0; i < k && !S.bust; i++) { const ev = E.micro(S); if (ev.length) handle(ev); }
+  if (!n && !k) return;
+  update(); if (n && M.view === 'insights' && S.t % 30 < n) renderInsights();
+  if (n && M.view === 'news' && (!U.nsig || (S.t >> 5) !== U.nt)) { U.nt = S.t >> 5; renderNews(); }
 }
 setInterval(loop, 200);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (M.mode !== 'free') last = Date.now(); } else if (M.mode !== 'free') last = Date.now(); else loop(); });
@@ -982,7 +988,7 @@ addEventListener('pagehide', save); setInterval(save, 20000);
 // ---------- guided tour ----------
 const TOUR = [
   ['.nw', 'Your goal', 'This is your <b>net worth</b>: cash plus the value of open trades. The bar shows the journey from ¥300,000 to <b>¥20,000,000</b> (it uses a log scale so early progress counts). Your rank shows how far you have come.'],
-  ['#spd', 'Time and speed', 'The market runs on a game clock. <b>1x is real time</b>: the game clock matches the real clock (GMT), so Tokyo, London and New York open when they really do. Speed it up to 30x, 150x or 600x if you are impatient. Like a real market, the open game <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays can be paused.'],
+  ['#spd|#clk', 'Real time', 'The open market runs in <b>real time</b>, like an exchange. Prices update every second, the clock is the real GMT clock, and Tokyo, London and New York open when they really do. It <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays have speed buttons and can be paused.'],
   ['#sess', 'Sessions and daily goal', 'Forex runs around the clock in four sessions. London and New York together are busiest, with the tightest spreads. The bar next to it is a small <b>daily goal</b> that pays a bonus.'],
   ['#wallets', 'Three wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b> and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel.'],
   ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],

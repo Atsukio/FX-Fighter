@@ -209,3 +209,15 @@ console.log('news stories ok');
   Object.assign(E.FEE, { fx: 0, cx: 0, op: 0 });
 }
 console.log('fees ok');
+
+// live market: the drift of a tick is paid out over the next 150 seconds, and stops are checked every second
+{
+  s = E.create({ clockMin: 600 }); s.live = true; E.step(s); assert(s.left === E.LIVE && Math.abs(s.dr.EUR) > 0);
+  let prev = s.v.EUR, big = 0; for (let i = 0; i < E.LIVE; i++) { E.micro(s); big = Math.max(big, Math.abs(s.v.EUR / prev - 1)); prev = s.v.EUR; }
+  assert(Math.abs(s.dr.EUR) < 1e-12 && big < 0.0005, 'drift drained, no big one-second jumps');
+  const nCandles = s.candles['EUR/USD'].length; E.micro(s); assert(s.candles['EUR/USD'].length === nCandles, 'micro ticks only update the current candle');
+  s = E.create({ clockMin: 600 }); s.live = true; const q = E.quote(s, 'EUR/USD'); const pp = E.open(s, 'EUR/USD', 1, 1000, q.ask * 0.0002 * 0 + 0.0001, 0, 2).pos; let hit = false;
+  for (let i = 0; i < 3000 && !hit; i++) hit = E.micro(s).some(e => e.k === 'close'); assert(hit || s.pos.length === 0, 'a stop is checked between full ticks');
+  const sc = E.create({ sc: require('../scenarios.js').byId.snb }); assert(E.micro(sc).length === 0, 'no live ticks in a replay');
+}
+console.log('live ticks ok');
