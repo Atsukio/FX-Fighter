@@ -794,6 +794,11 @@ let rnd = Math.random;
       out.push({ tone: z / ops.length > 0.5 ? 'warn' : 'info', title: z + ' of your ' + ops.length + ' options expired worthless',
         body: 'An option needs the price to move past the strike by more than the premium you paid, before time runs out. Cheap far-out-of-the-money options feel like bargains because they are usually wrong.' }); }
     const days = Math.max(1, (s.t - (s.warm || WARM)) / DAY);
+    if ((s.fees || 0) > 0 && N >= 3) {
+      const fy = Math.round(s.fees), gross = h.reduce((x, y) => x + (y.gain > 0 ? y.gain + (y.fee || 0) : 0), 0);
+      out.push({ tone: s.fees > 0.1 * Math.max(1, gross) ? 'warn' : 'info', title: 'Exchange fees so far: ¥' + fy.toLocaleString('en-US'),
+        body: 'That is about ¥' + Math.round(s.fees / N).toLocaleString('en-US') + ' per trade' + (gross > 0 ? ' and ' + Math.round(s.fees / gross * 100) + '% of your winning trades\' gross profit' : '') + '. Fees are charged on the full size of every trade, in and out, so many small trades and high leverage make them add up. Fewer, better trades keep more of what you earn.' });
+    }
     if (N / days > 12) out.push({ tone: 'warn', title: 'About ' + Math.round(N / days) + ' trades per day', body: 'Every round trip pays the spread. Trading more often does not make you right more often.' });
     const dd = s.peak ? 1 - netWorth(s) / s.peak : 0;
     if (dd > 0.1) out.push({ tone: 'warn', title: 'You are ' + Math.round(dd * 100) + '% below your peak net worth',
