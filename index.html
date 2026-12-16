@@ -173,9 +173,13 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .imp{display:inline-flex;gap:2px;align-items:flex-end}.imp i{width:5px;height:12px;border-radius:2px;background:var(--line)}.imp.i3 i{background:var(--dn)}.imp.i2 i:nth-child(-n+2){background:var(--cheese)}
 /* Binance-style mobile trading: bottom bar, order sheet, positions sheet */
 #qbar,#sbk,.sx,.sidesw,.onetap{display:none}
-.sxr{display:none}
+.sxr{display:none}.pinw{display:none}
 .ticket .tkf{display:grid;grid-template-columns:1fr 1fr}.ticket .f.w{grid-column:1/-1}.ticket .f label{display:block}
 @media(min-width:820px){
+ .tools{gap:2px 4px;padding:4px 10px 6px}.tools button{min-height:28px;padding:2px 7px;font-size:12px}.tools .sep{display:none}.tools .grp{margin-right:6px}
+ .pinw{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.pinl{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;cursor:pointer}.pinl input{width:16px;height:16px}
+ .pind{display:none;font-size:13px;font-weight:600;color:var(--mute);text-decoration:underline;min-height:28px}
+ body.pin .ticket{position:sticky;bottom:0;z-index:20;box-shadow:0 -10px 26px #0007}body.pin .ticket .calc{display:none}body.pin .ticket{padding:10px 14px 8px}body.pin .ticket .err{min-height:0;margin:0}body.pin .ticket .err:not(:empty){margin-top:4px}.ticket .presets button{letter-spacing:-.2px}body.pin .pind{display:inline-block}body.pin.pin-d .ticket .calc{display:flex}
  .ticket .tkh{margin-bottom:8px}
  .ticket .tkm{display:grid;grid-template-columns:minmax(96px,120px) minmax(0,1fr) minmax(96px,120px);gap:10px;align-items:stretch}
  .ticket .bs{display:contents}.ticket #sell{grid-column:1;grid-row:1}.ticket #buy{grid-column:3;grid-row:1}
@@ -347,7 +351,7 @@ body[data-mode=free] #spd{display:none}
       </div>
       <div class="tipbar" id="tipbar" hidden></div>
       <div class="card ticket" id="ticket">
-        <div class="tkh"><div class="ch-head"><h3 id="tk-n" style="margin:0"></h3><span class="sm mute" id="tk-sp"></span></div><label class="onetap" title="Skip this sheet: the Buy and Sell buttons in the bottom bar trade at once with the size shown here"><input type="checkbox" id="onetap"> One-tap</label><button class="sx" data-sheet="x" aria-label="Close order sheet">&times;</button></div>
+        <div class="tkh"><div class="ch-head"><h3 id="tk-n" style="margin:0"></h3><span class="sm mute" id="tk-sp"></span></div><label class="onetap" title="Skip this sheet: the Buy and Sell buttons in the bottom bar trade at once with the size shown here"><input type="checkbox" id="onetap"> One-tap</label><span class="pinw"><label class="pinl" title="Keep the Buy and Sell strip on screen while you scroll"><input type="checkbox" id="pin"> Pin</label><button class="pind" id="pind" title="Show the cost and risk summary">Details</button></span><button class="sx" data-sheet="x" aria-label="Close order sheet">&times;</button></div>
         <div class="sidesw" id="sidesw" role="group" aria-label="Side"><button class="b" data-sd="buy" aria-pressed="true">Buy</button><button class="s" data-sd="sell" aria-pressed="false">Sell</button></div>
         <div class="tkm">
         <div class="bs"><button class="sell" id="sell"><small>Sell</small><b id="sell-p" class="num"></b></button><button class="buy" id="buy"><small>Buy</small><b id="buy-p" class="num"></b></button></div>
@@ -622,6 +626,9 @@ const narrow = () => matchMedia('(max-width:819px)').matches, tiny = () => match
 function sheet(k) { document.body.classList.toggle('sh-t', k === 't'); document.body.classList.toggle('sh-p', k === 'p'); }
 function setSide(d) { U.side = d; const t = $('#ticket'); t.dataset.side = d > 0 ? 'buy' : 'sell'; for (const b of $$('#sidesw button')) b.setAttribute('aria-pressed', (b.dataset.sd === 'buy') === (d > 0)); }
 setSide(1);
+const PIN = 'fxfighter-pin'; { const on = localStorage.getItem(PIN) !== '0'; $('#pin').checked = on; document.body.classList.toggle('pin', on); }
+$('#pin').addEventListener('change', e => { document.body.classList.toggle('pin', e.target.checked); try { localStorage.setItem(PIN, e.target.checked ? '1' : '0'); } catch (x) { } });
+$('#pind').onclick = () => document.body.classList.toggle('pin-d');
 const ONE = 'fxfighter-1tap'; $('#onetap').checked = localStorage.getItem(ONE) === '1';
 $('#onetap').addEventListener('change', e => { try { localStorage.setItem(ONE, e.target.checked ? '1' : '0'); } catch (x) { } toast(e.target.checked ? 'One-tap on: Buy and Sell in the bottom bar trade at once. Mind your size and leverage.' : 'One-tap off', '', 3500); });
 $('#sidesw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSide(b.dataset.sd === 'buy' ? 1 : -1); });
