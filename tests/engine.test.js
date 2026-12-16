@@ -106,7 +106,7 @@ p = E.open(s, 'USD/CHF', 1, 10000, 0.0050, 0).pos; const slPx = p.sl; run(s, E.H
 assert(h0 && h0.why === 'Stop loss' && h0.out < slPx - 0.05, 'gap fill ' + JSON.stringify(h0 && [h0.out, slPx]));
 
 // Academy content is complete
-assert(A.lessons.length >= 15 && A.glossary.length >= 40);
+assert(A.lessons.length >= 28 && A.glossary.length >= 90 && A.lessons[0].level === 'Start here');
 for (const l of A.lessons) { assert(l.id && l.title && l.sections.length >= 2 && l.quiz.length >= 3, l.id);
   for (const q of l.quiz) { assert(q.o.length >= 3 && q.a >= 0 && q.a < q.o.length && q.why, l.id + ' ' + q.q); } }
 

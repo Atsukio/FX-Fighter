@@ -51,7 +51,7 @@
     click($('#nav [data-v=insights]')); ok($('#ins').textContent.includes('Right now'), 'insights render');
     // academy flow
     click($('#nav [data-v=academy]')); click($('#llist [data-l=pairs]')); ok($('#lread').textContent.includes('Base and quote'), 'lesson shown'); click($('#lread [data-q=start]'));
-    const l = P.E && Academy.lessons[0]; for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }
+    const l = P.E && Academy.lessons.find(x => x.id === 'pairs'); for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // replays
