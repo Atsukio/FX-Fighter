@@ -62,7 +62,7 @@ Progress is saved automatically in your browser (`localStorage`). Free play and 
 
 ## Performance and accessibility
 
-Plain HTML, CSS and JavaScript with a DOM-free engine (about 5 µs per game second). Charts use a single canvas, the game pauses when the tab is hidden, and a save is a few hundred KB. Light and dark themes follow your system, layouts adapt down to phone width, and controls are real buttons with labels and keyboard support.
+Plain HTML, CSS and JavaScript with a DOM-free engine (about 5 µs per game second). Charts use a single canvas, the game pauses when the tab is hidden, and a save is a few hundred KB. Dark by default with a light theme toggle, an exchange-style layout, layouts adapt down to phone width, and controls are real buttons with labels and keyboard support.
 
 ## Testing
 

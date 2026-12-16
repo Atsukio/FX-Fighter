@@ -203,6 +203,35 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 @keyframes okp{40%{transform:scale(1.02)}}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.opt.ok{animation:okp .5s}.opt.no{animation:shk .4s}
 @keyframes tickup{from{color:var(--up);background:var(--upbg)}}@keyframes tickdn{from{color:var(--dn);background:var(--dnbg)}}.tu{animation:tickup .7s}.td{animation:tickdn .7s}
 .gterm{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;align-items:center;margin:0 0 14px}.gterm .viz{grid-row:span 2}.gterm.nov{grid-template-columns:1fr}
+/* exchange skin: dark-first, flat panels, yellow accent, green and red for up and down */
+:root{color-scheme:dark;--bg:light-dark(#fafafa,#0b0e11);--panel:light-dark(#fff,#181a20);--panel2:light-dark(#f5f5f5,#1e2329);--ink:light-dark(#1e2329,#eaecef);--mute:light-dark(#707a8a,#848e9c);--line:light-dark(#eaecef,#2b3139);--band:light-dark(#fff,#181a20);--onband:light-dark(#1e2329,#eaecef);--cheese:light-dark(#f0b90b,#fcd535);--up:#0ecb81;--dn:#f6465d;--upbg:light-dark(#e6f8f0,#0ecb8120);--dnbg:light-dark(#fdebee,#f6465d20);--btn:#fcd535;--onbtn:#181a20;--sh:none}
+*{scrollbar-color:var(--line) transparent}
+h1,h2,h3,.disp,.brand,.nw b,.bs b,.wallets b,.ch-head .nm,.sim .clk{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:-.01em}
+.num,td,.nw b,.bs b,.wallets b{font-variant-numeric:tabular-nums}
+header{background:var(--panel);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line)}
+.brand{font-size:19px}
+nav button{border-radius:0;opacity:1;color:var(--mute);border-bottom:2px solid transparent;font-weight:500;min-height:48px;padding-inline:12px}
+nav button:hover{color:var(--cheese)}nav button[aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--cheese);font-weight:700}
+.sim{border-top:1px solid var(--line)}.spd{background:var(--panel2);border-radius:6px}.spd button{border-radius:4px;color:var(--mute)}.spd button[aria-pressed=true]{background:var(--line);color:var(--cheese)}
+.goal .bar2,.quest{background:var(--line);border-radius:3px}.goal i,.quest i{background:var(--cheese)}.rankchip{background:var(--panel2);border-radius:4px;color:var(--cheese)}
+.nw small{opacity:1;color:var(--mute)}
+.card{border-radius:8px;box-shadow:none}.card h3{font-size:15px;font-weight:600}
+.btn{border-radius:4px}.btn:hover{filter:brightness(1.08)}.btn.alt{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}.btn.sm{border-radius:4px}
+.seg,.seg button{border-radius:4px}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--line);box-shadow:none}
+input,select{border-radius:4px}input:focus,select:focus{border-color:var(--cheese);outline:none}
+.tag{border-radius:3px}
+.wallets button{border-radius:8px;border-width:1px}.wallets button[aria-pressed=true]{border-color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
+.chip{border-radius:4px;border-width:1px}.chip[aria-pressed=true]{background:var(--panel2)}
+.tf{background:none;border-radius:0}.tf button{border-radius:4px}.tf button[aria-pressed=true]{background:var(--panel2);color:var(--cheese)}
+.tools button{border-radius:4px;background:none}.tools button:hover{color:var(--ink)}.tools button[aria-pressed=true]{background:var(--panel2);color:var(--cheese)}
+.ticker{border-radius:4px}.ticker.real{background:var(--panel2);color:var(--cheese)}.ticker.real .dot{background:var(--cheese)}
+.bs button{border-radius:4px;min-height:56px}.bs .sell{background:var(--dn)}.bs .buy{background:var(--up)}.bs b{font-size:20px}
+.presets button{border-radius:4px}.calc{border-radius:4px}.lvl{border-radius:3px}
+.tabs button[aria-selected=true]{color:var(--cheese)}.tabs .n{background:var(--panel2);color:var(--cheese);border-radius:3px}
+.tbl tbody tr:hover td{background:var(--panel2)}#watch tbody tr:hover{background:var(--panel2)}
+dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour .tip{border-radius:8px}.tour .spot{border-radius:6px}
+.stats24{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:2px 2px 8px}.stats24 b{display:block;color:var(--ink);font-weight:500;font-size:13px}
+.themebtn{min-width:36px;padding-inline:8px}
 </style>
 </head>
 <body>
@@ -219,7 +248,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
     <div class="spd" id="spd" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause">&#10074;&#10074;</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="10">10x</button><button data-s="30">30x</button></div>
     <div class="sess" id="sess" title="Markets open now (game clock, GMT)"><span data-s="Sydney">Sydney</span><span data-s="Tokyo">Tokyo</span><span data-s="London">London</span><span data-s="New York">New York</span></div>
     <div class="goal" id="goal"><span id="goal-t" class="sm"></span><div class="bar2"><i id="goal-b"></i></div></div>
-    <span class="rankchip" id="rank"></span><button class="btn sm alt" id="tourbtn" title="Guided tour of the screen">? Tour</button>
+    <span class="rankchip" id="rank"></span><button class="btn sm alt" id="tourbtn" title="Guided tour of the screen">? Tour</button><button class="btn sm alt themebtn" id="themebtn" title="Switch between dark and light" aria-label="Switch between dark and light theme">◐</button>
   </div>
 </div></header>
 
@@ -233,7 +262,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
       <div class="card chartc">
         <div class="ctop"><div class="ch-head"><div class="nm"><span style="margin:0" id="ch-n"></span><span id="ch-p" class="num"></span><span id="ch-c" class="sm num"></span></div>
           <div class="tf" id="tf" role="group" aria-label="Timeframe"><button data-t="1">15m</button><button data-t="4">1h</button><button data-t="16">4h</button></div></div>
-          <div class="ticker" id="ticker"></div></div>
+          <div class="stats24" id="st24"></div><div class="ticker" id="ticker"></div></div>
         <div class="tools" id="tools" role="toolbar" aria-label="Chart tools">
           <span class="grp"><button data-ct="c">Candles</button><button data-ct="b">Bars</button><button data-ct="l">Line</button><button data-ct="a">Area</button></span><i class="sep"></i>
           <span class="grp"><button data-i="sma">SMA 20</button><button data-i="ema">EMA 50</button><button data-i="bb">Bollinger</button><button data-i="piv">Pivots</button><button data-i="rsi">RSI</button><button data-i="macd">MACD</button></span><i class="sep"></i>
@@ -771,6 +800,7 @@ function update() {
   updateWatch();
   const id = sel(), q = E.quote(S, id), d = dayChg(id);
   $('#ch-n').textContent = INS[id].name; $('#ch-p').textContent = fpx(id, q.mid); const cc = $('#ch-c'); cc.textContent = (d >= 0 ? '+' : '') + nf(d * 100, 2) + '% today'; cc.className = 'sm num ' + cl(d);
+  { const a = S.candles[id].slice(-96); if (a.length) { const hi = Math.max(...a.map(c => c[2])), lo = Math.min(...a.map(c => c[3])); $('#st24').innerHTML = '<div>24h change<b class="' + cl(d) + '">' + (d >= 0 ? '+' : '') + nf(d * 100, 2) + '%</b></div><div>24h high<b>' + fpx(id, hi) + '</b></div><div>24h low<b>' + fpx(id, lo) + '</b></div><div>Spread<b>' + (INS[id].kind === 'fx' ? nf(q.spr / INS[id].pip, 1) + ' pips' : nf(q.spr / q.mid * 100, 3) + '%') + '</b></div>'; } }
   const n0 = S.news[0], tk = $('#ticker'); if (n0 && (!S.sc || S.sc.done || n0.real || true)) { tk.className = 'ticker ' + (n0.up ? 'up' : 'dn') + (n0.real ? ' real' : ''); tk.innerHTML = '<i class="dot"></i><span></span>'; tk.lastChild.textContent = (n0.real ? 'Historic · ' : '') + n0.text; }
   else { tk.className = 'ticker'; tk.innerHTML = '<i class="dot"></i><span></span>'; tk.lastChild.textContent = S.sc && !S.sc.done ? SC.byId[S.sc.id].date + ' · ' + SC.byId[S.sc.id].blurb : 'Quiet market. Headlines appear here.'; }
   if (M.w !== 'op') { $('#sell-p').textContent = fpx(id, q.bid); $('#buy-p').textContent = fpx(id, q.ask); $('#tk-sp').textContent = 'Spread ' + (INS[id].kind === 'fx' ? nf(q.spr / INS[id].pip, 1) + ' pips' : nf(q.spr / q.mid * 100, 3) + '%') + (E.halted(S, id) ? ' · HALTED' : q.hot ? ' · wide: news' : ''); ticketCalc(); } else updateOptions();
@@ -931,6 +961,8 @@ function endTour() {
   if (!tour) return; removeEventListener('resize', tourPlace); removeEventListener('keydown', tourKey, true); tour.el.remove(); const p = tour.prev; tour = null; setSpeed(p || 1, true); window.scrollTo(0, 0);
 }
 $('#tourbtn').addEventListener('click', startTour);
+const applyTheme = () => { if (M.theme === 'light' || M.theme === 'dark') document.documentElement.dataset.theme = M.theme; };
+applyTheme(); $('#themebtn').addEventListener('click', () => { const dark = (document.documentElement.dataset.theme || 'dark') === 'dark'; M.theme = dark ? 'light' : 'dark'; applyTheme(); save(); U.sig = ''; update(); });
 document.addEventListener('click', e => { if (e.target.id === 'tour2') startTour(); });
 
 // ---------- start ----------
@@ -938,7 +970,7 @@ if (!M.seen) {
   M.seen = true; setSpeed(0, true);
   modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. Press Space to pause.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
 }
-const th = new URLSearchParams(location.search).get('theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
+const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
 const v0 = location.hash.slice(1); go(['trade', 'replays', 'academy', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
