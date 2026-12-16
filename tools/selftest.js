@@ -12,7 +12,7 @@
     // terminal features: market watch, leverage, chart tools
     ok($$('#watch tbody tr').length === 9, 'market watch rows ' + $$('#watch tbody tr').length);
     ok($$('#sess span.on').length >= 1, 'a session is open');
-    const lev = $('#lev'); ok(lev.options.length >= 4 && lev.options[lev.options.length - 1].textContent === '10x', 'leverage choices ' + [...lev.options].map(o => o.textContent).join(','));
+    const lev = $('#lev'); ok(lev.options.length >= 4 && lev.options[lev.options.length - 1].textContent === '500x', 'leverage choices ' + [...lev.options].map(o => o.textContent).join(','));
     lev.value = '5'; lev.dispatchEvent(new Event('change')); ok(/Margin held \(5x\)/.test($('#calc').textContent) && /Margin call \(buy/.test($('#calc').textContent), 'ticket shows 5x margin and margin-call price');
     const h0 = $('#chart').style.height; for (const k of ['sma', 'ema', 'bb', 'piv', 'rsi', 'macd']) { const b = $('#tools [data-i=' + k + ']'); click(b); click(b); }
     for (const k of ['rsi', 'macd']) click($('#tools [data-i=' + k + ']'));
@@ -55,6 +55,9 @@
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // replays
+    { click($('#tourbtn')); ok(!!$('.tour') && $('.tour h3').textContent === 'Your goal', 'tour opens on the goal step');
+      let n = 0; while ($('.tour') && n++ < 20) { const sp = $('.tour .spot').getBoundingClientRect(); ok(sp.width > 0 && sp.height > 0, 'tour spotlight has size: ' + $('.tour h3').textContent); click($('.tour [data-t=next]')); }
+      ok(!$('.tour') && n >= 8, 'tour walked ' + n + ' steps and closed'); }
     { let n = 0; while (!P.S.alts.length && n++ < 3000) P.handle(P.E.step(P.S)); const al = P.S.alts[0]; ok(!!al, 'a made-up coin gets listed');
       click($('#wallets [data-w=cx]')); ok(!!al && !!$('#chips [data-id="' + al.id + '"]'), 'new coin appears in the crypto chips'); click($('#wallets [data-w=op]')); ok(!al || !$('#chips [data-id="' + al.id + '"]'), 'no options on new coins'); click($('#wallets [data-w=fx]')); }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');

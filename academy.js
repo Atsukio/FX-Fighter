@@ -75,7 +75,7 @@
        Q('Doubling your trade size does what to a 20-pip loss?', ['Nothing', 'Doubles it', 'Halves it'], 1, 'Loss is pips times pip value, and pip value scales with size.')]),
 
     L('leverage', 'Basics', 'Leverage and margin', 6, 'Borrowing to trade bigger than your account. Powerful, and the way most accounts die.', [
-      { h: 'How margin works', p: ['Leverage lets you control a large position with a small deposit called margin. At 10:1 leverage, ¥100,000 of margin controls ¥1,000,000 of currency. In FX Fighter you choose the leverage on every trade, up to a limit that grows as you rank up (crypto is capped at 5:1).',
+      { h: 'How margin works', p: ['Leverage lets you control a large position with a small deposit called margin. At 10:1 leverage, ¥100,000 of margin controls ¥1,000,000 of currency. In FX Fighter you choose the leverage on every trade, up to 500:1 on forex (crypto is capped at 5:1). That is far above what regulated Japanese brokers allow (25:1) and it is here so you can feel why it is dangerous.',
         'Your equity is your cash plus open profit or loss. Free margin is what is left to open new trades. Margin level is equity divided by margin used.'] },
       { h: 'Leverage magnifies both ways', p: ['Leverage does not change how the market moves, it changes how big your position is relative to your account.'],
         ex: 'You put ¥100,000 of margin on a 10:1 trade, a ¥1,000,000 position. A 1% move in your favour earns ¥10,000, a 10% return on your margin. A 1% move against you loses ¥10,000. A 5% move against you wipes out half of your margin and triggers the margin call.' },

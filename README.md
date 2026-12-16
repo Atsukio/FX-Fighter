@@ -26,7 +26,7 @@ It is an original game and uses none of the original series' artwork or assets.
 
 - **Goal:** reach ¥20,000,000 net worth from a ¥300,000 start. A progress bar on a log scale shows how far you are.
 - **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
-- **Leverage and margin:** choose leverage per trade. Your rank unlocks higher limits, from 10× as a Rookie to 100× as a Legend. Go below a 50% margin level and your worst trade is closed.
+- **Leverage and margin:** choose leverage per trade, up to **500× on forex from the very first trade** (crypto is capped at 5×). At 500× a 0.1% move against you closes the trade, so it is a fast way to learn why leverage is dangerous. Go below a 50% margin level and your worst trade is closed.
 - **Ranks:** Rookie, Sparring partner, Challenger, Contender, Champion, Legend.
 
 | | |
@@ -88,7 +88,7 @@ docs/             README media
 
 ## Disclaimer
 
-FX Fighter is a game with play money. Prices are simulated and simplified, spreads, swaps and execution are not those of a real broker, and the replays are approximate. High leverage (up to 100× here) is far beyond what Japanese retail brokers allow (25×); the higher tiers stand in for overseas brokers. This is not financial advice and no lesson here is a reason to trade real money.
+FX Fighter is a game with play money. Prices are simulated and simplified, spreads, swaps and execution are not those of a real broker, and the replays are approximate. High leverage (up to 500× here) is far beyond what Japanese retail brokers allow (25×); the higher tiers stand in for overseas brokers. This is not financial advice and no lesson here is a reason to trade real money.
 
 ## Credits and licence
 

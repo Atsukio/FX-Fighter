@@ -32,7 +32,7 @@ jobs:
 
       - name: Syntax check every script
         run: |
-          for f in engine.js scenarios.js academy.js tools/*.js tests/*.js; do node --check "$f"; done
+          for f in engine.js scenarios.js academy.js visuals.js tools/*.js tests/*.js; do node --check "$f"; done
 
       - name: Inline script syntax (index.html)
         run: |

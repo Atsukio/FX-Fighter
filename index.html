@@ -173,6 +173,36 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .imp{display:inline-flex;gap:2px;align-items:flex-end}.imp i{width:5px;height:12px;border-radius:2px;background:var(--line)}.imp.i3 i{background:var(--dn)}.imp.i2 i:nth-child(-n+2){background:var(--cheese)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.nw b{font-size:20px}}
+.tour{position:fixed;inset:0;z-index:60}.tour .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px #000b,0 0 0 3px var(--cheese);transition:all .2s}
+.tour .tip{position:fixed;width:min(340px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 12px 40px #000a}
+.tour h3{margin:0 0 6px;font-size:18px}.tour p{margin:0 0 12px;font-size:14px;line-height:1.5}.tour .tn{display:flex;gap:8px;align-items:center}.tour .tn .sp{flex:1}.tour .st{font-size:12px;color:var(--mute)}
+.vz{margin:12px 0}.vz figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.viz{width:100%;max-width:520px;height:auto;display:block;background:var(--panel2);border-radius:14px}.viz.mini{max-width:140px;background:none}
+.viz text{font:600 11px Inter,system-ui,sans-serif;fill:var(--ink)}.viz .m{fill:var(--mute);font-weight:500}.viz .up{fill:var(--up)}.viz .dn{fill:var(--dn)}.viz .wh{fill:#fff}.viz .dk{fill:#1c2130}.viz .big{font-size:15px;font-weight:700}.viz .cheeset{fill:var(--cheese)}.viz .wh2{fill:var(--ink)}
+.viz .su{stroke:var(--up);stroke-width:1.6}.viz .sd{stroke:var(--dn);stroke-width:1.6}.viz .fu{fill:var(--up)}.viz .fd{fill:var(--dn)}.viz .gd{stroke:var(--line);stroke-width:.6}.viz .gd2{stroke:var(--line);stroke-width:1}
+.viz .ln{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.viz .lu{stroke:var(--up)}.viz .ld{stroke:var(--dn)}.viz .lc{stroke:var(--mute);stroke-width:1.6;fill:none}
+.viz .panel{fill:var(--panel)}.viz .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.viz .cheese,.viz .coin{fill:var(--cheese)}.viz .coin2{fill:#6fd3a3}
+.viz .borrow{fill:var(--dn);opacity:.35}.viz .spread{fill:var(--dn);opacity:.2}.viz .ask{stroke:var(--up);stroke-width:1.5}.viz .bid{stroke:var(--dn);stroke-width:1.5}.viz .entry{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 4}
+.viz .zu{fill:var(--upbg)}.viz .zd{fill:var(--dnbg)}.viz .hl{fill:var(--cheese);opacity:.3}.viz path.band{fill:var(--cheese);opacity:.15;stroke:none}
+.viz .sess{opacity:.9}.viz .s0{fill:#8b6fd3}.viz .s1{fill:#d36f8f}.viz .s2{fill:#4f8fd3}.viz .s3{fill:#d39b3a}.viz .now{stroke:var(--ink);stroke-width:2}.viz .axis{stroke:var(--mute);stroke-width:1.2}
+.viz .blk{fill:var(--panel);stroke:var(--cheese);stroke-width:2}.viz .link{stroke:var(--cheese);stroke-width:3}.viz .shield{fill:var(--upbg);stroke:var(--up);stroke-width:3}.viz .tick,.viz .tick2{fill:none;stroke:var(--up);stroke-width:3;stroke-linecap:round}
+.viz .fb{fill:#4f8fd3}.viz .cx{fill:#8b6fd3}.viz .gap{fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3}.viz .dash{stroke-dasharray:5 5}.viz .dash2{stroke:var(--mute);stroke-dasharray:3 3}.viz .rug{stroke-width:3}
+@keyframes vdraw{0%{stroke-dasharray:0 100}60%,100%{stroke-dasharray:100 0}}.viz .draw,.viz .tick,.viz .tick2{animation:vdraw 4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.3s)}.viz .d2{animation-delay:1s}
+@keyframes vpop{0%{transform:scaleY(0);opacity:0}30%,100%{transform:none;opacity:1}}.viz .pop{transform-box:fill-box;transform-origin:center bottom;animation:vpop 3.5s ease-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes vpulse{50%{opacity:.3}}.viz .pulse{animation:vpulse 1.4s infinite}.viz .blink{animation:vpulse 1s infinite}
+@keyframes vgy{0%{transform:scaleY(0)}40%,100%{transform:none}}@keyframes vgx{0%{transform:scaleX(0)}40%,100%{transform:none}}
+.viz .grow{transform-box:fill-box;transform-origin:center bottom;animation:vgy 3.5s ease-out infinite;animation-delay:calc(var(--i,0)*.2s)}.viz .growx{transform-box:fill-box;transform-origin:left center;animation:vgx 3.5s ease-out infinite;animation-delay:calc(var(--i,0)*.2s)}
+@keyframes vsweep{from{transform:translateX(0)}to{transform:translateX(280px)}}.viz .sweep{animation:vsweep 6s linear infinite}
+@keyframes vbx{50%{transform:translateX(6px)}}@keyframes vby{50%{transform:translateY(-5px)}}.viz .bob{animation:vbx 1.6s ease-in-out infinite}.viz .bobup{animation:vby 1.6s ease-in-out infinite}
+@keyframes vclimb{0%,20%{transform:translateY(0)}50%,80%{transform:translateY(-25px)}100%{transform:translateY(0)}}.viz .climb{animation:vclimb 3s ease-in-out infinite}
+@keyframes vdecay{0%{transform:translate(0,0)}35%{transform:translate(100px,12px)}60%{transform:translate(180px,42px)}80%{transform:translate(230px,88px)}100%{transform:translate(280px,94px)}}.viz .slide2{animation:vdecay 5s ease-in-out infinite}
+@keyframes vride{0%{transform:translate(0,0)}25%{transform:translate(60px,-45px)}45%{transform:translate(126px,-92px)}70%{transform:translate(226px,8px)}100%{transform:translate(292px,0)}}.viz .ride{animation:vride 6s ease-in-out infinite}
+@keyframes vspin{to{transform:rotate(360deg)}}.viz .spin{transform-origin:160px 76px;animation:vspin 6s linear infinite}
+.tv-up{color:var(--up);font-weight:600}.tv-dn{color:var(--dn);font-weight:600}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}}.art{animation:fadein .35s ease-out}
+@keyframes okp{40%{transform:scale(1.02)}}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.opt.ok{animation:okp .5s}.opt.no{animation:shk .4s}
+@keyframes tickup{from{color:var(--up);background:var(--upbg)}}@keyframes tickdn{from{color:var(--dn);background:var(--dnbg)}}.tu{animation:tickup .7s}.td{animation:tickdn .7s}
+.gterm{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;align-items:center;margin:0 0 14px}.gterm .viz{grid-row:span 2}.gterm.nov{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -189,7 +219,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
     <div class="spd" id="spd" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause">&#10074;&#10074;</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="10">10x</button><button data-s="30">30x</button></div>
     <div class="sess" id="sess" title="Markets open now (game clock, GMT)"><span data-s="Sydney">Sydney</span><span data-s="Tokyo">Tokyo</span><span data-s="London">London</span><span data-s="New York">New York</span></div>
     <div class="goal" id="goal"><span id="goal-t" class="sm"></span><div class="bar2"><i id="goal-b"></i></div></div>
-    <span class="rankchip" id="rank"></span>
+    <span class="rankchip" id="rank"></span><button class="btn sm alt" id="tourbtn" title="Guided tour of the screen">? Tour</button>
   </div>
 </div></header>
 
@@ -270,10 +300,10 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div id="dlg-b"></div></dialog>
-<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script>
+<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script>
 <script>
 {
-const E = Engine, SC = Scenarios, AC = Academy;
+const E = Engine, SC = Scenarios, AC = Academy, VZ = Visuals;
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const LD = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const ST = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -332,17 +362,19 @@ function handle(ev) {
       if (n.wire) toast((n.kind === 'leak' ? '🤫 ' : '📰 ') + n.src + ': ' + n.text, n.kind === 'leak' ? 'gold' : '', 5500);
       else if (n.real || n.big) { toast((n.up ? '▲ ' : '▼ ') + n.text, n.real ? 'gold' : '', n.real ? 7000 : 4500); if (speed() > 1) setSpeed(n.real ? 1 : 3, true); }
     } else if (e.k === 'close') { if (e.h && e.h.why !== 'Closed by you') toast(e.h.id + ' ' + e.h.why.toLowerCase() + ': ' + sgn(e.h.gain, 2), e.h.gain >= 0 ? 'good' : 'bad'); }
+    else if (e.k === 'halt') { toast('⛔ ' + e.id + ' trading halted. You cannot open trades on it for a while.', 'bad', 6000); U.sig = ''; buildChips(); }
+    else if (e.k === 'resume') { toast('✅ ' + e.id + ' has reopened', 'good'); U.sig = ''; buildChips(); }
     else if (e.k === 'list' || e.k === 'delist') { U.sig = ''; buildChips(); renderTrade(); }
     else if (e.k === 'fill') toast('Order filled: ' + INS[e.p.id].name, 'good');
     else if (e.k === 'cancel') toast('Order cancelled: ' + e.why, 'bad');
     else if (e.k === 'margin') { toast('Margin call! Your worst trade was closed (' + sgn(e.h.gain, 2) + ')', 'bad', 7000); setSpeed(1, true); }
     else if (e.k === 'goal') toast('Daily goal done! +' + mon(e.bonus) + ' bonus in your forex wallet', 'gold', 6000);
-    else if (e.k === 'rank') toast('Rank up: ' + e.r.name + '. Forex leverage is now ' + e.r.lev + ':1', 'gold', 6000);
+    else if (e.k === 'rank') toast('Rank up: ' + e.r.name + '!', 'gold', 6000);
     else if (e.k === 'badge') toast('Badge: ' + e.b[1] + ' - ' + e.b[2], 'gold', 6000);
     else if (e.k === 'day') toast('Day over. Today: ' + sgn(e.profit, 0), e.profit >= 0 ? 'good' : '');
     else if (e.k === 'scEnd') { setSpeed(0, true); replayEnd(); }
     else if (e.k === 'win') { setSpeed(0, true); modal('<h2 class="disp">Goal reached: ¥20,000,000</h2><p>You turned ¥300,000 into ¥20,000,000. That took skill, patience and a little luck. Real markets are rarely this kind, which is exactly why we practise with play money.</p><p class="sm mute">Keep playing, try a historic replay, or start a fresh run from the Profile tab.</p><div class="dbtns"><button class="btn" data-d="keep">Keep playing</button><button class="btn alt" data-d="replays">Try a historic replay</button></div>'); }
-    else if (e.k === 'bust') { setSpeed(0, true); modal('<h2 class="disp">Knocked out</h2><p>Your wallets are almost empty and nothing is open. Even the best fighters get knocked down, and in a simulator it costs nothing. Check the Insights tab to see what went wrong, then start again with fresh wallets.</p><div class="dbtns"><button class="btn" data-d="restart">Start again</button><button class="btn alt" data-d="close">Look around first</button></div>'); }
+    else if (e.k === 'bust') { setSpeed(0, true); modal('<h2 class="disp">Knocked out</h2><p>Your wallets are almost empty (under ¥3,000 in each) and nothing is open. You peaked at <b>' + mon(S.peak) + '</b> across <b>' + S.stats.n + '</b> closed trades. Even the best fighters get knocked down, and in a simulator it costs nothing. Check the Insights tab for what went wrong.</p><p>What next?</p><ul class="sm"><li><b>Start again</b>: a fresh ¥300,000 and a new world.</li><li><b>Comeback</b>: a smaller ¥100,000 stake to chase the same ¥20,000,000 goal. Harder, and you keep your lessons and badges.</li><li><b>Look around</b>: you can still rebuild a little: each new Academy lesson pays ¥2,000 and daily goals pay bonuses.</li></ul><div class="dbtns"><button class="btn" data-d="restart">Start again</button><button class="btn alt" data-d="comeback">Comeback with ¥100,000</button><button class="btn alt" data-d="close">Look around first</button></div>'); }
   }
 }
 function dlgAct(a) {
@@ -352,6 +384,8 @@ function dlgAct(a) {
   else if (a === 'replays') { dlg.close(); go('replays'); }
   else if (a === 'learn') { dlg.close(); go('academy'); }
   else if (a === 'play') { dlg.close(); setSpeed(1); }
+  else if (a === 'comeback') { dlg.close(); newGame({ stake: 100000 }); }
+  else if (a === 'tour') { dlg.onclose = null; dlg.close(); startTour(); }
 }
 
 // ---------- navigation ----------
@@ -393,7 +427,7 @@ $('#wallets').addEventListener('click', e => { const b = e.target.closest('butto
 function buildChips() {
   const w = M.w, list = ids().filter(i => inW(i, w)), cur = sel();
   buildWatch(list, cur);
-  $('#chips').innerHTML = list.map(i => '<button class="chip" data-id="' + i + '" aria-pressed="' + (i === cur) + '"><b>' + i + '</b><span class="num" id="cp-' + i.replace('/', '_') + '"></span><span class="pc num" id="cc-' + i.replace('/', '_') + '"></span></button>').join('');
+  $('#chips').innerHTML = list.map(i => '<button class="chip" data-id="' + i + '" aria-pressed="' + (i === cur) + '"><b>' + i + (E.halted(S, i) ? ' ⛔' : '') + '</b><span class="num" id="cp-' + i.replace('/', '_') + '"></span><span class="pc num" id="cc-' + i.replace('/', '_') + '"></span></button>').join('');
 }
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; M.sel[M.w] = b.dataset.id; U.opt = null; renderTrade(); update(); });
 
@@ -403,7 +437,7 @@ function defaults() {
   const cap = E.leverage(S, id), lv = E.levels(S, id); M.lev = M.lev || {};
   const want = lv.includes(Math.min(cap, M.lev[i.a] || 10)) ? Math.min(cap, M.lev[i.a] || 10) : lv[lv.length - 1];
   $('#lev').innerHTML = lv.map(l => '<option value="' + l + '"' + (l === want ? ' selected' : '') + '>' + l + 'x</option>').join('');
-  $('#lev-n').textContent = '(your rank allows up to ' + cap + 'x)';
+  $('#lev-n').textContent = '(up to ' + cap + 'x)';
   const mx = E.maxUnits(S, id, want), lot = i.lot;
   const sz = Math.max(lot, Math.floor(mx * 0.25 / lot + 1e-9) * lot);
   $('#size').value = fun(id, mx >= lot ? sz : lot);
@@ -555,7 +589,7 @@ $('#lbody').addEventListener('click', e => {
 // ---------- market watch ----------
 const kid = i => i.replace('/', '_');
 function buildWatch(list, cur) {
-  $('#watch tbody').innerHTML = list.map(i => { const k = kid(i); return '<tr data-id="' + i + '"><td><button class="sym" data-id="' + i + '" aria-pressed="' + (i === cur) + '">' + i + '</button>' + (INS[i].alt ? ' <small class="tag">new</small>' : '') + '</td><td class="num"><span id="wb-' + k + '"></span><br><small class="mute" id="wa-' + k + '"></small></td><td class="num"><span id="wc-' + k + '"></span><svg viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true"><polyline id="sp-' + k + '" points=""/></svg></td></tr>'; }).join('');
+  $('#watch tbody').innerHTML = list.map(i => { const k = kid(i); return '<tr data-id="' + i + '"><td><button class="sym" data-id="' + i + '" aria-pressed="' + (i === cur) + '">' + i + '</button>' + (INS[i].alt ? ' <small class="tag">new</small>' : '') + (E.halted(S, i) ? ' <small class="tag sell">halted</small>' : '') + '</td><td class="num"><span id="wb-' + k + '"></span><br><small class="mute" id="wa-' + k + '"></small></td><td class="num"><span id="wc-' + k + '"></span><svg viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true"><polyline id="sp-' + k + '" points=""/></svg></td></tr>'; }).join('');
   U.spk = null;
 }
 $('#watch').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (!r) return; M.sel[M.w] = r.dataset.id; U.opt = null; renderTrade(); update(); });
@@ -565,6 +599,7 @@ function updateWatch() {
     const q = E.quote(S, i), d = dayChg(i), ds = (d >= 0 ? '+' : '') + nf(d * 100, 2) + '%';
     p.textContent = fpx(i, q.mid); const cc = $('#cc-' + k); cc.textContent = ds; cc.className = 'pc num ' + cl(d);
     const wb = $('#wb-' + k); if (!wb) continue;
+    { const pv = U.pv = U.pv || {}, old = pv[i]; pv[i] = q.mid; if (old != null && old !== q.mid) { const f = q.mid > old ? 'tu' : 'td'; wb.classList.remove('tu', 'td'); void wb.offsetWidth; wb.classList.add(f); } }
     wb.textContent = fpx(i, q.bid); $('#wa-' + k).textContent = fpx(i, q.ask); const wc = $('#wc-' + k); wc.textContent = ds; wc.className = cl(d);
     if (spark) { const a = S.candles[i].slice(-40), lo = Math.min(...a.map(c => c[3])), hi = Math.max(...a.map(c => c[2])), pl = $('#sp-' + k);
       pl.setAttribute('points', a.map((c, x) => (x * 60 / (a.length - 1)).toFixed(1) + ',' + (16 - (c[4] - lo) / ((hi - lo) || 1) * 14).toFixed(1)).join(' ')); pl.style.stroke = d >= 0 ? 'var(--up)' : 'var(--dn)'; } }
@@ -738,7 +773,7 @@ function update() {
   $('#ch-n').textContent = INS[id].name; $('#ch-p').textContent = fpx(id, q.mid); const cc = $('#ch-c'); cc.textContent = (d >= 0 ? '+' : '') + nf(d * 100, 2) + '% today'; cc.className = 'sm num ' + cl(d);
   const n0 = S.news[0], tk = $('#ticker'); if (n0 && (!S.sc || S.sc.done || n0.real || true)) { tk.className = 'ticker ' + (n0.up ? 'up' : 'dn') + (n0.real ? ' real' : ''); tk.innerHTML = '<i class="dot"></i><span></span>'; tk.lastChild.textContent = (n0.real ? 'Historic · ' : '') + n0.text; }
   else { tk.className = 'ticker'; tk.innerHTML = '<i class="dot"></i><span></span>'; tk.lastChild.textContent = S.sc && !S.sc.done ? SC.byId[S.sc.id].date + ' · ' + SC.byId[S.sc.id].blurb : 'Quiet market. Headlines appear here.'; }
-  if (M.w !== 'op') { $('#sell-p').textContent = fpx(id, q.bid); $('#buy-p').textContent = fpx(id, q.ask); $('#tk-sp').textContent = 'Spread ' + (INS[id].kind === 'fx' ? nf(q.spr / INS[id].pip, 1) + ' pips' : nf(q.spr / q.mid * 100, 3) + '%') + (q.hot ? ' · wide: news' : ''); ticketCalc(); } else updateOptions();
+  if (M.w !== 'op') { $('#sell-p').textContent = fpx(id, q.bid); $('#buy-p').textContent = fpx(id, q.ask); $('#tk-sp').textContent = 'Spread ' + (INS[id].kind === 'fx' ? nf(q.spr / INS[id].pip, 1) + ' pips' : nf(q.spr / q.mid * 100, 3) + '%') + (E.halted(S, id) ? ' · HALTED' : q.hot ? ' · wide: news' : ''); ticketCalc(); } else updateOptions();
   renderAcct(); renderList(false);
   for (const p of S.pos) { const px = $('[data-px="' + p.n + '"]'), pl = $('[data-pl="' + p.n + '"]'); if (!px) continue; const v = E.pnl(S, p);
     px.textContent = p.kind === 'op' ? mon(E.optQuote(S, p.id, p.type, p.k, p.exp, p.mult).bid * p.units, 2) : fpx(p.id, E.exitPx(S, p)); pl.textContent = sgn(v, 2); pl.className = 'pl num ' + cl(v); }
@@ -788,15 +823,15 @@ function renderAcademy() {
   const l = AC.lessons.find(x => x.id === U.lesson);
   if (!l) { $('#lread').innerHTML = '<div class="art"><h2 class="disp">Start here</h2><p>New to trading? Begin with <b>What is trading, and is it for you?</b> and follow the Start here lessons: how the market works, going long and short, and your first trade. Then pips, leverage, risk, charts, crypto and options. Each lesson ends with a three question quiz and pays a bonus.</p><p>Everything here is educational. This game uses play money and a simplified market. Real trading carries a high risk of loss.</p><button class="btn" data-l="what">Start lesson 1</button></div>'; return; }
   if (U.quiz) return renderQuiz(l);
-  $('#lread').innerHTML = '<div class="art"><span class="tag">' + l.level + ' · ' + l.mins + ' min</span><h2 class="disp">' + l.title + '</h2><p class="mute">' + l.intro + '</p>' +
-    l.sections.map(s => '<h3>' + s.h + '</h3>' + s.p.map(p => '<p>' + p + '</p>').join('') + (s.ex ? '<div class="ex"><b>Example.</b> ' + s.ex + '</div>' : '')).join('') +
-    '<div class="take">' + l.take + '</div><p><b>Try it in the game:</b> ' + l.tryit + '</p><div class="dbtns"><button class="btn" data-q="start">Take the quiz</button><button class="btn alt" data-go="trade">Go to Trade</button></div></div>';
+  $('#lread').innerHTML = '<div class="art"><span class="tag">' + l.level + ' · ' + l.mins + ' min</span><h2 class="disp">' + l.title + '</h2><p class="mute">' + l.intro + '</p>' + (VZ.lesson[l.id] || '') +
+    l.sections.map(s => '<h3>' + s.h + '</h3>' + s.p.map(p => '<p>' + VZ.tint(p) + '</p>').join('') + (s.ex ? '<div class="ex"><b>Example.</b> ' + VZ.tint(s.ex) + '</div>' : '')).join('') +
+    '<div class="take">' + VZ.tint(l.take) + '</div><p><b>Try it in the game:</b> ' + l.tryit + '</p><div class="dbtns"><button class="btn" data-q="start">Take the quiz</button><button class="btn alt" data-go="trade">Go to Trade</button></div></div>';
 }
 function renderQuiz(l) {
   const z = U.quiz, q = l.quiz[z.i];
   if (!q) { const pass = z.score / l.quiz.length >= 0.6, r = E.lesson(S, l.id, z.score, l.quiz.length); handle(r.ev.map(b => b)); save();
     $('#lread').innerHTML = '<div class="art"><h2 class="disp">' + z.score + ' of ' + l.quiz.length + ' correct</h2><p>' + (pass ? (r.bonus ? 'Passed. +' + mon(r.bonus) + ' added to your forex wallet.' : 'Passed. (The bonus is paid on the first pass only.)') : 'Not quite. You need 60% to pass. Read the lesson again and try once more.') + '</p><div class="dbtns"><button class="btn" data-q="retry">' + (pass ? 'Retake' : 'Try again') + '</button>' + (pass && AC.lessons[AC.lessons.indexOf(l) + 1] ? '<button class="btn alt" data-l="' + AC.lessons[AC.lessons.indexOf(l) + 1].id + '">Next lesson</button>' : '') + '<button class="btn alt" data-q="read">Back to lesson</button></div></div>'; U.quiz = null; renderAcademyOnlyList(); return; }
-  $('#lread').innerHTML = '<div class="art"><span class="tag">Question ' + (z.i + 1) + ' of ' + l.quiz.length + '</span><h2 class="disp" style="font-size:24px;margin-top:8px">' + q.q + '</h2>' + q.o.map((o, n) => '<button class="opt ' + (z.pick == null ? '' : n === q.a ? 'ok' : n === z.pick ? 'no' : '') + '" data-p="' + n + '"' + (z.pick != null ? ' disabled' : '') + '>' + o + '</button>').join('') + (z.pick != null ? '<div class="ex"><b>' + (z.pick === q.a ? 'Correct.' : 'Not quite.') + '</b> ' + q.why + '</div><button class="btn" data-q="next">' + (z.i + 1 < l.quiz.length ? 'Next question' : 'See result') + '</button>' : '') + '</div>';
+  $('#lread').innerHTML = '<div class="art"><span class="tag">Question ' + (z.i + 1) + ' of ' + l.quiz.length + '</span><h2 class="disp" style="font-size:24px;margin-top:8px">' + q.q + '</h2>' + q.o.map((o, n) => '<button class="opt ' + (z.pick == null ? '' : n === q.a ? 'ok' : n === z.pick ? 'no' : '') + '" data-p="' + n + '"' + (z.pick != null ? ' disabled' : '') + '>' + o + '</button>').join('') + (z.pick != null ? '<div class="ex"><b class="' + (z.pick === q.a ? 'tv-up' : 'tv-dn') + '">' + (z.pick === q.a ? 'Correct.' : 'Not quite.') + '</b> ' + VZ.tint(q.why) + '</div><button class="btn" data-q="next">' + (z.i + 1 < l.quiz.length ? 'Next question' : 'See result') + '</button>' : '') + '</div>';
 }
 function renderAcademyOnlyList() { const lv = [...new Set(AC.lessons.map(l => l.level))]; $('#llist').innerHTML = lv.map(v => '<div class="lvlh">' + v.toUpperCase() + '</div>' + AC.lessons.filter(l => l.level === v).map(l => { const d = M.lessons[l.id] && M.lessons[l.id].passed; return '<button class="lsn ' + (d ? 'done' : '') + '" data-l="' + l.id + '" aria-current="' + (U.lesson === l.id) + '"><span class="ck">' + (d ? '✓' : '') + '</span><span><b>' + l.title + '</b><br><small class="mute">' + l.mins + ' min</small></span></button>'; }).join('')).join('') + '<p class="sm mute" style="margin:12px 10px 0">' + Object.values(M.lessons).filter(l => l.passed).length + ' of ' + AC.lessons.length + ' passed</p>'; }
 $('#lessons').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -809,7 +844,7 @@ $('#lessons').addEventListener('click', e => { const b = e.target.closest('butto
 $('#atabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $$('#atabs button')) x.setAttribute('aria-pressed', x === b);
   $('#lessons').hidden = b.dataset.a !== 'lessons'; $('#gloss').hidden = b.dataset.a !== 'gloss'; if (b.dataset.a === 'gloss') renderGloss(); });
 function renderGloss() { const q = $('#gq').value.trim().toLowerCase(), g = AC.glossary.filter(x => !q || x.t.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)).sort((a, b) => a.t.localeCompare(b.t));
-  $('#gl').innerHTML = g.length ? g.map(x => '<p style="margin:0 0 10px"><b>' + x.t + '</b><br><span class="mute">' + x.d + '</span></p>').join('') : '<div class="empty">No matching term.</div>'; }
+  $('#gl').innerHTML = g.length ? g.map(x => { const ic = VZ.term[x.t.toLowerCase()], tn = VZ.tone[x.t.toLowerCase()]; return '<div class="gterm' + (ic ? '' : ' nov') + '">' + (ic || '') + '<b class="' + (tn ? 'tv-' + tn : '') + '">' + x.t + '</b><span class="mute">' + VZ.tint(x.d) + '</span></div>'; }).join('') : '<div class="empty">No matching term.</div>'; }
 $('#gq').addEventListener('input', renderGloss);
 
 // ---------- insights and profile ----------
@@ -829,10 +864,10 @@ function renderInsights() {
 }
 function renderProfile() {
   const w = E.netWorth(S);
-  $('#prof').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + mon(w) + '</b><span>Net worth</span></div><div class="stat"><b>' + E.rank(S).name + '</b><span>Rank (forex leverage ' + E.rank(S).lev + ':1)</span></div><div class="stat"><b class="num">' + M.badges.length + '/' + E.BADGES.length + '</b><span>Badges</span></div><div class="stat"><b class="num">' + Object.values(M.lessons).filter(l => l.passed).length + '/' + AC.lessons.length + '</b><span>Lessons passed</span></div></div>' +
-    '<div class="two"><div class="card"><h3>Ranks</h3><div class="ladder">' + E.RANKS.map((r, i) => '<div class="' + (i === S.rank ? 'on' : '') + '"><span>' + r.name + '</span><span class="num">' + (i ? mon(r.at) + ' · ' : 'start · ') + r.lev + ':1</span></div>').join('') + '</div><p class="sm mute">Ranks use total net worth across the three wallets and unlock higher forex leverage. More leverage is more risk, not more skill.</p></div>' +
+  $('#prof').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + mon(w) + '</b><span>Net worth</span></div><div class="stat"><b>' + E.rank(S).name + '</b><span>Rank</span></div><div class="stat"><b class="num">' + M.badges.length + '/' + E.BADGES.length + '</b><span>Badges</span></div><div class="stat"><b class="num">' + Object.values(M.lessons).filter(l => l.passed).length + '/' + AC.lessons.length + '</b><span>Lessons passed</span></div></div>' +
+    '<div class="two"><div class="card"><h3>Ranks</h3><div class="ladder">' + E.RANKS.map((r, i) => '<div class="' + (i === S.rank ? 'on' : '') + '"><span>' + r.name + '</span><span class="num">' + (i ? mon(r.at) + ' · ' : 'start') + '</span></div>').join('') + '</div><p class="sm mute">Ranks use total net worth across the three wallets. Every rank can use up to 500x forex leverage, but more leverage is more risk, not more skill.</p></div>' +
     '<div class="card"><h3>Badges</h3><div class="badges">' + E.BADGES.map(b => '<div class="bdg ' + (M.badges.includes(b[0]) ? '' : 'off') + '"><i>' + b[1][0] + '</i><span><b>' + b[1] + '</b><br><small class="mute">' + b[2] + '</small></span></div>').join('') + '</div></div></div>' +
-    '<div class="card" style="margin-top:12px"><h3>About this game</h3><p class="sm">FX Fighter uses play money (yen) and a simulated market. Retail traders at Japanese brokers are limited to 25 times leverage; the 50x to 100x tiers here stand in for overseas brokers and are far riskier. Replays follow the real order of events with rounded, compressed price moves. Fees such as overnight financing, weekends and taxes are left out. It is for fun and learning, not financial advice, and real trading can lose you money fast.</p><div class="dbtns"><button class="btn alt" id="reset">Reset this game</button></div></div>';
+    '<div class="card" style="margin-top:12px"><h3>About this game</h3><p class="sm">FX Fighter uses play money (yen) and a simulated market. Retail traders at Japanese brokers are limited to 25 times leverage; the 50x to 500x tiers here stand in for overseas brokers and are far riskier. At 500x a move of just 0.1% against you can close the trade. Replays follow the real order of events with rounded, compressed price moves. Fees such as overnight financing, weekends and taxes are left out. It is for fun and learning, not financial advice, and real trading can lose you money fast.</p><div class="dbtns"><button class="btn alt" id="tour2">Replay the guided tour</button><button class="btn alt" id="reset">Reset this game</button></div></div>';
   $('#reset').onclick = () => modal('<h2 class="disp">Start over?</h2><p>This restarts the current game (' + (M.mode === 'sc' ? 'this replay' : 'free play') + ') with fresh wallets. Your Academy progress and badges stay.</p><div class="dbtns"><button class="btn" data-d="restart">Yes, restart</button><button class="btn alt" data-d="close">Cancel</button></div>');
 }
 document.addEventListener('click', e => { if (e.target.closest('#nav,#lessons,#lbody')) return; });
@@ -852,10 +887,56 @@ setInterval(loop, 200);
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) save(); });
 addEventListener('pagehide', save); setInterval(save, 20000);
 
+// ---------- guided tour ----------
+const TOUR = [
+  ['.nw', 'Your goal', 'This is your <b>net worth</b>: cash plus the value of open trades. The bar shows the journey from ¥300,000 to <b>¥20,000,000</b> (it uses a log scale so early progress counts). Your rank shows how far you have come.'],
+  ['#spd', 'Time and speed', 'The market runs on a game clock. Pause, or speed it up to 30x. <b>Space</b> pauses. The game also pauses when you switch tabs or a window is open, so nothing happens while you are away.'],
+  ['#sess', 'Sessions and daily goal', 'Forex runs around the clock in four sessions. London and New York together are busiest, with the tightest spreads. The bar next to it is a small <b>daily goal</b> that pays a bonus.'],
+  ['#wallets', 'Three wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b> and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel.'],
+  ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],
+  ['.chartc', 'The chart', 'Candles show open, high, low and close. Use the toolbar for <b>indicators</b> (moving averages, Bollinger bands, RSI, MACD) and <b>drawing tools</b> (horizontal and trend lines). Your trades appear as lines with live profit or loss.'],
+  ['#ticket .bs', 'Buy or sell', '<b>Buy</b> if you expect the price to rise. <b>Sell</b> if you expect it to fall. You buy at the higher <i>ask</i> and sell at the lower <i>bid</i>. The gap between them, the <b>spread</b>, is the cost of trading.'],
+  ['#size', 'Size and leverage', 'Size is how much you trade. <b>Leverage</b> lets you trade bigger than your cash by borrowing, and multiplies wins and losses. Start with 5x or less. The <b>1% risk</b> button picks a size for you based on your stop.'],
+  ['#sl', 'Stop loss and take profit', 'A <b>stop loss</b> closes the trade if price goes against you by this much. A <b>take profit</b> closes it when you are happy. Always set a stop. The ticket shows what you lose or gain, and the price where a <b>margin call</b> would close your trade.'],
+  ['.lists', 'Positions, orders and news', 'See open <b>Positions</b> with live profit, edit their stops or close them. Waiting <b>Orders</b>, your trade <b>History</b> and the <b>News</b> feed are here too. Headlines, whispers and late reports can all move prices.'],
+  ['#nav', 'Learn, replay and improve', '<b>Replays</b> let you trade famous moments (and funny parodies). The <b>Academy</b> has beginner lessons with quizzes that pay bonuses. <b>Insights</b> coaches you from your own trades.']
+];
+let tour = null;
+function startTour() {
+  if (tour) return; if (M.view !== 'trade') go('trade');
+  tour = { i: 0, prev: M.speed, el: document.createElement('div') }; setSpeed(0, true);
+  tour.el.className = 'tour'; tour.el.setAttribute('role', 'dialog'); tour.el.setAttribute('aria-label', 'Guided tour'); document.body.appendChild(tour.el);
+  tour.el.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const a = b.dataset.t; if (a === 'next') tourGo(tour.i + 1); else if (a === 'back') tourGo(tour.i - 1); else endTour(); });
+  addEventListener('resize', tourPlace); addEventListener('keydown', tourKey, true); tourGo(0);
+}
+function tourKey(e) { if (!tour) return; if (e.key === 'Escape') { e.preventDefault(); endTour(); } else if (e.key === 'ArrowRight') tourGo(tour.i + 1); else if (e.key === 'ArrowLeft') tourGo(tour.i - 1); e.stopPropagation(); }
+const tourTarget = i => { for (const q of TOUR[i][0].split('|')) { const el = document.querySelector(q); if (el && el.getClientRects().length) return el; } return null; };
+function tourGo(i) {
+  while (i >= 0 && i < TOUR.length && !tourTarget(i)) i += i >= tour.i ? 1 : -1;
+  if (i < 0) i = 0; if (i >= TOUR.length) return endTour();
+  tour.i = i; const n = TOUR.filter((_, k) => tourTarget(k)).length, pos = TOUR.slice(0, i + 1).filter((_, k) => tourTarget(k)).length;
+  tourTarget(i).scrollIntoView({ block: 'center', behavior: 'instant' });
+  const last = TOUR.slice(i + 1).every((_, k) => !tourTarget(i + 1 + k));
+  tour.el.innerHTML = '<div class="spot"></div><div class="tip"><span class="st">' + pos + ' of ' + n + '</span><h3>' + TOUR[i][1] + '</h3><p>' + TOUR[i][2] + '</p><div class="tn"><button class="btn sm alt" data-t="end">' + (last ? 'Close' : 'Skip') + '</button><span class="sp"></span>' + (pos > 1 ? '<button class="btn sm alt" data-t="back">Back</button>' : '') + '<button class="btn sm" data-t="next">' + (last ? 'Start trading' : 'Next') + '</button></div></div>';
+  tourPlace(); const nb = tour.el.querySelector('[data-t=next]'); if (nb) nb.focus({ preventScroll: true });
+}
+function tourPlace() {
+  if (!tour) return; const el = tourTarget(tour.i); if (!el) return; const r = el.getBoundingClientRect(), p = 6, sp = tour.el.querySelector('.spot'), tip = tour.el.querySelector('.tip');
+  Object.assign(sp.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + p * 2 + 'px', height: r.height + p * 2 + 'px' });
+  const th = tip.offsetHeight, below = r.bottom + p + 12 + th <= innerHeight, above = r.top - p - 12 - th >= 0;
+  tip.style.top = (below ? r.bottom + p + 12 : above ? r.top - p - 12 - th : Math.max(8, innerHeight - th - 12)) + 'px';
+  tip.style.left = Math.max(12, Math.min(innerWidth - tip.offsetWidth - 12, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+}
+function endTour() {
+  if (!tour) return; removeEventListener('resize', tourPlace); removeEventListener('keydown', tourKey, true); tour.el.remove(); const p = tour.prev; tour = null; setSpeed(p || 1, true); window.scrollTo(0, 0);
+}
+$('#tourbtn').addEventListener('click', startTour);
+document.addEventListener('click', e => { if (e.target.id === 'tour2') startTour(); });
+
 // ---------- start ----------
 if (!M.seen) {
   M.seen = true; setSpeed(0, true);
-  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. Press Space to pause.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
+  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. Press Space to pause.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
 }
 const th = new URLSearchParams(location.search).get('theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
