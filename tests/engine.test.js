@@ -151,6 +151,6 @@ console.log('rank and margin ok');
   E.seed(Math.random); s = E.create(); let tries = 0; while (!s.alts.length && tries++ < E.DAY * 4) E.step(s);
   const al = s.alts[0]; assert(al && E.buyOption(s, al.id, 'C', 1, s.t + E.DAY, 1).error);
   const cp = JSON.parse(JSON.stringify(s)); E.create(); E.restore(cp); assert(E.INS[al.id] && E.mid(cp, al.id) > 0); E.step(cp);
-  const lg = E.open(s, al.id, 1, E.INS[al.id].lot * 20, 0, 0, 5); if (lg.pos) { s.c[al.id] *= 0.01; for (let i = 0; i < 60; i++) E.step(s); assert(s.w.cx.bal >= 0 && !s.pos.some(p => p.id === al.id), 'rug margin'); }
+  const lg = E.open(s, al.id, 1, E.maxUnits(s, al.id, 5), 0, 0, 5); if (lg.pos) { s.c[al.id] *= 0.01; for (let i = 0; i < 60; i++) E.step(s); assert(s.w.cx.bal >= 0 && !s.pos.some(p => p.id === al.id), 'rug margin'); }
 }
 console.log('altcoins ok');
