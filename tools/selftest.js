@@ -27,6 +27,7 @@
     $('#sl').value = ''; $('#tp').value = ''; click($('#buy')); ok(P.S.pos.length === 1 && P.S.pos[0].id === 'EUR/USD' && P.S.pos[0].lev === 5, 'forex buy opened at 5x ' + (P.S.pos[0] && P.S.pos[0].units));
     ok(!!$('#lbody table.tbl') && /Symbol/.test($('#lbody').textContent), 'positions table');
     ok($('#lbody').textContent.includes('EUR/USD'), 'position listed'); step(3);
+    { const lq = $('[data-liq]'), p0 = P.S.pos[0], x = P.E.exitPx(P.S, p0); ok(lq && /\d/.test(lq.textContent) && /Forced close/.test($('#lbody').textContent), 'forced-close price shown: ' + (lq && lq.textContent)); const num = +lq.querySelector('.liqv').textContent.replace(/,/g, ''); ok(p0.dir > 0 ? num < x : num > x, 'forced-close price lies against the trade'); }
     ok(/[+-]¥/.test($('[data-pl]').textContent), 'live P&L ' + $('[data-pl]').textContent);
     click($('#lbody [data-a=edit]')); ok(!!$('#lbody [data-e=sl]'), 'edit stops opens'); click($('#lbody [data-a=save]'));
     const narrowUI = innerWidth <= 700, cb = $('#lbody [data-a=close]');
