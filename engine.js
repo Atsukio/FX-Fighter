@@ -23,11 +23,11 @@
   const GOAL = 20000000;                                   // the quest: turn it into 20 million yen
   const WALLETS = [['fx', 'Forex'], ['cx', 'Crypto'], ['op', 'Options']];
   const CLEV = 5, STOP_OUT = 0.5, LESSON_BONUS = 2000;
-  const LEVS = [1, 2, 3, 5, 10, 15, 25, 50, 75, 100];
+  const LEVS = [1, 2, 3, 5, 10, 15, 25, 50, 75, 100, 200, 300, 500];
   const RANKS = [
-    { name: 'Rookie', at: 0, lev: 10 }, { name: 'Sparring partner', at: 600000, lev: 15 },
-    { name: 'Challenger', at: 1500000, lev: 25 }, { name: 'Contender', at: 4000000, lev: 50 },
-    { name: 'Champion', at: 10000000, lev: 75 }, { name: 'Legend', at: 20000000, lev: 100 },
+    { name: 'Rookie', at: 0, lev: 500 }, { name: 'Sparring partner', at: 600000, lev: 500 },
+    { name: 'Challenger', at: 1500000, lev: 500 }, { name: 'Contender', at: 4000000, lev: 500 },
+    { name: 'Champion', at: 10000000, lev: 500 }, { name: 'Legend', at: 20000000, lev: 500 },
   ];
   const NEWS = {
     USD: [['American shoppers buy everything twice', 'US factories run out of things left to fix', 'Record harvest of American tech profits'],
@@ -85,13 +85,17 @@ let rnd = Math.random;
   // ---------- prices ----------
   const mid = (s, id) => { const i = INS[id]; return i.kind === 'cx' ? s.c[id] : s.v[i.b] / s.v[i.q]; };
   const qv = (s, id) => (INS[id].kind === 'fx' ? s.v[INS[id].q] : 1) / s.v.JPY;     // yen value of one unit of the quote currency
+  // Trading halts: now and then a market is suspended. You cannot open trades or place orders on it, and closing costs a much wider spread.
+  const HALTWHY = ['liquidity providers pulled their quotes', 'the broker is doing emergency maintenance', 'a regulator paused trading', 'the exchange had a technical fault', 'officials are intervening in the market', 'the price feed failed'];
+  const halted = (s, id) => { const h = s.halts && s.halts[id]; return h && h.u > s.t ? h : null; };
+  const haltMsg = (s, id) => { const h = halted(s, id); return id + ' is halted because ' + h.w + '. It should reopen in about ' + Math.max(1, Math.round((h.u - s.t) / HOUR)) + ' game hours.'; };
   const allowed = (s, id) => !(s.sc && s.sc.ins && !s.sc.ins.includes(id));
   function quote(s, id) {
     const i = INS[id], m = mid(s, id), t = s.t;
     let hot, k = 2.5, ccy = i.kind === 'fx' ? [i.b, i.q] : [id, 'CRYPTO'];
     hot = ccy.some(c => s.hot[c] > t) || (i.kind === 'fx' && s.cal.some(e => (e.c === i.b || e.c === i.q) && e.t - t < 12));
     for (const c of ccy) if (s.hot[c] > t && s.hotm[c]) k = Math.max(k, s.hotm[c]);
-    const spr = (i.kind === 'fx' ? i.spread * i.pip : m * i.spreadF) * (hot ? k : 1);
+    const spr = (i.kind === 'fx' ? i.spread * i.pip : m * i.spreadF) * (hot ? k : 1) * (halted(s, id) ? 4 : 1);
     return { bid: m - spr / 2, ask: m + spr / 2, mid: m, hot, spr };
   }
   const exitPx = (s, p) => { const q = quote(s, p.id); return p.dir > 0 ? q.bid : q.ask; };
@@ -177,14 +181,14 @@ let rnd = Math.random;
 
   // create() starts free play; create({ sc }) starts a historic replay from a scenario object (see scenarios.js)
   function create(opts) {
-    const sc = opts && opts.sc;
+    const sc = opts && opts.sc, stake = Math.max(0.1, Math.min(1, ((opts && opts.stake) || 300000) / 300000));
     for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
     altSig = '';
     const s = {
       ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries(COINS.map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
-      nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0,
+      nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
-      w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: START[a], start: START[a] }])),
+      w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: Math.round(START[a] * stake), start: Math.round(START[a] * stake) }])),
       peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
       stats: { n: 0, wins: 0, gross: 0, loss: 0, best: 0, worst: 0, streak: 0, pairs: [] }, badges: [], busted: false, bust: false, won: false,
     };
@@ -366,6 +370,16 @@ let rnd = Math.random;
     for (const k of COINS) {
       s.c[k.id] *= Math.exp(k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002);
     }
+    if (random && !quiet) {
+      s.halts = s.halts || {}; for (const id of Object.keys(s.halts)) if (s.halts[id].u <= s.t) { const q = id; delete s.halts[id]; pushNews(s, { t: s.t, c: q, up: true, text: q + ' trading has resumed', src: 'Exchange', kind: 'wire', wire: true }, ev); ev.push({ k: 'resume', id: q }); }
+      if (!(s.nextHalt > 0)) s.nextHalt = s.t + Math.round(DAY * between(1.5, 4));
+      if (s.t >= s.nextHalt) {
+        s.nextHalt = s.t + Math.round(DAY * between(1.5, 4));
+        const pool = Object.keys(INS).filter(i => !INS[i].alt && !s.halts[i]);
+        if (pool.length && Object.keys(s.halts).length < 2) { const id = pick(pool), why = pick(HALTWHY), hrs = between(2, 7); s.halts[id] = { u: s.t + Math.round(hrs * HOUR), w: why };
+          pushNews(s, { t: s.t, c: id, up: false, text: id + ' trading is suspended: ' + why, src: 'Exchange notice', kind: 'wire', wire: true }, ev); ev.push({ k: 'halt', id }); }
+      }
+    }
     for (const a of s.alts) s.c[a.id] *= Math.exp(a.beta * market + gauss() * a.idio * (s.hot[a.id] > s.t ? 1.6 : 1));
     if (random && !quiet) {
       if (s.t >= s.nextAlt) { if (s.alts.length < ALTS_MAX) listAlt(s, ev); s.nextAlt = s.t + Math.round(DAY * between(3.5, 7)); }
@@ -398,6 +412,7 @@ let rnd = Math.random;
       if (s.t >= sc.t0 + sc.len * HOUR) { sc.done = true; sc.end = s.t; sc.worth = netWorth(s); ev.push({ k: 'scEnd' }); }
     }
     for (const o of [...s.orders]) {
+      if (halted(s, o.id)) continue;
       const q = quote(s, o.id), px = o.dir > 0 ? q.ask : q.bid;
       if (o.above ? px >= o.at : px <= o.at) {
         s.orders = s.orders.filter(x => x !== o);
@@ -429,6 +444,7 @@ let rnd = Math.random;
   function open(s, id, dir, units, slD, tpD, lev) {            // stop and target are distances in price units
     const i = INS[id];
     if (!allowed(s, id)) return { error: id + ' is not trading in this replay.' };
+    if (halted(s, id)) return { error: haltMsg(s, id) };
     units = round(units, i.lot);
     if (!(units >= i.lot - 1e-12)) return { error: 'The smallest trade is ' + i.lot.toLocaleString('en-US') + ' ' + (i.kind === 'fx' ? 'units' : id) + '.' };
     lev = levOf(s, id, lev);
@@ -443,6 +459,7 @@ let rnd = Math.random;
   function place(s, id, dir, units, at, slD, tpD, lev) {
     const i = INS[id];
     if (!allowed(s, id)) return { error: id + ' is not trading in this replay.' };
+    if (halted(s, id)) return { error: haltMsg(s, id) };
     if (!(units >= i.lot - 1e-12)) return { error: 'The smallest trade is ' + i.lot.toLocaleString('en-US') + '.' };
     if (!(at > 0)) return { error: 'Enter the price to trade at.' };
     if (Math.abs(at / mid(s, id) - 1) > 0.25) return { error: 'That price is too far from the market.' };
@@ -456,6 +473,7 @@ let rnd = Math.random;
     n = Math.floor(n);
     if (!allowed(s, id)) return { error: id + ' is not trading in this replay.' };
     if (INS[id].alt) return { error: 'Options are not offered on new listings.' };
+    if (halted(s, id)) return { error: haltMsg(s, id) };
     if (!(n >= 1)) return { error: 'Buy at least one contract.' };
     if (exp <= s.t) return { error: 'That expiry has passed.' };
     if (s.pos.filter(p => p.kind === 'op').length >= 20) return { error: 'You already hold 20 option positions.' };
@@ -614,7 +632,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, restore, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    create, step, restore, halted, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };

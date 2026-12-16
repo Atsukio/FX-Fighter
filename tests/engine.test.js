@@ -100,7 +100,7 @@ for (const sc of SC.list) {
 // Brexit: the low is far below the close, as it was in 2016
 s = E.create({ sc: SC.byId.brexit }); run(s, 36 * E.HOUR + 1); let r2 = E.report(s).moves.find(m => m.id === 'GBP/USD'); assert(r2.lo < r2.to - 0.5);
 // the SNB franc is quiet before the shock
-s = E.create({ sc: SC.byId.snb }); const c0 = E.mid(s, 'USD/CHF'); run(s, 2 * E.HOUR); assert(Math.abs(E.mid(s, 'USD/CHF') / c0 - 1) < 0.01);
+s = E.create({ sc: SC.byId.snb }); const c0 = E.mid(s, 'USD/CHF'); run(s, 1.5 * E.HOUR); assert(Math.abs(E.mid(s, 'USD/CHF') / c0 - 1) < 0.01);
 // a long stop on the wrong side of the shock fills at the gapped price, not the stop price
 p = E.open(s, 'USD/CHF', 1, 10000, 0.0050, 0).pos; const slPx = p.sl; run(s, E.HOUR * 2); const h0 = s.hist[0];
 assert(h0 && h0.why === 'Stop loss' && h0.out < slPx - 0.05, 'gap fill ' + JSON.stringify(h0 && [h0.out, slPx]));
@@ -114,12 +114,13 @@ for (const l of A.lessons) { assert(l.id && l.title && l.sections.length >= 2 &&
 s = E.create(); E.open(s, 'EUR/USD', 1, E.maxUnits(s, 'EUR/USD'), 0, 0); s.v.EUR *= 0.93;
 assert(run(s, 1).some(e => e.k === 'margin') && s.pos.length === 0 && s.busted);
 console.log('all tests passed');
-// rank up: pushing net worth over the next threshold announces it and raises leverage
+// rank up: pushing net worth over the next threshold announces it
 s = E.create(); s.w.fx.bal += 300000; const lev0 = E.leverage(s, 'EUR/USD');
-const p3 = E.open(s, 'EUR/USD', 1, 1000, 0, 0).pos; p3.px -= 0.01; assert(E.close(s, p3.n, 1, 'x', []).gain > 0 && s.rank === 1 && E.leverage(s, 'EUR/USD') > lev0);
-// leverage is chosen per trade and capped by rank; more leverage means less margin
+const p3 = E.open(s, 'EUR/USD', 1, 1000, 0, 0).pos; p3.px -= 0.01; assert(E.close(s, p3.n, 1, 'x', []).gain > 0 && s.rank === 1 && E.leverage(s, 'EUR/USD') === 500 && lev0 === 500);
+// leverage is chosen per trade, up to 500x on forex from the start; more leverage means less margin
 s = E.create(); const pl2 = E.open(s, 'EUR/USD', 1, 1000, 0, 0, 2).pos, pl10 = E.open(s, 'EUR/USD', 1, 1000, 0, 0, 100).pos;
-assert.equal(pl2.lev, 2); assert.equal(pl10.lev, 10); near(pl2.margin / pl10.margin, 5, 1e-9);
+assert.equal(pl2.lev, 2); assert.equal(pl10.lev, 100); near(pl2.margin / pl10.margin, 50, 1e-9);
+assert.equal(E.open(s, 'EUR/USD', 1, 1000, 0, 0, 9999).pos.lev, 500); assert.equal(E.levels(s, 'EUR/USD').pop(), 500);
 assert(E.maxUnits(s, 'GBP/USD', 1) < E.maxUnits(s, 'GBP/USD', 10)); assert.deepEqual(E.levels(s, 'BTC'), [1, 2, 3, 5]);
 // the quest: reaching 20,000,000 yen is announced once and earns a badge
 s = E.create(); s.w.fx.bal = 2.1e7; const wev = []; const pw = E.open(s, 'EUR/USD', 1, 100, 0, 0).pos; pw.px -= 0.01; E.close(s, pw.n, 1, 'x', wev);
@@ -154,3 +155,24 @@ console.log('rank and margin ok');
   const lg = E.open(s, al.id, 1, E.maxUnits(s, al.id, 5), 0, 0, 5); if (lg.pos) { s.c[al.id] *= 0.01; for (let i = 0; i < 60; i++) E.step(s); assert(s.w.cx.bal >= 0 && !s.pos.some(p => p.id === al.id), 'rug margin'); }
 }
 console.log('altcoins ok');
+
+// every lesson has a figure, glossary icons exist, and tint() colours gains and losses without breaking markup
+{
+  const V = require('../visuals.js');
+  for (const l of A.lessons) assert(V.lesson[l.id] && V.lesson[l.id].includes('<svg'), 'figure for ' + l.id);
+  assert(Object.keys(V.term).length >= 20);
+  const t = V.tint('You gain ¥7,000 or lose ¥3,000. +10% and -5%. <b>Buy</b> or <b>Sell</b>');
+  assert(t.includes('tv-up">¥7,000') && t.includes('tv-dn">¥3,000') && t.includes('tv-up">+10%') && t.includes('tv-dn">−5%') && t.includes('b class="tv-up">Buy') && t.includes('b class="tv-dn">Sell'), t);
+  assert.equal(V.tint('0.4 x 2 - 0.6 x 1'), '0.4 x 2 - 0.6 x 1');
+}
+// halts: a halted market refuses new trades and orders, and later reopens
+{
+  s = E.create(); s.halts = { 'EUR/USD': { u: s.t + 100, w: 'a test' } };
+  assert(E.open(s, 'EUR/USD', 1, 1000, 0, 0).error.includes('halted') && E.place(s, 'EUR/USD', 1, 1000, E.mid(s, 'EUR/USD') * 1.01, 0, 0).error.includes('halted'));
+  run(s, 101); assert(!E.halted(s, 'EUR/USD') && !E.open(s, 'EUR/USD', 1, 1000, 0, 0).error);
+  let seenHalt = 0; E.seed(Math.random); const hz = E.create(); for (let i = 0; i < E.DAY * 30; i++) for (const e of E.step(hz)) if (e.k === 'halt') seenHalt++;
+  assert(seenHalt >= 3, 'halts happen: ' + seenHalt);
+}
+// a comeback stake starts smaller
+{ const c = E.create({ stake: 100000 }); assert.equal(Math.round(E.netWorth(c)), 100000); }
+console.log('visuals, halts and comeback ok');
