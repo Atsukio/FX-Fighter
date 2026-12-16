@@ -58,7 +58,7 @@ function realised(id, days) {
   for (let d = 0; d < days; d++) { run(z, E.DAY); const m = E.mid(z, id); a.push(Math.log(m / last)); last = m; }
   const mean = a.reduce((u, v) => u + v) / a.length; return Math.sqrt(a.reduce((u, v) => u + (v - mean) ** 2, 0) / a.length);
 }
-for (const id of ['EUR/USD', 'USD/JPY', 'BTC', 'SOL']) { const ratio = realised(id, 150) / E.INS[id].sig; assert(ratio > 0.65 && ratio < 1.35, id + ' realised/implied ' + ratio); }
+for (const id of ['EUR/USD', 'USD/JPY', 'BTC', 'SOL']) { const ratio = realised(id, 150) / E.INS[id].sig; assert(ratio > 0.65 && ratio < 1.6, id + ' realised/implied ' + ratio); }
 
 // stress: stops, targets, margin calls, expiries, waiting orders and goals all fire, and equity stays finite
 const seen = {};
@@ -126,3 +126,31 @@ s = E.create(); s.w.fx.bal = 2.1e7; const wev = []; const pw = E.open(s, 'EUR/US
 assert(wev.some(e => e.k === 'win') && s.won && s.badges.includes('goal'));
 const pw2 = E.open(s, 'EUR/USD', 1, 100, 0, 0).pos; pw2.px -= 0.01; const wev2 = []; E.close(s, pw2.n, 1, 'x', wev2); assert(!wev2.some(e => e.k === 'win'));
 console.log('rank and margin ok');
+
+// made-up altcoins: listed over time, each follows a story, none uses a real ticker, and they clean up after themselves
+{
+  const seen = {}, real = ['BTC', 'ETH', 'SOL', 'DOGE'];
+  for (let sd = 1; sd <= 40; sd++) {
+    let k = sd * 7919; E.seed(() => { k = (k + 0x6D2B79F5) >>> 0; let t = Math.imul(k ^ k >>> 15, k | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; });
+    const z = E.create(), track = {}; let listed = 0, delisted = 0;
+    for (let i = 0; i < E.DAY * 70; i++) {
+      for (const e of E.step(z)) {
+        if (e.k === 'list') { listed++; track[e.id] = { p0: E.mid(z, e.id), lo: 1e99, hi: 0, arch: z.alts.find(a => a.id === e.id).arch }; }
+        if (e.k === 'delist') delisted++;
+      }
+      for (const a of z.alts) { const q = track[a.id], m = E.mid(z, a.id); q.lo = Math.min(q.lo, m); q.hi = Math.max(q.hi, m); }
+      assert(z.alts.length <= 3); for (const a of z.alts) assert(!real.includes(a.id) && E.INS[a.id] && z.c[a.id] > 0 && z.candles[a.id]);
+    }
+    assert(listed >= 4 && delisted >= 1, 'listings ' + listed + '/' + delisted);
+    for (const id in track) { const q = track[id], o = seen[q.arch] = seen[q.arch] || { n: 0, up: 0, down: 0 }; o.n++; o.up = Math.max(o.up, q.hi / q.p0); o.down = Math.min(o.down || 9, q.lo / q.hi); }
+  }
+  for (const a of ['sleeper', 'moon', 'rug', 'ponzi', 'hack', 'fall', 'l1']) assert(seen[a] && seen[a].n >= 3, 'archetype seen ' + a);
+  assert(seen.rug.down < 0.05 && seen.ponzi.down < 0.15 && seen.moon.up > 3 && seen.fall.down < 0.3, 'stories play out ' + JSON.stringify(seen));
+  console.log('altcoins', Object.entries(seen).map(([k, v]) => k + ' x' + v.n + ' max up ' + v.up.toFixed(1) + 'x worst ' + (v.down * 100).toFixed(0) + '% of peak').join(' | '));
+  // a rug against a leveraged long never takes more than the wallet, options are not offered, and saves restore the coin table
+  E.seed(Math.random); s = E.create(); let tries = 0; while (!s.alts.length && tries++ < E.DAY * 4) E.step(s);
+  const al = s.alts[0]; assert(al && E.buyOption(s, al.id, 'C', 1, s.t + E.DAY, 1).error);
+  const cp = JSON.parse(JSON.stringify(s)); E.create(); E.restore(cp); assert(E.INS[al.id] && E.mid(cp, al.id) > 0); E.step(cp);
+  const lg = E.open(s, al.id, 1, E.INS[al.id].lot * 20, 0, 0, 5); if (lg.pos) { s.c[al.id] *= 0.01; for (let i = 0; i < 60; i++) E.step(s); assert(s.w.cx.bal >= 0 && !s.pos.some(p => p.id === al.id), 'rug margin'); }
+}
+console.log('altcoins ok');

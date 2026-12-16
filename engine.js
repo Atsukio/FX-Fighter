@@ -178,9 +178,11 @@ let rnd = Math.random;
   // create() starts free play; create({ sc }) starts a historic replay from a scenario object (see scenarios.js)
   function create(opts) {
     const sc = opts && opts.sc;
+    for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
+    altSig = '';
     const s = {
       ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries(COINS.map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
-      nextNews: 60, nextCNews: 80, sc: null,
+      nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
       w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: START[a], start: START[a] }])),
       peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
@@ -194,6 +196,7 @@ let rnd = Math.random;
     s.peak = netWorth(s); s.curve = [Math.round(s.peak)];
     newGoal(s); if (!sc) schedule(s, 0);
     while (s.t < WARM) step(s, true);
+    s.nextAlt = s.t + Math.round(DAY * between(0.6, 1.5));
     s.news = [];
     if (sc) {
       s.sc.t0 = s.t;
@@ -244,10 +247,96 @@ let rnd = Math.random;
     if (e.vol) Object.assign(s.vm, e.vol);
     pushNews(s, { t: s.t, c: e.m[0][0], up: e.m[0][1] > 0, text: e.text, big: true, real: true }, ev);
   }
+  // ---------- made-up altcoins ----------
+  // New coins are listed now and then. None is a real coin; each follows the life story of a famous kind of crypto tale:
+  // a sleeper nothing happens to, a meme rocket, a rug pull, a "guaranteed returns" scheme, a game-token bridge hack,
+  // an exchange-token collapse, or a fast chain that stumbles. Whispers may come first and late headlines after the move.
+  const ALTS_MAX = 3, TAKEN = new Set(['BTC', 'ETH', 'SOL', 'DOGE', 'XRP', 'ADA', 'AXS', 'RON', 'FTT', 'BNB', 'SHIB', 'PEPE', 'LUNA', 'UST', 'USDT', 'USDC', 'AVAX', 'DOT', 'LINK', 'BCC']);
+  const WORDA = ['Floof', 'Mochi', 'Zoomer', 'Nimbus', 'Tano', 'Quark', 'Glim', 'Yuzu', 'Orbit', 'Pixel', 'Moji', 'Nori', 'Bloop', 'Kiri', 'Hodl', 'Gloop', 'Snoot', 'Wombat', 'Pogo', 'Vexa', 'Lumi', 'Brio', 'Cobalt', 'Tikka', 'Mango', 'Zeppo', 'Rilo', 'Fenn'];
+  const WORDB = ['Coin', 'Inu', 'Swap', 'Chain', 'Token', 'Verse', 'Finance', 'DAO', 'Pay', 'Cash'];
+  const ARCH = [['sleeper', 0.22], ['moon', 0.18], ['rug', 0.16], ['ponzi', 0.12], ['hack', 0.12], ['fall', 0.1], ['l1', 0.1]];
+  const POST = {
+    sleeper: 'Post-mortem: a sleeper. Nothing happened for ages. Quiet coins tie up your money and usually stay quiet.',
+    moon: 'Post-mortem: a meme rocket. A joke coin rode a wave of hype, and the people who bought the top paid for the people who sold it.',
+    rug: 'Post-mortem: a rug pull. A pump that looked organic, then the team pulled the liquidity and vanished.',
+    ponzi: 'Post-mortem: a "guaranteed returns" scheme. Steady gains with no real business behind them, until the regulators arrived.',
+    hack: 'Post-mortem: a game-token hack. A craze, then a bridge drained, and the team did not notice for days.',
+    fall: 'Post-mortem: an exchange-token collapse. The coin was only worth what the company behind it was worth, and the company was not what it looked like.',
+    l1: 'Post-mortem: a fast chain that stumbled. Real technology, real outages, and a market that sold first and asked later.',
+  };
+  function planFor(a, id, name) {
+    const ev = [], D = DAY, r = between, t0 = a.t0, at = d => Math.round(t0 + d * D);
+    const add = (d, text, size, o) => ev.push(Object.assign({ t: at(d), text, up: size >= 0, m: size ? [[id, +size.toFixed(3), 0.2]] : null }, o));
+    const last = () => Math.max(...ev.map(e => e.t)), S = 'Crypto Twitter';
+    if (a.arch === 'sleeper') {
+      if (rnd() < 0.5) { const d = r(9, 17); add(d, 'An unexpected partnership is announced. Is it real?', r(0.5, 1.4), { src: S, hot: 20 }); add(d + r(1.5, 3), 'The hype fades', -r(0.3, 0.7)); }
+    } else if (a.arch === 'moon') {
+      add(r(1, 2), 'A celebrity tweets about ' + name, r(0.8, 1.6), { src: S }); add(r(3, 4.5), name + ' is trending everywhere', r(0.7, 1.4), { src: S, hot: 24 });
+      add(r(5.5, 7), 'Whales take profit', -r(0.4, 0.9), { src: 'Desk whisper', k: 'leak' });
+      if (rnd() < 0.5) { add(r(9, 11), 'Second wave: retail piles in again', r(0.6, 1.6), { src: S }); add(r(12, 14), 'The crowd moves on to the next joke coin', -r(0.4, 0.8)); }
+    } else if (a.arch === 'rug') {
+      add(r(1, 2), 'Influencers start promoting ' + name, r(0.7, 1.2), { src: S }); add(r(3, 5), 'A small exchange lists ' + name, r(0.8, 1.6), { src: 'The Block' }); add(r(6, 8), 'Volume explodes and "to the moon" trends', r(0.6, 1.2), { src: S, hot: 24 });
+      const d = r(8.6, 11); add(d - 0.4, 'An anonymous developer wallet is moving large amounts to exchanges', -0.07, { k: 'leak', src: 'On-chain sleuths' });
+      add(d, 'Liquidity pulled: the developers vanish and the website goes dark', -r(3.4, 4.4), { src: 'CoinDesk', hot: 60, spr: 8 }); add(d + 0.5, 'On-chain data shows the team cashed out hours before the news broke', 0, { k: 'late', src: 'On-chain sleuths' });
+    } else if (a.arch === 'ponzi') {
+      const n = Math.round(r(6, 9)); for (let i = 0; i < n; i++) add(0.8 + i, i % 2 ? 'Weekly "guaranteed returns" paid out. Deposits pour in' : name + ' referral bonuses go viral', r(0.08, 0.16), { src: 'Telegram group', hot: 6 });
+      add(n + 0.2, 'A regulator publishes a warning about unregistered lending schemes', -0.05, { k: 'wire', src: 'Reuters' });
+      add(n + r(0.7, 1.2), 'Cease-and-desist: the lending platform shuts down', -r(2.2, 3), { src: 'Reuters', hot: 60, spr: 6 }); add(n + 2, 'Exchanges delist ' + name, -r(0.5, 1), { src: 'CoinDesk' });
+    } else if (a.arch === 'hack') {
+      add(r(1, 2), 'A play-to-earn craze: players flood in', r(0.9, 1.5), { src: S }); add(r(3.5, 5), 'A big studio partners with the game', r(0.5, 1), { src: 'The Block' });
+      const d = r(8.5, 11.5); add(d - 1.5, 'Unusual outflows noticed on the game bridge', -0.04, { k: 'leak', src: 'Desk whisper' });
+      add(d, 'The bridge is hacked: hundreds of millions drained and withdrawals paused', -r(0.35, 0.6), { src: 'The Block', hot: 40, spr: 6 }); add(d + 0.3, 'The team admits the hack happened days ago and went unnoticed', 0, { k: 'late', src: 'Team statement' });
+      add(d + 3, 'Players leave and prices slowly bleed', -r(0.3, 0.7));
+    } else if (a.arch === 'fall') {
+      add(r(1, 2), name + ' soars as its exchange sponsors stadiums and sports teams', r(0.8, 1.3), { src: S }); add(r(4, 6), 'Celebrity ads and a huge funding round', r(0.4, 0.9), { src: 'Bloomberg' });
+      const d = r(8.2, 10); add(d, 'Report: the sister trading firm\'s books are full of ' + name, -r(0.12, 0.2), { k: 'leak', src: 'CoinDesk' });
+      add(d + 0.6, 'A rival exchange boss says he will sell all his ' + name, -r(0.25, 0.4), { src: S, mk: -0.015 });
+      add(d + 1.2, 'Withdrawals halted: "a temporary liquidity issue"', -r(1, 1.6), { src: 'Bloomberg', hot: 60, spr: 7, mk: -0.035 }); add(d + 2, 'The rescue deal falls through and the exchange files for bankruptcy', -r(0.6, 1.2), { src: 'Reuters', mk: -0.025 });
+    } else {
+      add(r(1, 2), 'Fast confirmations and low fees attract developers', r(0.8, 1.2), { src: S }); add(r(4, 5), 'An NFT and DeFi boom', r(0.7, 1.2), { src: 'The Block' });
+      add(r(7, 8), 'Network outage: the chain halts for hours', -r(0.15, 0.3), { src: 'Status page', hot: 24 }); add(r(9, 10), 'Another outage. Confidence wobbles', -r(0.15, 0.3), { src: 'Status page' });
+      add(r(11, 12), 'A market-wide sell-off drags it down', -r(0.8, 1.3), { src: 'Bloomberg', mk: -0.025 }); if (rnd() < 0.6) add(r(15, 18), 'Developers keep building. A slow recovery', r(0.5, 1.1), { src: S });
+    }
+    ev.sort((x, y) => x.t - y.t);
+    ev.push({ t: last() + Math.round(D * 1.5), text: POST[a.arch], up: true, m: null, k: 'late', src: 'Post-mortem' });
+    return ev;
+  }
+  const altIns = a => ({ id: a.id, name: a.name, kind: 'cx', a: 'cx', alt: true, base: a.base, beta: a.beta, idio: a.idio, spreadF: a.spreadF, lot: a.lot, sig: Math.sqrt((a.beta * MK) ** 2 + a.idio ** 2) * 24 * 1.15 });
+  let altSig = '';
+  function restore(s) {                                // make the shared instrument table match this game's listed coins
+    for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
+    s.alts = s.alts || []; for (const a of s.alts) { INS[a.id] = altIns(a); if (!s.candles[a.id]) s.candles[a.id] = []; }
+    altSig = s.alts.map(a => a.id).join(); return s;
+  }
+  function listAlt(s, ev) {
+    let x = rnd() * ARCH.reduce((p, q) => p + q[1], 0), arch = 'l1'; for (const [n, w] of ARCH) { if ((x -= w) < 0) { arch = n; break; } }
+    let id, name, tries = 0; do { const w = pick(WORDA); id = w.slice(0, 3 + (tries > 3 ? 2 : Math.floor(rnd() * 2))).toUpperCase(); name = w + ' ' + pick(WORDB); tries++; } while ((TAKEN.has(id) || INS[id]) && tries < 30);
+    if (TAKEN.has(id) || INS[id]) return;
+    const base = +Math.exp(between(Math.log(0.4), Math.log(60))).toPrecision(3), lotVal = 25;
+    const idio = { sleeper: 0.0004, moon: 0.0025, rug: 0.0028, ponzi: 0.0006, hack: 0.0022, fall: 0.0018, l1: 0.0018 }[arch];
+    const a = { id, name, arch, base, beta: +between(1.2, 1.8).toFixed(2), idio, spreadF: +between(0.005, 0.011).toFixed(4), lot: Math.pow(10, Math.round(Math.log10(lotVal / base))), t0: s.t, plan: [], done: 0 };
+    a.plan = planFor(a, id, name);
+    s.alts.push(a); INS[id] = altIns(a); s.c[id] = base; s.candles[id] = []; altSig = s.alts.map(q => q.id).join();
+    pushNews(s, { t: s.t, c: id, up: true, text: 'New listing: ' + name + ' (' + id + ') is now in your crypto wallet. Made-up coins can do anything, so size your trades small.', src: 'Exchange', kind: 'wire', wire: true }, ev);
+    ev.push({ k: 'list', id });
+  }
+  function runAlt(s, a, e, ev) {
+    if (e.m) for (const [c, size, jf] of e.m) { const j = size * jf; bump(s, c, j); s.shocks.push({ c, rem: size - j }); s.hot[c] = s.t + (e.hot || 14); if (e.spr) s.hotm[c] = e.spr; }
+    if (e.mk) { bump(s, 'CRYPTO', e.mk * 0.4); s.shocks.push({ c: 'CRYPTO', rem: e.mk * 0.6 }); s.hot.CRYPTO = s.t + 20; }
+    const n = { t: s.t, c: a.id, up: e.up, text: e.text, src: e.src };
+    if (e.k) { n.kind = e.k; n.wire = true; } else n.big = true;
+    pushNews(s, n, ev);
+  }
+  function delist(s, a, ev) {
+    s.alts = s.alts.filter(x => x !== a); delete INS[a.id]; delete s.c[a.id]; delete s.candles[a.id]; delete s.hot[a.id]; delete s.hotm[a.id];
+    s.shocks = s.shocks.filter(h => h.c !== a.id); altSig = s.alts.map(q => q.id).join();
+    pushNews(s, { t: s.t, c: a.id, up: false, text: a.name + ' (' + a.id + ') has been delisted from the exchange', src: 'Exchange', kind: 'wire', wire: true }, ev); ev.push({ k: 'delist', id: a.id });
+  }
   const fresh = (s, c, up) => NEWS[c][up ? 0 : 1].filter(h => !s.news.slice(0, 12).some(n => n.text === h));
 
   function step(s, quiet) {
     const ev = [], sc = s.sc, scripted = sc && !sc.done, random = !sc || sc.done;
+    if (!s.alts || s.alts.map(a => a.id).join() !== altSig) restore(s);
     s.t++;
     if (random) {
       while (s.cal.length && s.cal[0].t <= s.t) {
@@ -276,6 +365,15 @@ let rnd = Math.random;
     const market = gauss() * MK * (s.hot.CRYPTO > s.t ? 1.6 : 1);
     for (const k of COINS) {
       s.c[k.id] *= Math.exp(k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002);
+    }
+    for (const a of s.alts) s.c[a.id] *= Math.exp(a.beta * market + gauss() * a.idio * (s.hot[a.id] > s.t ? 1.6 : 1));
+    if (random && !quiet) {
+      if (s.t >= s.nextAlt) { if (s.alts.length < ALTS_MAX) listAlt(s, ev); s.nextAlt = s.t + Math.round(DAY * between(3.5, 7)); }
+      for (const a of s.alts.slice()) {
+        while (a.plan.length && a.plan[0].t <= s.t) runAlt(s, a, a.plan.shift(), ev);
+        if (!a.plan.length && !a.done) a.done = s.t;
+        if (a.done && s.t > a.done + DAY * 4 && !s.pos.some(p => p.id === a.id) && !s.orders.some(o => o.id === a.id)) delist(s, a, ev);
+      }
     }
     for (const h of s.shocks) {
       if (h.wait > 0) { h.wait--; continue; }
@@ -357,6 +455,7 @@ let rnd = Math.random;
   function buyOption(s, id, type, k, exp, n) {
     n = Math.floor(n);
     if (!allowed(s, id)) return { error: id + ' is not trading in this replay.' };
+    if (INS[id].alt) return { error: 'Options are not offered on new listings.' };
     if (!(n >= 1)) return { error: 'Buy at least one contract.' };
     if (exp <= s.t) return { error: 'That expiry has passed.' };
     if (s.pos.filter(p => p.kind === 'op').length >= 20) return { error: 'You already hold 20 option positions.' };
@@ -515,7 +614,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    create, step, restore, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };
