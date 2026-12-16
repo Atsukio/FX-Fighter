@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE"]
+  pull_request:
+    paths-ignore: ["**.md", "LICENSE"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax check every script
+        run: |
+          for f in engine.js scenarios.js academy.js tools/*.js tests/*.js; do node --check "$f"; done
+
+      - name: Inline script syntax (index.html)
+        run: |
+          node -e "const h=require('fs').readFileSync('index.html','utf8');const m=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)];require('fs').writeFileSync('/tmp/inline.js',m[m.length-1][1])"
+          node --check /tmp/inline.js
+
+      - name: Engine, replay and Academy tests
+        run: npm test

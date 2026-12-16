@@ -1,0 +1,17 @@
+{
+  "name": "fx-fighter",
+  "version": "1.0.0",
+  "description": "A browser trading game: turn 300,000 yen of play money into 20 million with leveraged forex, crypto and options.",
+  "private": true,
+  "license": "MIT",
+  "author": "Atsukio",
+  "repository": { "type": "git", "url": "git+https://github.com/Atsukio/FX-Fighter.git" },
+  "homepage": "https://atsukio.github.io/FX-Fighter/",
+  "scripts": {
+    "serve": "node tools/serve.js",
+    "test": "node tests/engine.test.js",
+    "test:ui": "sh tools/run-ui-test.sh",
+    "capture": "node tools/capture.js"
+  },
+  "engines": { "node": ">=20" }
+}

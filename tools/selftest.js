@@ -1,0 +1,68 @@
+// Loaded only with ?selftest. Drives the real interface and writes a report into the page.
+(function () {
+  const out = [], errs = [], P = window.__ps, $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+  window.addEventListener('error', e => errs.push(e.message + ' @' + (e.lineno || '')));
+  window.addEventListener('unhandledrejection', e => errs.push('rejection ' + e.reason));
+  const ok = (c, m) => out.push((c ? 'ok   ' : 'FAIL ') + m);
+  const click = el => { if (!el) throw new Error('missing element'); el.click(); };
+  const step = n => { for (let i = 0; i < n; i++) P.handle(P.E.step(P.S)); P.update(); };
+  try {
+    P.M.speed = 0; $('#dlg').open && $('#dlg').close();
+    ok(/^¥(2|3)\d\d,\d{3}$/.test($('#nw').textContent), 'net worth shows ' + $('#nw').textContent);
+    // terminal features: market watch, leverage, chart tools
+    ok($$('#watch tbody tr').length === 9, 'market watch rows ' + $$('#watch tbody tr').length);
+    ok($$('#sess span.on').length >= 1, 'a session is open');
+    const lev = $('#lev'); ok(lev.options.length >= 4 && lev.options[lev.options.length - 1].textContent === '10x', 'leverage choices ' + [...lev.options].map(o => o.textContent).join(','));
+    lev.value = '5'; lev.dispatchEvent(new Event('change')); ok(/Margin held \(5x\)/.test($('#calc').textContent) && /Margin call \(buy/.test($('#calc').textContent), 'ticket shows 5x margin and margin-call price');
+    const h0 = $('#chart').style.height; for (const k of ['sma', 'ema', 'bb', 'piv', 'rsi', 'macd']) { const b = $('#tools [data-i=' + k + ']'); click(b); click(b); }
+    for (const k of ['rsi', 'macd']) click($('#tools [data-i=' + k + ']'));
+    ok(parseInt($('#chart').style.height) >= (innerWidth < 600 ? 270 : 340) + 2 * 92, 'indicator panes enlarge the chart ' + h0 + ' -> ' + $('#chart').style.height);
+    for (const k of ['l', 'a', 'b', 'c']) click($('#tools [data-ct=' + k + ']'));
+    const cv = $('#chart'), r = cv.getBoundingClientRect(), pev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+    pev('pointermove', 200, 150); click($('#tools [data-d=h]')); pev('pointerdown', 200, 150); ok((P.M.draw['EUR/USD'] || []).length === 1, 'horizontal line drawn');
+    click($('#tools [data-d=t]')); pev('pointerdown', 100, 120); pev('pointermove', 250, 160); pev('pointerdown', 250, 160); ok(P.M.draw['EUR/USD'].length === 2, 'trendline drawn');
+    click($('#tools [data-d=x]')); ok(!P.M.draw['EUR/USD'], 'drawings cleared');
+    for (const k of ['rsi', 'macd']) click($('#tools [data-i=' + k + ']')); pev('pointerleave', 0, 0);
+    // forex trade through the ticket
+    $('#sl').value = ''; $('#tp').value = ''; click($('#buy')); ok(P.S.pos.length === 1 && P.S.pos[0].id === 'EUR/USD' && P.S.pos[0].lev === 5, 'forex buy opened at 5x ' + (P.S.pos[0] && P.S.pos[0].units));
+    ok(!!$('#lbody table.tbl') && /Symbol/.test($('#lbody').textContent), 'positions table');
+    ok($('#lbody').textContent.includes('EUR/USD'), 'position listed'); step(3);
+    ok(/[+-]¥/.test($('[data-pl]').textContent), 'live P&L ' + $('[data-pl]').textContent);
+    click($('#lbody [data-a=edit]')); ok(!!$('#lbody [data-e=sl]'), 'edit stops opens'); click($('#lbody [data-a=save]'));
+    click($('#lbody [data-a=close]')); ok(P.S.pos.length === 0 && P.S.hist.length === 1, 'closed from list');
+    // waiting order
+    click($('#ordt [data-o=w]')); $('#at').value = (P.E.mid(P.S, 'EUR/USD') * 0.995).toFixed(5); click($('#sell')); ok(P.S.orders.length === 1, 'waiting order placed'); click($('#ordt [data-o=m]'));
+    click($('#ltabs [data-l=ord]')); click($('#lbody [data-a=cancel]')); ok(P.S.orders.length === 0, 'order cancelled');
+    // timeframe and markets
+    for (const t of $$('#tf button')) click(t); click($('#chips [data-id="USD/JPY"]')); ok($('#ch-n').textContent === 'USD/JPY', 'switched market'); step(2);
+    // crypto
+    click($('#wallets [data-w=cx]')); click($('#chips [data-id=ETH]')); click($('#sell')); ok(P.S.pos.some(p => p.id === 'ETH' && p.dir < 0), 'crypto short ' + $('#size').value); step(10);
+    ok($('#acct').textContent.includes('Crypto wallet'), 'crypto account card');
+    // transfer
+    click($('#acct summary')); $('#tfa').value = '10000'; click($('#tfg')); ok(!$('#tfe').textContent, 'transfer ok ' + $('#tfe').textContent);
+    // options
+    click($('#wallets [data-w=op]')); ok(!$('#optbox').hidden && $('#ticket').hidden, 'option box shown');
+    ok($$('#chain button').length === 14 && /¥/.test($('#chain button').textContent), 'chain priced ' + $('#chain button').textContent);
+    click($$('#chain button')[6]); ok(!$('#optsel').hidden && $('#pay').innerHTML.includes('polyline'), 'option selected with payoff'); click($('#obuy'));
+    ok(P.S.pos.some(p => p.kind === 'op'), 'option bought ' + $('#op-err').textContent);
+    click($('#exps button:nth-child(3)')); ok($$('#chain button').length === 14, '7 day chain'); step(50);
+    // insights with data
+    for (const b of $$('#nav button')) { click(b); ok(!!$('#v-' + b.dataset.v).classList.contains('on'), 'view ' + b.dataset.v); }
+    click($('#nav [data-v=insights]')); ok($('#ins').textContent.includes('Right now'), 'insights render');
+    // academy flow
+    click($('#nav [data-v=academy]')); click($('#llist [data-l=pairs]')); ok($('#lread').textContent.includes('Base and quote'), 'lesson shown'); click($('#lread [data-q=start]'));
+    const l = P.E && Academy.lessons[0]; for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }
+    ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
+    click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
+    // replays
+    click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
+    click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
+    ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;
+    click($('#buy')); P.S.t += 0; for (let i = 0; i < 700 && !P.S.sc.done; i++) P.handle(P.E.step(P.S)); P.update();
+    ok(P.S.sc.done && $('#dlg').open && $('#dlg-b').textContent.includes('What really happened'), 'replay ended with report');
+    $('#dlg').close();
+    // colours resolved for the canvas, layout
+    ok(document.documentElement.scrollWidth <= innerWidth + 1, 'no sideways scroll at ' + innerWidth);
+  } catch (e) { out.push('FAIL exception ' + e.message + '\n' + e.stack); }
+  const pre = document.createElement('pre'); pre.id = 'selftest-out'; pre.textContent = out.join('\n') + '\nERRORS: ' + JSON.stringify(errs) + '\nDONE'; document.body.append(pre);
+})();

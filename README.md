@@ -1,0 +1,86 @@
+# 🥊 FX Fighter
+
+[![Play it](https://img.shields.io/badge/play-in%20your%20browser-e0b100?style=flat-square)](https://atsukio.github.io/FX-Fighter/)
+![version](https://img.shields.io/github/package-json/v/Atsukio/FX-Fighter?style=flat-square)
+[![CI](https://img.shields.io/github/actions/workflow/status/Atsukio/FX-Fighter/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Atsukio/FX-Fighter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+![no build step](https://img.shields.io/badge/build-none-brightgreen?style=flat-square)
+
+**Turn ¥300,000 of play money into ¥20,000,000.** A virtual forex, crypto and options trading game with a terminal-style chart, real leverage and margin calls, historic replays and a built-in Academy. It runs entirely in your browser: no sign-up, no server, no real money.
+
+**[▶ Play it](https://atsukio.github.io/FX-Fighter/)**
+
+![FX Fighter gameplay](docs/gameplay.gif)
+
+The concept follows the old "FX Fighter" idea: start small, use leverage, and fight your way up the ranks. It is an original game and uses none of that series' artwork or assets.
+
+## The game
+
+- **Goal:** reach ¥20,000,000 net worth from a ¥300,000 start. A progress bar on a log scale shows how far you are.
+- **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
+- **Leverage and margin:** choose leverage per trade. Your rank unlocks higher limits, from 10× as a Rookie to 100× as a Legend. Go below a 50% margin level and your worst trade is closed.
+- **Ranks:** Rookie, Sparring partner, Challenger, Contender, Champion, Legend.
+
+| | |
+|---|---|
+| **Terminal chart** | Candles, bars, line and area. SMA 20, EMA 50, Bollinger bands, pivots, RSI and MACD. Horizontal and trend line drawing tools, bid/ask lines, position and order lines with live P&L. Fine grid like MT5 and TradingView. |
+| **Market Watch** | 9 forex pairs and 4 coins with sparklines, session pills (Sydney, Tokyo, London, New York) and session-based volatility. |
+| **Orders** | Market and wait-for-price orders, stop loss, take profit, partial close, margin-call price shown before you trade. |
+| **Options** | Buy calls and puts in the Options wallet. Black-Scholes pricing, 1, 3 and 7 day expiries, payoff chart, cash settled. |
+| **Historic replays** | Six replays based on real forex and crypto events, each in a funny parody version too (13 modes with free play). Never in date order. |
+| **Newsroom** | Headlines with real outlet names, unconfirmed whispers that arrive *before* the move (insider chatter), and late reports published *after* the market already moved. |
+| **Academy** | 15 lessons with quizzes (pips, leverage, costs, stops, sizing, charts, technical analysis, orders, crypto, options, psychology and more) and an 80 term glossary. Each lesson pays a ¥2,000 bonus. |
+| **Coach** | Insights from your own trades: win rate, expectancy, stop use, position sizing, revenge trading, holding losers too long, correlated bets. |
+| **Daily goals and badges** | A small daily challenge with a bonus, plus badges to collect. |
+
+### Replays never repeat history exactly
+
+Replays are *inspired by* real events (Brexit night, the Swiss franc shock, the Covid dash for cash, the bitcoin bubble, the yen carry unwind, the 2022 crypto collapses), not copies. Every run changes the start prices, shifts the timing and scales the size of each move, and the list is shuffled, so knowing the real chart will not let you cheat. Each replay also has a parody twin (Quackxit night, The Swiss cheese shock and so on) with made-up characters and the same linked story. Replay figures are approximate and compressed.
+
+## Play locally
+
+No build step and no dependencies. Open `index.html` in a browser, or:
+
+```sh
+npm run serve     # http://localhost:8080
+```
+
+Add `?theme=light` or `?theme=dark` to the URL to force a theme.
+
+## Saves
+
+Progress is saved automatically in your browser (`localStorage`). Free play and replays use separate slots. Clearing site data or using Profile → reset starts a fresh run. Nothing leaves your device.
+
+## Performance and accessibility
+
+Plain HTML, CSS and JavaScript with a DOM-free engine (about 5 µs per game second). Charts use a single canvas, the game pauses when the tab is hidden, and a save is a few hundred KB. Light and dark themes follow your system, layouts adapt down to phone width, and controls are real buttons with labels and keyboard support.
+
+## Testing
+
+```sh
+npm test            # engine tests (pricing, margin, stops, options, replays, saves)
+npm run test:ui     # headless browser self-test (needs Edge or Chrome)
+npm run capture     # regenerate docs/gameplay.gif and screenshots (needs ffmpeg)
+```
+
+CI runs the syntax checks and the engine tests on every push.
+
+## Project layout
+
+```
+index.html        the whole UI (HTML, CSS and the UI script)
+engine.js         market, accounts, leverage, options, news, coach (no DOM)
+scenarios.js      historic replays, parody twins and the newsroom items
+academy.js        lessons, quizzes and glossary
+tests/            engine tests
+tools/            local server, UI self-test, GIF capture
+docs/             README media
+```
+
+## Disclaimer
+
+FX Fighter is a game with play money. Prices are simulated and simplified, spreads, swaps and execution are not those of a real broker, and the replays are approximate. High leverage (up to 100× here) is far beyond what Japanese retail brokers allow (25×); the higher tiers stand in for overseas brokers. This is not financial advice and no lesson here is a reason to trade real money.
+
+## Credits and licence
+
+MIT, see [LICENSE](LICENSE). Fonts (Outfit and Inter) are loaded from Google Fonts under the SIL Open Font License, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

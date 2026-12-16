@@ -1,0 +1,128 @@
+// Run with: node test.js
+const E = require('../engine.js'), SC = require('../scenarios.js'), A = require('../academy.js'), assert = require('assert');
+let x = 12345;
+E.seed(() => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; });
+const near = (a, b, e = 1e-6) => assert(Math.abs(a - b) < e, a + ' is not ' + b);
+const run = (s, n) => { const all = []; for (let i = 0; i < n; i++) all.push(...E.step(s)); return all; };
+
+// new game
+let s = E.create();
+assert.equal(E.clock(s).text, '08:00'); assert.equal(E.clock(s).day, 1);
+assert.equal(E.netWorth(s), 300000); assert.equal(s.candles['EUR/USD'].length, Math.ceil(E.WARM / E.TPC));
+
+// opening costs exactly the spread (forex in dollars, quote-currency adjusted; crypto in dollars)
+for (const [id, units] of [['EUR/USD', 10000], ['USD/JPY', 10000], ['GBP/JPY', 5000], ['BTC', 0.01], ['DOGE', 1000]]) for (const dir of [1, -1]) {
+  s = E.create(); const q = E.quote(s, id);
+  assert(!E.open(s, id, dir, units, 0, 0).error, id);
+  near(E.account(s, E.INS[id].a).open, -q.spr * units * E.qv(s, id), 1e-6);
+}
+// profit maths
+s = E.create(); let p = E.open(s, 'EUR/USD', 1, 10000, 0, 0).pos;
+const qe = E.qv(s, 'EUR/USD'); p.px = E.quote(s, 'EUR/USD').bid - 0.01; near(E.pnl(s, p), 100 * qe, 1e-4);
+E.close(s, p.n, 0.5, 'x', []); assert.equal(p.units, 5000); near(s.hist[0].gain, 50 * qe, 1e-4);
+E.close(s, p.n, 1, 'x', []); assert.equal(s.pos.length, 0); near(s.hist[0].gain + s.hist[1].gain, 100 * qe, 1e-4);
+p = E.open(s, 'ETH', -1, 0.1, 0, 0).pos; p.px = E.quote(s, 'ETH').ask + 100; near(E.pnl(s, p), 10 * E.qv(s, 'ETH'), 1e-4);
+// sizing and limits
+s = E.create(); const m = E.maxUnits(s, 'GBP/USD');
+assert(E.open(s, 'GBP/USD', 1, m + 1000).error); assert(!E.open(s, 'GBP/USD', 1, m).error);
+assert(E.account(s, 'fx').free >= 0 && E.account(s, 'cx').free === 60000);
+assert(E.open(s, 'EUR/USD', 1, 10).error); assert(E.open(s, 'BTC', 1, 0.0001).error);
+// stops
+s = E.create(); p = E.open(s, 'EUR/USD', 1, 10000, 0.0050, 0.0100).pos;
+near(p.sl, p.px - 0.005); near(p.tp, p.px + 0.01); assert(E.setStops(s, p.n, 0.0010, 0).error === undefined);
+assert(E.setStops(s, p.n, 0, -1).error === undefined && p.tp === 0);
+// wallets
+s = E.create(); assert(E.transfer(s, 'fx', 'cx', 1000).error === undefined); near(s.w.cx.bal, 61000); assert(E.transfer(s, 'fx', 'cx', 1e8).error);
+assert(E.transfer(s, 'fx', 'fx', 5).error);
+const wb = s.w.fx.bal; let r = E.lesson(s, 'a', 2, 3); assert.equal(r.bonus, E.LESSON_BONUS); near(s.w.fx.bal, wb + E.LESSON_BONUS);
+r = E.lesson(s, 'a', 3, 3); assert.equal(r.bonus, 0); assert.equal(E.lesson(s, 'b', 0, 3).passed, false);
+
+// options: put-call parity, bounds, buy, close, expire
+near(E.bs(100, 95, 3, 0.02, 'C') - E.bs(100, 95, 3, 0.02, 'P'), 5, 1e-9);
+assert(E.bs(100, 100, 1, 0.03, 'C') > 0.01 && E.bs(100, 100, 1, 0.03, 'C') < 3);
+s = E.create(); let ex = E.expiries(s)[1], ks = E.strikes(s, 'EUR/USD', ex.d);
+assert.equal(ks.length, 7); assert(ks[3] > 0 && ks[3] < ks[4]);
+const q0 = E.optQuote(s, 'EUR/USD', 'C', ks[3], ex.exp); assert(q0.ask > q0.bid && q0.bid >= 0);
+p = E.buyOption(s, 'EUR/USD', 'C', ks[3], ex.exp, 2).pos; near(s.w.op.bal, 40000 - q0.ask * 2);
+near(E.account(s, 'op').equity, 40000 - (q0.ask - q0.bid) * 2, 1e-6);       // costs the spread, nothing else
+assert(E.buyOption(s, 'EUR/USD', 'C', ks[3], ex.exp, 1e6).error);
+E.close(s, p.n, 1, 'x', []); assert(s.w.op.bal < 40000 && s.w.op.bal > 36000);
+// an option held to expiry is cash-settled at intrinsic value, never negative
+s = E.create(); const e1 = E.expiries(s)[0]; const k1 = E.strikes(s, 'BTC', e1.d)[3];
+E.buyOption(s, 'BTC', 'C', k1, e1.exp, 1); const ev = run(s, e1.exp - s.t + 2);
+assert(ev.some(e => e.k === 'close' && e.h.why === 'Expired')); assert.equal(s.pos.length, 0);
+
+// model vs market: realised daily volatility should be close to the volatility options are priced with
+function realised(id, days) {
+  const z = E.create(), a = []; let last = E.mid(z, id);
+  for (let d = 0; d < days; d++) { run(z, E.DAY); const m = E.mid(z, id); a.push(Math.log(m / last)); last = m; }
+  const mean = a.reduce((u, v) => u + v) / a.length; return Math.sqrt(a.reduce((u, v) => u + (v - mean) ** 2, 0) / a.length);
+}
+for (const id of ['EUR/USD', 'USD/JPY', 'BTC', 'SOL']) { const ratio = realised(id, 150) / E.INS[id].sig; assert(ratio > 0.65 && ratio < 1.35, id + ' realised/implied ' + ratio); }
+
+// stress: stops, targets, margin calls, expiries, waiting orders and goals all fire, and equity stays finite
+const seen = {};
+for (let g = 0; g < 14; g++) {
+  s = E.create(); const ids = Object.keys(E.INS);
+  for (let i = 0; i < 4000; i++) {
+    const id = ids[(i + g) % ids.length];
+    if (s.pos.length < 3 && i % 25 === 0) {
+      const dir = (i + g) % 3 ? 1 : -1, sz = E.maxUnits(s, id);
+      if (sz > 0) E.open(s, id, dir, sz, g % 2 ? E.quote(s, id).mid * 0.004 : 0, g % 2 ? E.quote(s, id).mid * 0.006 : 0);
+      const ex2 = E.expiries(s)[i % 2]; E.buyOption(s, id, i % 2 ? 'C' : 'P', E.strikes(s, id, ex2.d)[2 + (i % 3)], ex2.exp, 1);
+      E.place(s, 'USD/CAD', 1, 1000, E.mid(s, 'USD/CAD') * (i % 2 ? 1.001 : 0.999), 0, 0);
+    }
+    if (s.pos.length && i % 150 === 0) E.close(s, s.pos[0].n, 1, 'x', []);
+    for (const e of E.step(s)) { seen[e.k] = 1; if (e.h) seen[e.h.why] = 1; }
+    const w = E.netWorth(s); assert(Number.isFinite(w) && w > -1e-6, 'net worth ' + w);
+    for (const a of ['fx', 'cx']) if (s.pos.some(p => p.a === a)) assert(E.account(s, a).level >= 0.49);
+  }
+  E.insights(s);
+}
+for (const k of ['Stop loss', 'Take profit', 'Expired', 'day', 'goal', 'news', 'cancel', 'fill']) assert(seen[k], 'never saw ' + k);
+s = E.create(); for (const [a] of E.WALLETS) s.w[a].bal = 50; assert(run(s, 3).some(e => e.k === 'bust'));
+
+// save and load: state is plain JSON
+s = E.create(); run(s, 500); const copy = JSON.parse(JSON.stringify(s)); near(E.netWorth(copy), E.netWorth(s)); run(copy, 100);
+
+// historic replays: every event fires, in order, with moves in the real direction
+const want = { brexit: ['GBP/USD', -7, -14], snb: ['USD/CHF', -22, -12], covid: ['BTC', -55, -30], bubble: ['BTC', 150, 400], yen: ['USD/JPY', -14, -8], collapse: ['SOL', -90, -70] };
+for (const sc of SC.list) {
+  s = E.create({ sc }); assert.equal(E.clock(s).text, '08:00')
+  const out = E.INS[Object.keys(E.INS).find(k => !sc.ins.includes(k))].id; assert(E.open(s, out, 1, E.INS[out].lot).error, 'blocked ' + out);
+  const got = run(s, sc.len * E.HOUR + 5).filter(e => e.k === 'news' && e.n.real).length;
+  assert.equal(got, sc.events.length, sc.id); assert(s.sc.done && s.sc.w === s.sc.wire.length, 'wire ' + sc.id);
+  const rep = E.report(s), mv = rep.moves.find(m => m.id === want[sc.of || sc.id][0]);
+  console.log(sc.id.padEnd(9), want[sc.of || sc.id][0], 'ends', mv.to.toFixed(1) + '%', 'low', mv.lo.toFixed(1) + '%', 'high', mv.hi.toFixed(1) + '%');
+  const lo = want[sc.of || sc.id][1], hi = want[sc.of || sc.id][2];
+  assert(lo < 0 ? (mv.lo < lo * 0.5 && mv.to < 0) : mv.hi > lo * 0.5, sc.id + ' did not move as expected: ' + JSON.stringify(mv));
+}
+// Brexit: the low is far below the close, as it was in 2016
+s = E.create({ sc: SC.byId.brexit }); run(s, 36 * E.HOUR + 1); let r2 = E.report(s).moves.find(m => m.id === 'GBP/USD'); assert(r2.lo < r2.to - 0.5);
+// the SNB franc is quiet before the shock
+s = E.create({ sc: SC.byId.snb }); const c0 = E.mid(s, 'USD/CHF'); run(s, 2 * E.HOUR); assert(Math.abs(E.mid(s, 'USD/CHF') / c0 - 1) < 0.01);
+// a long stop on the wrong side of the shock fills at the gapped price, not the stop price
+p = E.open(s, 'USD/CHF', 1, 10000, 0.0050, 0).pos; const slPx = p.sl; run(s, E.HOUR * 2); const h0 = s.hist[0];
+assert(h0 && h0.why === 'Stop loss' && h0.out < slPx - 0.05, 'gap fill ' + JSON.stringify(h0 && [h0.out, slPx]));
+
+// Academy content is complete
+assert(A.lessons.length >= 15 && A.glossary.length >= 40);
+for (const l of A.lessons) { assert(l.id && l.title && l.sections.length >= 2 && l.quiz.length >= 3, l.id);
+  for (const q of l.quiz) { assert(q.o.length >= 3 && q.a >= 0 && q.a < q.o.length && q.why, l.id + ' ' + q.q); } }
+
+// margin call: a 7% adverse move on a fully leveraged 10:1 trade closes it automatically
+s = E.create(); E.open(s, 'EUR/USD', 1, E.maxUnits(s, 'EUR/USD'), 0, 0); s.v.EUR *= 0.93;
+assert(run(s, 1).some(e => e.k === 'margin') && s.pos.length === 0 && s.busted);
+console.log('all tests passed');
+// rank up: pushing net worth over the next threshold announces it and raises leverage
+s = E.create(); s.w.fx.bal += 300000; const lev0 = E.leverage(s, 'EUR/USD');
+const p3 = E.open(s, 'EUR/USD', 1, 1000, 0, 0).pos; p3.px -= 0.01; assert(E.close(s, p3.n, 1, 'x', []).gain > 0 && s.rank === 1 && E.leverage(s, 'EUR/USD') > lev0);
+// leverage is chosen per trade and capped by rank; more leverage means less margin
+s = E.create(); const pl2 = E.open(s, 'EUR/USD', 1, 1000, 0, 0, 2).pos, pl10 = E.open(s, 'EUR/USD', 1, 1000, 0, 0, 100).pos;
+assert.equal(pl2.lev, 2); assert.equal(pl10.lev, 10); near(pl2.margin / pl10.margin, 5, 1e-9);
+assert(E.maxUnits(s, 'GBP/USD', 1) < E.maxUnits(s, 'GBP/USD', 10)); assert.deepEqual(E.levels(s, 'BTC'), [1, 2, 3, 5]);
+// the quest: reaching 20,000,000 yen is announced once and earns a badge
+s = E.create(); s.w.fx.bal = 2.1e7; const wev = []; const pw = E.open(s, 'EUR/USD', 1, 100, 0, 0).pos; pw.px -= 0.01; E.close(s, pw.n, 1, 'x', wev);
+assert(wev.some(e => e.k === 'win') && s.won && s.badges.includes('goal'));
+const pw2 = E.open(s, 'EUR/USD', 1, 100, 0, 0).pos; pw2.px -= 0.01; const wev2 = []; E.close(s, pw2.n, 1, 'x', wev2); assert(!wev2.some(e => e.k === 'win'));
+console.log('rank and margin ok');
