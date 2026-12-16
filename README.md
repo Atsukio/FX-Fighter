@@ -27,6 +27,7 @@ It is an original game and uses none of the original series' artwork or assets.
 - **Goal:** reach ¥20,000,000 net worth from a ¥300,000 start. A progress bar on a log scale shows how far you are.
 - **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
 - **Leverage and margin:** choose leverage per trade, up to **500× on forex from the very first trade** (crypto is capped at 5×). At 500× a 0.1% move against you closes the trade, so it is a fast way to learn why leverage is dangerous. Go below a 50% margin level and your worst trade is closed.
+- **Exchange fees:** like real exchanges, every trade pays a small cut: 0.02% of the position size on forex and 0.05% on crypto (on opening and on closing), and 0.1% of the premium on options. Your Profile shows the total you have paid.
 - **Ranks:** Rookie, Sparring partner, Challenger, Contender, Champion, Legend.
 
 | | |

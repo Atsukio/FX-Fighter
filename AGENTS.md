@@ -22,6 +22,10 @@ A browser trading game. Play money only: start with ¥300,000, goal ¥20,000,000
 
 - Academy (`academy.js`): 30 lessons in levels Start here, Basics, Risk, Analysis, Crypto, Options, Mindset, History (level order = first appearance in the array). Written for complete beginners, plain English, yen examples, 3-question quizzes with varied answer positions. Glossary additions at the bottom skip duplicates. Educational only, never advice. Keep facts conservative (loss rates 65-85%, Japan forex leverage cap 25x, 21 million BTC).
 
+- Exchange fees (`E.FEE`): forex margin 0.02% and crypto margin 0.05% of the full position size on open and on close, options 0.1% of the premium on buy and on sell. `pos.fee0` holds the opening fee, history `gain` is net of fees, `s.fees` is the running total. The engine tests zero `E.FEE` at the top so older exact-maths tests still hold; the fees block restores it.
+- Forex up to 500x for every rank (crypto is fixed 5x). Random pairs are halted for a few game hours now and then. The News page shows per-run stories (rumours, scams, FOMO, bull and bear runs) with fake-user threads.
+- Rejected idea: a Binance-style Spot wallet where you hold individual currencies. The user dropped it (forex margin does not need the quote currency), so do not rebuild it.
+
 ## Commands
 - `npm test`: engine tests (must pass; they are seeded and sampling-sensitive, e.g. the realised/implied volatility ratio allows up to 1.6).
 - `npm run test:ui`: headless Edge/Chrome self-test (`tools/run-ui-test.sh WIDTH HEIGHT`).
