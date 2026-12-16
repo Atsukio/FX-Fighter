@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="FX Fighter" width="520"></p>
+
 # 🥊 FX Fighter
 
 [![Play it](https://img.shields.io/badge/play-in%20your%20browser-e0b100?style=flat-square)](https://atsukio.github.io/FX-Fighter/)
@@ -12,7 +14,13 @@
 
 ![FX Fighter gameplay](docs/gameplay.gif)
 
-The concept follows the old "FX Fighter" idea: start small, use leverage, and fight your way up the ranks. It is an original game and uses none of that series' artwork or assets.
+## Why this exists
+
+FX Fighter is inspired by **FX Fighter Kurumi-Chan**: start with a small account, use leverage, and fight your way up the ranks.
+
+It is also meant as a gentle deterrent for anyone thinking about jumping into forex or crypto. Leverage, margin calls, rug pulls and panic selling are easy to read about and very different to live through, so here you can try them out with play money and learn what they feel like **without losing actual money**. Plenty of people lose real savings in their first few weeks of leveraged trading; it is much cheaper to lose ¥300,000 of pretend yen first.
+
+It is an original game and uses none of the original series' artwork or assets.
 
 ## The game
 
@@ -24,7 +32,8 @@ The concept follows the old "FX Fighter" idea: start small, use leverage, and fi
 | | |
 |---|---|
 | **Terminal chart** | Candles, bars, line and area. SMA 20, EMA 50, Bollinger bands, pivots, RSI and MACD. Horizontal and trend line drawing tools, bid/ask lines, position and order lines with live P&L. Fine grid like MT5 and TradingView. |
-| **Market Watch** | 9 forex pairs and 4 coins with sparklines, session pills (Sydney, Tokyo, London, New York) and session-based volatility. |
+| **Made-up coins** | New fictional coins are listed as you play, each following the life story of a famous kind of crypto tale (never a real coin): a sleeper where nothing happens for ages, a meme rocket that goes to the moon, a rug pull, a "guaranteed returns" scheme, a game-token bridge hack, an exchange-token collapse, a fast chain that stumbles. Whispers can arrive early and a post-mortem tells you afterwards what kind of story it was. |
+| **Market Watch** | 9 forex pairs and 4 real coins (plus any made-up listings) with sparklines, session pills (Sydney, Tokyo, London, New York) and session-based volatility. |
 | **Orders** | Market and wait-for-price orders, stop loss, take profit, partial close, margin-call price shown before you trade. |
 | **Options** | Buy calls and puts in the Options wallet. Black-Scholes pricing, 1, 3 and 7 day expiries, payoff chart, cash settled. |
 | **Historic replays** | Six replays based on real forex and crypto events, each in a funny parody version too (13 modes with free play). Never in date order. |

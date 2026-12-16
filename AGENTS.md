@@ -1,0 +1,38 @@
+# AGENTS.md
+
+Notes for AI coding agents (and humans) working on FX Fighter. Keep this file current: add anything a future session would otherwise have to rediscover.
+
+## What this is
+A browser trading game. Play money only: start with ¥300,000, goal ¥20,000,000, leverage, three wallets (Forex, Crypto, Options). Inspired by FX Fighter Kurumi-Chan (concept only: no artwork or assets are used). Live at https://atsukio.github.io/FX-Fighter/, repo https://github.com/Atsukio/FX-Fighter.
+
+## Layout and rules of the road
+- `index.html` is the whole UI (HTML, CSS, one inline script at the end of `<body>`). `engine.js` is DOM-free and runs in Node. `scenarios.js` (replays, parodies, newsroom items), `academy.js` (lessons, quizzes, glossary).
+- No build step and no runtime dependencies. Keep it that way: plain JS, low resource use.
+- State is plain JSON (`ver: 4`) in `localStorage` keys `fxfighter-meta`, `fxfighter-free`, `fxfighter-sc`. Never break old saves: guard new fields (`s.alts || []`).
+- `E.INS` is a shared, mutable instrument table. Made-up coins are added and removed at runtime. Always call `E.restore(s)` after loading or cloning a state (the UI's `initState` does; `step` also self-heals).
+- Everything is valued in USD internally; the account currency is JPY via `qv()`.
+
+## Design decisions to preserve
+- Replays are inspired by history, never exact: `vary()` in the engine jitters start prices, event timing and sizes every run, and the replay list is shuffled. Do not hard-code exact historic paths.
+- Every replay has a funny parody twin (`id-fun`, `of` links back) with made-up entities and the same moves.
+- Newsroom items (`wire` in scenarios, `k`: `leak` whisper before the move, `late` headline after it, `wire` ordinary) use real outlet names but paraphrased, hedged content. Do not invent quotes from real people.
+- Made-up coins (engine `ALTS`, `planFor`) must never use real coin names or tickers (see `TAKEN`). Archetypes: sleeper, moon, rug, ponzi, hack, fall, l1. Options are not offered on them. Max 3 listed; delisted after the story ends and no position is open.
+- Negative balances are clamped at zero (rugs cannot push a wallet below zero).
+- Keep copy in plain, friendly English. Prices of real events are approximate; say so.
+
+## Commands
+- `npm test`: engine tests (must pass; they are seeded and sampling-sensitive, e.g. the realised/implied volatility ratio allows up to 1.6).
+- `npm run test:ui`: headless Edge/Chrome self-test (`tools/run-ui-test.sh WIDTH HEIGHT`).
+- `npm run capture`: regenerates `docs/gameplay.gif` and screenshots (needs ffmpeg and a Chromium browser).
+- `npm run serve`: local server on :8080.
+
+## Git, commits and hosting (important)
+- **Use Conventional Commits** (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`, `refactor:`, `perf:`), with a scope when helpful, e.g. `feat(engine): list made-up altcoins`. One logical change per commit.
+- The GitHub repo uses the **SHA-256 git object format**. Initialise or clone with `--object-format=sha256`; a sha1 repo cannot push to it. `actions/checkout` cannot fetch it, so CI downloads the commit tarball instead (see `.github/workflows/ci.yml`). Do not "fix" CI back to `actions/checkout`.
+- Pages serves `main` at the repo root (`.nojekyll` present). Never force-push. No secrets live in this repo.
+- Commit trailer used in this project: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+
+## Backlog and ideas
+- More made-up coin archetypes; a Profile page "coin graveyard" listing past stories.
+- Replay variation could also reorder minor events when the story allows it.
+- Academy lesson on rug pulls, Ponzi schemes and counterparty risk (glossary terms exist or should be added).
