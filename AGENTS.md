@@ -20,6 +20,8 @@ A browser trading game. Play money only: start with ¥300,000, goal ¥20,000,000
 - Negative balances are clamped at zero (rugs cannot push a wallet below zero).
 - Keep copy in plain, friendly English. Prices of real events are approximate; say so.
 
+- Academy (`academy.js`): 30 lessons in levels Start here, Basics, Risk, Analysis, Crypto, Options, Mindset, History (level order = first appearance in the array). Written for complete beginners, plain English, yen examples, 3-question quizzes with varied answer positions. Glossary additions at the bottom skip duplicates. Educational only, never advice. Keep facts conservative (loss rates 65-85%, Japan forex leverage cap 25x, 21 million BTC).
+
 ## Commands
 - `npm test`: engine tests (must pass; they are seeded and sampling-sensitive, e.g. the realised/implied volatility ratio allows up to 1.6).
 - `npm run test:ui`: headless Edge/Chrome self-test (`tools/run-ui-test.sh WIDTH HEIGHT`).

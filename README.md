@@ -38,7 +38,7 @@ It is an original game and uses none of the original series' artwork or assets.
 | **Options** | Buy calls and puts in the Options wallet. Black-Scholes pricing, 1, 3 and 7 day expiries, payoff chart, cash settled. |
 | **Historic replays** | Six replays based on real forex and crypto events, each in a funny parody version too (13 modes with free play). Never in date order. |
 | **Newsroom** | Headlines with real outlet names, unconfirmed whispers that arrive *before* the move (insider chatter), and late reports published *after* the market already moved. |
-| **Academy** | 15 lessons with quizzes (pips, leverage, costs, stops, sizing, charts, technical analysis, orders, crypto, options, psychology and more) and an 80 term glossary. Each lesson pays a ¥2,000 bonus. |
+| **Academy** | 30 short lessons for complete beginners, each with a three question quiz: start with what trading is and how forex works, then going long and short, your first trade, pips, leverage, interest rates, risk and drawdown, scams and traps, charts, support and resistance, candlestick patterns, volatility, blockchain and wallets, the life stories of crypto coins, options, psychology, practice, and moving to real money. 95 term glossary. Each lesson pays a ¥2,000 bonus. |
 | **Coach** | Insights from your own trades: win rate, expectancy, stop use, position sizing, revenge trading, holding losers too long, correlated bets. |
 | **Daily goals and badges** | A small daily challenge with a bonus, plus badges to collect. |
 
