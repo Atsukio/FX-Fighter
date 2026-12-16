@@ -65,7 +65,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .main,.side{display:contents}
 .chips{order:1;display:flex;gap:6px;padding-bottom:4px}
 .chartc{order:2}.ticket,.optbox{order:3}.lists{order:5}.acct{order:4}.tipbar{order:4}
-@media(min-width:820px){.grid{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,370px);align-items:start}.main,.side{display:flex;flex-direction:column;gap:12px}}
+@media(min-width:820px){.main{grid-column:1;grid-row:1/span 2}.side{grid-column:2;grid-row:1}.optbox{grid-column:2;grid-row:2}.grid{grid-template-columns:minmax(0,1fr) clamp(320px,34vw,370px);align-items:start}.main,.side{display:flex;flex-direction:column;gap:12px}}
 .chip{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 12px;text-align:left;min-width:108px;line-height:1.2}
 .chip[aria-pressed=true]{border-color:var(--cheese)}.chip b{display:block;font-size:14px}.chip span{font-size:13px}
 .chip .pc{font-size:12px;margin-left:4px}
@@ -165,7 +165,8 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .watch svg{width:56px;height:18px;display:block;margin:2px 0 0 auto}.watch polyline{fill:none;stroke:var(--mute);stroke-width:1.5}
 .book,.mtr{display:none}
 @media(min-width:1180px){
- .grid{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-areas:"book ctr watch" "book ctr side" "lists lists lists";align-items:start}
+ .grid{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-areas:"book ctr watch" "side ctr mtr" "lists lists lists";align-items:start}
+ body[data-w=op] .mtr,body[data-w=op] .book{display:none}body[data-w=op] .side{grid-area:book}.optbox{grid-area:mtr}
  .main{display:contents}.ctr{grid-area:ctr;display:flex;flex-direction:column;gap:12px;min-width:0}
  .mtr{display:block}.book{display:block;grid-area:book}.watch{display:block;grid-area:watch}.side{grid-area:side;display:flex;flex-direction:column;gap:12px}.lists{grid-area:lists}
  .chips{display:none}
@@ -402,22 +403,22 @@ body[data-mode=free] #spd{display:none}
       </div>
     </div>
     <div class="side">
-      <div class="card mtr" id="mtr"><div class="mtt" id="mtt" role="tablist"><button data-m="mk" aria-selected="true">Market trades</button><button data-m="my" aria-selected="false">My trades</button></div><div class="bkc"><span id="mt-h1">Price</span><span id="mt-h2">Amount</span><span id="mt-h3">Time</span></div><div id="mt-b"></div></div>
-      <div class="card optbox" id="optbox" hidden>
-        <div class="tkh"><div class="ch-head"><h3 style="margin:0">Options</h3><span class="sm mute" id="ob-info"></span></div><button class="sx" data-sheet="x" aria-label="Close options sheet">&times;</button></div>
-        <div class="seg" id="exps" role="group" aria-label="Expiry"></div>
-        <table class="chain" id="chain" style="margin-top:8px"><thead><tr><th>Call</th><th>Strike</th><th>Put</th></tr></thead><tbody></tbody></table>
-        <div id="optsel" hidden>
-          <div class="calc"><div><b id="os-t"></b></div><div><span>Price per contract</span><b id="os-p" class="num"></b></div><div><span>Exchange fee (0.1% of price)</span><b id="os-f" class="num"></b></div><div><span>Each contract covers</span><span id="os-m"></span></div></div>
-          <label for="nc">Contracts</label><input id="nc" inputmode="numeric" value="1">
-          <div class="calc"><div><span>Total cost = most you can lose</span><b id="os-c" class="num"></b></div><div><span>Breakeven at expiry</span><span id="os-b" class="num"></span></div></div>
-          <svg class="pay" id="pay" role="img" aria-label="Profit at expiry"></svg>
-          <button class="btn" id="obuy" style="width:100%;margin-top:10px">Buy option</button>
-          <div class="err" id="op-err" role="alert"></div>
-        </div>
-        <p class="sm mute" style="margin:10px 0 0">Buy-only, cash settled at expiry. Premium is the most you can lose. <a href="#academy" data-go="academy">Learn how options work</a></p>
-      </div>
       <div class="card acct" id="acct"></div>
+    </div>
+    <div class="card mtr" id="mtr"><div class="mtt" id="mtt" role="tablist"><button data-m="mk" aria-selected="true">Market trades</button><button data-m="my" aria-selected="false">My trades</button></div><div class="bkc"><span id="mt-h1">Price</span><span id="mt-h2">Amount</span><span id="mt-h3">Time</span></div><div id="mt-b"></div></div>
+    <div class="card optbox" id="optbox" hidden>
+      <div class="tkh"><div class="ch-head"><h3 style="margin:0">Options</h3><span class="sm mute" id="ob-info"></span></div><button class="sx" data-sheet="x" aria-label="Close options sheet">&times;</button></div>
+      <div class="seg" id="exps" role="group" aria-label="Expiry"></div>
+      <table class="chain" id="chain" style="margin-top:8px"><thead><tr><th>Call</th><th>Strike</th><th>Put</th></tr></thead><tbody></tbody></table>
+      <div id="optsel" hidden>
+        <div class="calc"><div><b id="os-t"></b></div><div><span>Price per contract</span><b id="os-p" class="num"></b></div><div><span>Exchange fee (0.1% of price)</span><b id="os-f" class="num"></b></div><div><span>Each contract covers</span><span id="os-m"></span></div></div>
+        <label for="nc">Contracts</label><input id="nc" inputmode="numeric" value="1">
+        <div class="calc"><div><span>Total cost = most you can lose</span><b id="os-c" class="num"></b></div><div><span>Breakeven at expiry</span><span id="os-b" class="num"></span></div></div>
+        <svg class="pay" id="pay" role="img" aria-label="Profit at expiry"></svg>
+        <button class="btn" id="obuy" style="width:100%;margin-top:10px">Buy option</button>
+        <div class="err" id="op-err" role="alert"></div>
+      </div>
+      <p class="sm mute" style="margin:10px 0 0">Buy-only, cash settled at expiry. Premium is the most you can lose. <a href="#academy" data-go="academy">Learn how options work</a></p>
     </div>
   </div>
 </section>
@@ -604,7 +605,7 @@ $('#lev').addEventListener('change', () => { const id = sel(), lot = INS[id].lot
 function renderTrade() {
   buildWallets(); buildChips(); syncTools();
   const w = M.w, id = sel(), isOp = w === 'op';
-  $('#ticket').hidden = isOp; $('#optbox').hidden = !isOp; $('#qsell').hidden = $('#qbuy').hidden = isOp; $('#qopt').hidden = !isOp;
+  document.body.dataset.w = w; $('#ticket').hidden = isOp; $('#optbox').hidden = !isOp; $('#qsell').hidden = $('#qbuy').hidden = isOp; $('#qopt').hidden = !isOp;
   for (const b of $$('#tf button')) b.setAttribute('aria-pressed', +b.dataset.t === M.tf);
   for (const b of $$('#ltabs button')) b.setAttribute('aria-selected', b.dataset.l === M.tab);
   if (!isOp) {
