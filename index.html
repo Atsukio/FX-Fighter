@@ -241,6 +241,7 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
 .cm .tg{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px}.cm .lk{color:var(--mute);font-size:12px;margin-top:2px}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 12px;border-radius:4px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}.legend button[aria-pressed=true]{color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
 body[data-mode=free] #spd{display:none}
+.fbars{display:flex;gap:6px;align-items:flex-end;height:90px}.fb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.fb i{display:block;width:100%;min-height:2px;background:var(--cheese);border-radius:3px 3px 0 0}.fb small{font-size:11px;color:var(--mute);margin-top:3px}
 </style>
 </head>
 <body>
@@ -933,12 +934,23 @@ function renderInsights() {
 function renderProfile() {
   const w = E.netWorth(S);
   $('#prof').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + mon(w) + '</b><span>Net worth</span></div><div class="stat"><b>' + E.rank(S).name + '</b><span>Rank</span></div><div class="stat"><b class="num">' + M.badges.length + '/' + E.BADGES.length + '</b><span>Badges</span></div><div class="stat"><b class="num">' + mon(S.fees || 0) + '</b><span>Exchange fees paid</span></div><div class="stat"><b class="num">' + Object.values(M.lessons).filter(l => l.passed).length + '/' + AC.lessons.length + '</b><span>Lessons passed</span></div></div>' +
-    '<div class="two"><div class="card"><h3>Ranks</h3><div class="ladder">' + E.RANKS.map((r, i) => '<div class="' + (i === S.rank ? 'on' : '') + '"><span>' + r.name + '</span><span class="num">' + (i ? mon(r.at) + ' · ' : 'start') + '</span></div>').join('') + '</div><p class="sm mute">Ranks use total net worth across the three wallets. Every rank can use up to 500x forex leverage, but more leverage is more risk, not more skill.</p></div>' +
+    feeCard() + '<div class="two"><div class="card"><h3>Ranks</h3><div class="ladder">' + E.RANKS.map((r, i) => '<div class="' + (i === S.rank ? 'on' : '') + '"><span>' + r.name + '</span><span class="num">' + (i ? mon(r.at) + ' · ' : 'start') + '</span></div>').join('') + '</div><p class="sm mute">Ranks use total net worth across the three wallets. Every rank can use up to 500x forex leverage, but more leverage is more risk, not more skill.</p></div>' +
     '<div class="card"><h3>Badges</h3><div class="badges">' + E.BADGES.map(b => '<div class="bdg ' + (M.badges.includes(b[0]) ? '' : 'off') + '"><i>' + b[1][0] + '</i><span><b>' + b[1] + '</b><br><small class="mute">' + b[2] + '</small></span></div>').join('') + '</div></div></div>' +
     '<div class="card" style="margin-top:12px"><h3>About this game</h3><p class="sm">FX Fighter uses play money (yen) and a simulated market. Retail traders at Japanese brokers are limited to 25 times leverage; the 50x to 500x tiers here stand in for overseas brokers and are far riskier. At 500x a move of just 0.1% against you can close the trade. Replays follow the real order of events with rounded, compressed price moves. Fees such as overnight financing, weekends and taxes are left out. It is for fun and learning, not financial advice, and real trading can lose you money fast.</p><div class="dbtns"><button class="btn alt" id="tour2">Replay the guided tour</button><button class="btn alt" id="reset">Reset this game</button></div></div>';
   $('#reset').onclick = () => modal('<h2 class="disp">Start over?</h2><p>This restarts the current game (' + (M.mode === 'sc' ? 'this replay' : 'free play') + ') with fresh wallets. Your Academy progress and badges stay.</p><div class="dbtns"><button class="btn" data-d="restart">Yes, restart</button><button class="btn alt" data-d="close">Cancel</button></div>');
 }
 document.addEventListener('click', e => { if (e.target.closest('#nav,#lessons,#lbody')) return; });
+
+function feeCard() {
+  const fw = S.fw || {}, fd = S.fd || {}, tot = S.fees || 0, day = E.clock(S).day;
+  if (!tot) return '<div class="card" style="margin-top:12px"><h3>Exchange fees</h3><p class="sm mute">You have not paid any fees yet. Every trade pays a small cut to the exchange: forex 0.02%, crypto 0.05% and options 0.1%, on opening and on closing.</p></div>';
+  const rows = E.WALLETS.filter(([a]) => fw[a]).map(([a, n]) => '<div><span>' + n + '</span><b class="num">' + mon(fw[a]) + '</b></div>').join('');
+  const days = []; for (let d = day; d > day - 7; d--) days.push([d, fd[d] || 0]);
+  const mx = Math.max(1, ...days.map(x => x[1]));
+  const bars = days.reverse().map(([d, v]) => '<span class="fb" title="Day ' + d + ': ' + mon(v) + '"><i style="height:' + Math.round(v / mx * 100) + '%"></i><small>' + d + '</small></span>').join('');
+  return '<div class="card" style="margin-top:12px"><h3>Exchange fees</h3><div class="two"><div><p class="sm mute">Total paid</p><b class="num" style="font-size:22px">' + mon(tot) + '</b><div class="calc" style="margin-top:8px">' + rows + '</div><p class="sm mute" style="margin-top:8px">That is ' + nf(tot / Math.max(1, Object.values(S.w).reduce((x, w) => x + w.start, 0)) * 100, 1) + '% of your starting capital.</p></div>' +
+    '<div><p class="sm mute">Last 7 game days</p><div class="fbars">' + bars + '</div></div></div></div>';
+}
 
 // ---------- main loop ----------
 let acc = 0, usec = 0, last = M.mode === 'free' && S.at && S.at < Date.now() ? S.at : Date.now();

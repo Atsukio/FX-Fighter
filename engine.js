@@ -471,6 +471,7 @@ let rnd = Math.random;
   }
   const fresh = (s, c, up) => NEWS[c][up ? 0 : 1].filter(h => !s.news.slice(0, 12).some(n => n.text === h));
 
+  const addFee = (s, a, x) => { if (!(x > 0)) return; s.fees = (s.fees || 0) + x; (s.fw = s.fw || {})[a] = (s.fw[a] || 0) + x; const d = clock(s).day; (s.fd = s.fd || {})[d] = (s.fd[d] || 0) + x; for (const k of Object.keys(s.fd)) if (k < d - 29) delete s.fd[k]; };
   function settle(s, ev) {
     for (const o of [...s.orders]) {
       if (halted(s, o.id)) continue;
@@ -622,7 +623,7 @@ let rnd = Math.random;
     const pos = { n: s.id++, a: i.a, kind: i.kind, id, dir, units, px, t: s.t, cost: 0, lev, margin: marginFor(s, id, units, lev),
       sl: slD > 0 ? px - dir * slD : 0, tp: tpD > 0 ? px + dir * tpD : 0 };
     pos.hadSL = !!pos.sl; pos.sz = pos.margin / Math.max(1, eq);
-    pos.fee0 = notional(s, id, units) * FEE[i.kind]; s.w[i.a].bal -= pos.fee0; s.fees = (s.fees || 0) + pos.fee0;
+    pos.fee0 = notional(s, id, units) * FEE[i.kind]; s.w[i.a].bal -= pos.fee0; addFee(s, i.a, pos.fee0);
     s.pos.push(pos);
     return { pos };
   }
@@ -650,7 +651,7 @@ let rnd = Math.random;
     const mult = multOf(s, id), q = optQuote(s, id, type, k, exp, mult), cost = q.ask * n, fee0 = cost * FEE.op;
     if (cost + fee0 > s.w.op.bal + 1e-9) return { error: 'Not enough cash in the options wallet (the exchange fee is ' + (FEE.op * 100).toFixed(1) + '% of the premium).' };
     const sz = cost / Math.max(1, s.w.op.bal);
-    s.w.op.bal -= cost + fee0; s.fees = (s.fees || 0) + fee0;
+    s.w.op.bal -= cost + fee0; addFee(s, 'op', fee0);
     const pos = { n: s.id++, a: 'op', kind: 'op', id, type, k, exp, mult, dir: 1, units: n, px: q.ask, t: s.t, cost, margin: 0, sz, fee0 };
     s.pos.push(pos);
     return { pos };
@@ -684,7 +685,7 @@ let rnd = Math.random;
       feeC = notional(s, p.id, units) * FEE[p.kind]; w.bal += gain - feeC; mv = p.kind === 'fx' ? p.dir * (px - p.px) / i.pip : p.dir * (px / p.px - 1) * 100;
       p.margin *= 1 - frac;
     }
-    const f0 = (p.fee0 || 0) * frac; p.fee0 = (p.fee0 || 0) - f0; s.fees = (s.fees || 0) + feeC; gain -= feeC + f0;
+    const f0 = (p.fee0 || 0) * frac; p.fee0 = (p.fee0 || 0) - f0; addFee(s, p.a, feeC); gain -= feeC + f0;
     if (units >= p.units) s.pos = s.pos.filter(x => x !== p); else p.units -= units;
     const h = { a: p.a, id: p.id, kind: p.kind, dir: p.dir, units, px: p.px, out: px, gain, mv, why, t: s.t, t0: p.t, sl: !!p.hadSL, sz: p.sz || 0, type: p.type, k: p.k, fee: feeC + f0 };
     s.hist.unshift(h); s.hist.length = Math.min(s.hist.length, 200);

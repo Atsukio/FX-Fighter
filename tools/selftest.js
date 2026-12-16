@@ -65,6 +65,7 @@
       click($('#wallets [data-w=cx]')); ok(!!al && !!$('#chips [data-id="' + al.id + '"]'), 'new coin appears in the crypto chips'); click($('#wallets [data-w=op]')); ok(!al || !$('#chips [data-id="' + al.id + '"]'), 'no options on new coins'); click($('#wallets [data-w=fx]')); }
     ok(getComputedStyle($('#spd')).display === 'none' && P.S.live !== false, 'no speed or pause buttons in the open market'); { P.S.live = true; const px = P.S.v.EUR, ev = P.E.micro(P.S); ok(Array.isArray(ev) && P.S.v.EUR !== px && Math.abs(P.S.v.EUR / px - 1) < 0.001, 'a live tick moves the price a little'); P.S.live = false; }
     { const t0 = P.S.t; P.catchUp(300); ok(P.S.t - t0 >= 290 && $('#dlg').open && $('#dlg-b').textContent.includes('While you were away'), 'catch-up after being away'); $('#dlg').close(); P.S.live = true; }
+    { const r = P.E.open(P.S, 'EUR/USD', 1, 2000, 0, 0, 10); if (r.pos) P.E.close(P.S, r.pos.n, 1, 'Closed by you', []); click($('#nav [data-v=profile]')); ok($('#prof').textContent.includes('Total paid') && $('#prof .fbars .fb'), 'profile lists fees by wallet and day'); }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
     click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
     ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;

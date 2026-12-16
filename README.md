@@ -27,7 +27,7 @@ It is an original game and uses none of the original series' artwork or assets.
 - **Goal:** reach ¥20,000,000 net worth from a ¥300,000 start. A progress bar on a log scale shows how far you are.
 - **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
 - **Leverage and margin:** choose leverage per trade, up to **500× on forex from the very first trade** (crypto is capped at 5×). At 500× a 0.1% move against you closes the trade, so it is a fast way to learn why leverage is dangerous. Go below a 50% margin level and your worst trade is closed.
-- **Exchange fees:** like real exchanges, every trade pays a small cut: 0.02% of the position size on forex and 0.05% on crypto (on opening and on closing), and 0.1% of the premium on options. Your Profile shows the total you have paid.
+- **Exchange fees:** like real exchanges, every trade pays a small cut: 0.02% of the position size on forex and 0.05% on crypto (on opening and on closing), and 0.1% of the premium on options. Your Profile shows the total you have paid. The Profile page splits them by wallet and by day, and the Academy has a lesson on how they work.
 - **Real-time market:** the open market runs on the real GMT clock and never pauses, so Tokyo, London and New York open when they really do. Prices update every second, like an exchange feed, while news, stories and candles follow the game's 2.5-minute ticks. It keeps running while you are away (up to 7 days, with a "While you were away" summary). Historic replays have speed buttons and can be paused.
 - **Ranks:** Rookie, Sparring partner, Challenger, Contender, Champion, Legend.
 
@@ -40,7 +40,7 @@ It is an original game and uses none of the original series' artwork or assets.
 | **Options** | Buy calls and puts in the Options wallet. Black-Scholes pricing, 1, 3 and 7 day expiries, payoff chart, cash settled. |
 | **Historic replays** | Six replays based on real forex and crypto events, each in a funny parody version too (13 modes with free play). Never in date order. |
 | **Newsroom** | Headlines with real outlet names, unconfirmed whispers that arrive *before* the move (insider chatter), and late reports published *after* the market already moved. |
-| **Academy** | 30 short lessons for complete beginners, each with a three question quiz: start with what trading is and how forex works, then going long and short, your first trade, pips, leverage, interest rates, risk and drawdown, scams and traps, charts, support and resistance, candlestick patterns, volatility, blockchain and wallets, the life stories of crypto coins, options, psychology, practice, and moving to real money. 95 term glossary. Each lesson pays a ¥2,000 bonus. |
+| **Academy** | 31 short lessons for complete beginners, each with a three question quiz: start with what trading is and how forex works, then going long and short, your first trade, pips, leverage, interest rates, risk and drawdown, scams and traps, charts, support and resistance, candlestick patterns, volatility, blockchain and wallets, the life stories of crypto coins, options, psychology, practice, and moving to real money. 95 term glossary. Each lesson pays a ¥2,000 bonus. |
 | **Coach** | Insights from your own trades: win rate, expectancy, stop use, position sizing, revenge trading, holding losers too long, correlated bets. |
 | **Daily goals and badges** | A small daily challenge with a bonus, plus badges to collect. |
 
