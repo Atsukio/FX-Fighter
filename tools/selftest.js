@@ -55,6 +55,8 @@
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // replays
+    { let n = 0; while (!P.S.alts.length && n++ < 3000) P.handle(P.E.step(P.S)); const al = P.S.alts[0]; ok(!!al, 'a made-up coin gets listed');
+      click($('#wallets [data-w=cx]')); ok(!!al && !!$('#chips [data-id="' + al.id + '"]'), 'new coin appears in the crypto chips'); click($('#wallets [data-w=op]')); ok(!al || !$('#chips [data-id="' + al.id + '"]'), 'no options on new coins'); click($('#wallets [data-w=fx]')); }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
     click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
     ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;
