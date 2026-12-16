@@ -186,7 +186,7 @@ let rnd = Math.random;
     altSig = '';
     const s = {
       ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries(COINS.map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
-      nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, halts: {}, nextHalt: 0, stake,
+      nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, stories: [], users: [], theme: null, themeEnd: 0, nextStory: 0, sid: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
       w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: Math.round(START[a] * stake), start: Math.round(START[a] * stake) }])),
       peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
@@ -201,6 +201,7 @@ let rnd = Math.random;
     newGoal(s); if (!sc) schedule(s, 0);
     while (s.t < WARM) step(s, true);
     s.nextAlt = s.t + Math.round(DAY * between(0.6, 1.5));
+    if (!sc) { const th = pick(THEMES); s.theme = th.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); s.users = makeUsers(th); s.nextStory = s.t + Math.round(HOUR * between(2, 5)); if (th.alt) s.nextAlt = s.t + Math.round(DAY * 0.4); } else s.users = makeUsers(null);
     s.news = [];
     if (sc) {
       s.sc.t0 = s.t;
@@ -228,7 +229,8 @@ let rnd = Math.random;
   }
   function runWire(s, w, ev) {
     if (w.m) for (const [c, size] of w.m) { const j = size * 0.5; bump(s, c, j); s.shocks.push({ c, rem: size - j }); s.hot[c] = s.t + 10; }
-    pushNews(s, { t: s.t, c: w.c, up: w.up, text: w.text, src: w.src, kind: w.k, wire: true }, ev);
+    const n = { t: s.t, c: w.c, up: w.up, text: w.text, src: w.src, kind: w.k, wire: true }; pushNews(s, n, ev);
+    if (w.k === 'leak') storyNews(s, n, 'rumour', ev, { out: 'WAS TRUE', tone: 'up', note: 'In this event the whisper turned out to be right.' }); else storyNews(s, n, 'news', ev, { out: w.k === 'late' ? 'LATE REPORT' : 'REAL NEWS' });
   }
   function bump(s, c, d) {
     if (c === 'CRYPTO') for (const k of Object.keys(s.c)) s.c[k] *= Math.exp(d * INS[k].beta / 1.2);
@@ -240,7 +242,7 @@ let rnd = Math.random;
     s.shocks.push({ c, rem: size * 0.75 });
     if (rnd() < 0.22) s.shocks.push({ c, rem: -size * 1.3, wait: Math.round(between(20, 40)) });   // some stories are hot air
     s.hot[c] = s.t + 10;
-    pushNews(s, { t: s.t, c, up: size > 0, text: headline, big: Math.abs(size) > (c in s.c || c === 'CRYPTO' ? 0.03 : 0.008) }, ev);
+    const n = { t: s.t, c, up: size > 0, text: headline, big: Math.abs(size) > (c in s.c || c === 'CRYPTO' ? 0.03 : 0.008) }; pushNews(s, n, ev); storyNews(s, n, 'news', ev);
   }
   function runEvent(s, e, ev) {                           // a scripted historic event: [currency or coin, log move, share applied at once]
     for (const [c, size, jf] of e.m) {
@@ -249,7 +251,7 @@ let rnd = Math.random;
       s.hot[c] = s.t + (e.hot || 14); if (e.spr) s.hotm[c] = e.spr;
     }
     if (e.vol) Object.assign(s.vm, e.vol);
-    pushNews(s, { t: s.t, c: e.m[0][0], up: e.m[0][1] > 0, text: e.text, big: true, real: true }, ev);
+    const n = { t: s.t, c: e.m[0][0], up: e.m[0][1] > 0, text: e.text, big: true, real: true }; pushNews(s, n, ev); storyNews(s, n, 'news', ev);
   }
   // ---------- made-up altcoins ----------
   // New coins are listed now and then. None is a real coin; each follows the life story of a famous kind of crypto tale:
@@ -330,17 +332,145 @@ let rnd = Math.random;
     const n = { t: s.t, c: a.id, up: e.up, text: e.text, src: e.src };
     if (e.k) { n.kind = e.k; n.wire = true; } else n.big = true;
     pushNews(s, n, ev);
+    const bad = a.arch === 'rug' || a.arch === 'ponzi', m0 = e.m && e.m[0][1];
+    if (e.src === 'Post-mortem') resolveAlt(s, a);
+    else if (e.k === 'leak') storyNews(s, n, 'rumour', ev, { live: true, alt: a.id });
+    else if (e.k === 'late') storyNews(s, n, 'news', ev, { out: 'LATE REPORT', tone: 'dn', alt: a.id });
+    else if (m0 > 0.3) storyNews(s, n, 'bullrun', ev, { live: true, alt: a.id });
+    else if (m0 < -0.5 && bad) storyNews(s, n, 'scam', ev, { live: true, alt: a.id });
+    else if (m0 < -0.1) storyNews(s, n, 'news', ev, { out: 'REAL NEWS', tone: 'dn', alt: a.id });
   }
   function delist(s, a, ev) {
     s.alts = s.alts.filter(x => x !== a); delete INS[a.id]; delete s.c[a.id]; delete s.candles[a.id]; delete s.hot[a.id]; delete s.hotm[a.id];
     s.shocks = s.shocks.filter(h => h.c !== a.id); altSig = s.alts.map(q => q.id).join();
     pushNews(s, { t: s.t, c: a.id, up: false, text: a.name + ' (' + a.id + ') has been delisted from the exchange', src: 'Exchange', kind: 'wire', wire: true }, ev); ev.push({ k: 'delist', id: a.id });
   }
+  // ---------- the world: this run's theme, a cast of fake commenters, and stories that may or may not move the market ----------
+  const CNAME = { USD: 'the US dollar', EUR: 'the euro', GBP: 'sterling', JPY: 'the yen', AUD: 'the Aussie dollar', NZD: 'the Kiwi dollar', CAD: 'the Canadian dollar', CHF: 'the Swiss franc' };
+  const THEMES = [
+    { id: 'cuts', name: 'Rate-cut hopes', blurb: 'Traders bet that central banks will cut rates. Risk assets are in favour.', drift: { AUD: 1, NZD: 1, JPY: -1, CHF: -0.5 }, crypto: 0.6, w: { bullrun: 1.6, fomo: 1.5, bearrun: 0.7 } },
+    { id: 'infl', name: 'Inflation scare', blurb: 'Prices are rising faster than expected and everyone expects higher rates.', drift: { USD: 1, JPY: -0.5, EUR: -0.5 }, crypto: -0.4, w: { bearrun: 1.5, rumour: 1.4, conspiracy: 1.3 } },
+    { id: 'mania', name: 'Crypto mania', blurb: 'Everybody has a coin tip. Even the taxi driver.', drift: {}, crypto: 1, w: { fomo: 2, scam: 2, bullrun: 1.6, conspiracy: 1.2 }, alt: 0.6 },
+    { id: 'riskoff', name: 'Risk-off wobble', blurb: 'Investors are nervous and running to safe havens.', drift: { JPY: 1, CHF: 1, AUD: -1, NZD: -0.8 }, crypto: -0.8, w: { bearrun: 1.8, rumour: 1.4, conspiracy: 1.4 } },
+    { id: 'quiet', name: 'Quiet summer', blurb: 'Thin trading and few headlines. Boredom is a risk of its own.', drift: {}, crypto: 0, w: { rumour: 0.7, fomo: 0.6 }, slow: 1.8 },
+    { id: 'bank', name: 'Banking jitters', blurb: 'Rumours about weak banks are everywhere. Some of them are true.', drift: { CHF: 0.8, USD: 0.4, EUR: -0.6 }, crypto: -0.2, w: { rumour: 2, conspiracy: 1.8 } },
+    { id: 'comm', name: 'Commodity boom', blurb: 'Resource exporters are in favour and everyone is talking about metal and oil.', drift: { AUD: 1, CAD: 1, NZD: 0.6, JPY: -0.5 }, crypto: 0.2, w: { bullrun: 1.4 } },
+  ];
+  const theme = s => THEMES.find(t => t.id === s.theme) || null;
+  const CATS = { news: 'Real news', rumour: 'Rumour', conspiracy: 'Conspiracy', bullrun: 'Bull run', bearrun: 'Bear run', fomo: 'FOMO', scam: 'Scam' };
+  const H1 = ['pip', 'yen', 'kiwi', 'moon', 'lambo', 'hodl', 'chart', 'candle', 'bull', 'bear', 'whale', 'sato', 'neko', 'tora', 'ronin', 'kumo', 'sushi', 'night', 'coffee', 'delta', 'gamma', 'macro', 'swing', 'tokyo', 'sydney', 'london'];
+  const H2 = ['wizard', 'hunter', 'king', 'dad', 'queen', 'sensei', 'ninja', 'trader', 'guy', 'girl', 'master', 'monk', 'cat', 'dojo', 'pilot', 'bandit', 'farmer', 'panda'];
+  const KINDS = { bull: 3, bear: 3, skeptic: 2, newbie: 3, insider: 1, scammer: 1, veteran: 2 };
+  function makeUsers(th) {
+    const w = Object.assign({}, KINDS); if (th && th.id === 'mania') { w.scammer = 3; w.newbie = 4; } if (th && th.id === 'bank') w.insider = 2; if (th && (th.id === 'riskoff' || th.id === 'infl')) w.bear = 5; if (th && th.id === 'cuts') w.bull = 5;
+    const tot = Object.values(w).reduce((a, b) => a + b, 0), out = [], used = new Set();
+    for (let i = 0; i < 14; i++) {
+      let x = rnd() * tot, k = 'bull'; for (const [kk, ww] of Object.entries(w)) { if ((x -= ww) < 0) { k = kk; break; } }
+      let n, tries = 0; do { n = pick(H1) + (rnd() < 0.5 ? '_' : '') + pick(H2) + (rnd() < 0.5 ? Math.floor(rnd() * 99) : ''); tries++; } while (used.has(n) && tries < 20); used.add(n);
+      out.push({ n, k, h: Math.floor(rnd() * 360) });
+    }
+    return out;
+  }
+  const PAST = { news: ['the March 2020 panic', 'the yen carry unwind'], rumour: ['the Swiss franc shock', 'Brexit night'], conspiracy: ['2008', 'the 2022 exchange collapse'], bullrun: ['the 2017 bitcoin run', 'the dot-com bubble'], bearrun: ['the March 2020 panic', 'the 2018 crypto winter'], fomo: ['the 2017 bitcoin run', 'the dot-com bubble'], scam: ['the 2018 crypto winter', 'the 2022 stablecoin collapse'] };
+  const REF = ['This feels like {y} all over again.', 'Same setup as {y}. Be careful.', 'People said exactly this before {y}.', 'I got burned in {y}. Never again without a stop.', 'Rhymes with {y}.', 'Flashback to {y}. We all know how that ended.'];
+  const SAY = {
+    bull: ['Loading up on {m}. This is the breakout.', '{m} to the moon, you will thank me later.', 'Not selling a single bit of {m}. Diamond hands.', 'Told you {m} was undervalued. Next stop higher.', 'Dip bought. Easy.'],
+    bear: ['This is a trap. {m} is going lower.', 'Shorting {m} here, stop above the high.', 'Everyone is bullish. That is my signal to sell.', 'Smart money is selling into this.', 'Priced for perfection. One bad headline and it drops.'],
+    skeptic: ['Source? Screenshots are not evidence.', 'Anonymous account, no link. I would wait for confirmation.', 'If this were true it would already be priced in.', 'Even if it is true, how does it change rates?', 'Correlation is not causation, people.'],
+    newbie: ['Is it too late to buy? I only have ¥30,000.', 'Should I go 100x on this? asking for a friend.', 'What is a stop loss? Can someone explain?', 'I just opened a long, was that dumb?', 'My friend says to buy everything. Is that how this works?'],
+    insider: ['Hearing the same thing from a desk friend. Not saying more.', 'Look at the volume before the post. Someone knew.', 'No comment. But I would not be short here.', 'Positions were built last week. That is all I will say.', 'Funny how the move started before the headline.'],
+    scammer: ['DM me, my signals made 400% this week!', 'Join my private group, only 3 spots left, guaranteed profits.', 'I can double your deposit, trusted since 2019, check my screenshots.', 'Send 0.1 and get 1 back, giveaway ends tonight.', 'Real traders use my bot. Link in bio.'],
+    veteran: ['Size small, use a stop, let it play out.', 'The news is rarely the move. The positioning is.', 'Fade the first reaction, trade the second.', 'Do not trade a headline you cannot verify.', 'Boring plan, boring profits. Works for me.'],
+  };
+  const AFTER = {
+    true: { bull: 'Called it. Easy money.', bear: 'Okay, I was wrong. Closing my short.', skeptic: 'Fair, it was real. Credit where it is due.', newbie: 'I bought late and I am up a bit! Or down? Confused.', insider: 'I said nothing. Told you.', scammer: 'See, I was right! Join my group now!', veteran: 'Good. Now manage the position.' },
+    false: { bull: 'Ouch. That was fake.', bear: 'Called it. Fade the hype.', skeptic: 'Told you: no source, no trade.', newbie: 'I lost ¥12,000 on this. Lesson learned.', insider: 'Some stories are planted. Be careful.', scammer: 'Still join my group, I never lie!', veteran: 'Classic. Rumours sell, the news is the exit.' },
+    none: { bull: 'Nothing happened. Still bullish.', bear: 'The market just shrugged.', skeptic: 'As expected, nothing came of it.', newbie: 'So... did I miss something?', insider: 'Not every story is a trade.', scammer: 'Sold out of spots, sorry!', veteran: 'Most stories are noise. Most.' },
+  };
+  const BANK = {
+    rumour: { up: [['Sources say a big fund has quietly built a large long position in {c}', 'Desk chatter says a large buyer has been quietly accumulating.'], ['Whisper: a surprise good-news announcement for {c} is coming before the open', 'Nobody has confirmed it, but traders are positioning.'], ['Desk chatter: a central bank may be buying {c} this week', 'Unconfirmed reports from two trading desks.']], dn: [['Unconfirmed: a large holder is preparing to dump {c}', 'A thread says a big holder has been moving funds.'], ['Whisper that a bank is about to cut its {c} forecast sharply', 'The note has not been published yet.'], ['Desk chatter: {c} may be hit by a surprise announcement', 'No official comment so far.']] },
+    conspiracy: { dn: [['Is a secret group of banks rigging {c}? A viral thread says yes', 'No documents have been published. Several traders note the same pattern appears on random charts.'], ['"They" are pushing {c} down to shake out small traders, says a popular video', 'The video shows two charts and no sources.'], ['Leaked "memo" claims central banks coordinate {c} moves (unverified)', 'The file has no author or date. Experts are unconvinced.'], ['Whales manipulate {c} every Sunday night, claims a viral post', 'Thin weekend trading does exaggerate moves, but that is not a conspiracy.'], ['The {c} chart "proves" prices are scripted before big news', 'Pattern-hunting on charts finds patterns everywhere.']] },
+    bullrun: { real: [['{c} breaks out as buyers pile in on strong fundamentals', 'Analysts call it a trend, not a spike. Volume is rising with price.'], ['Strong data and rate hopes lift {c} for a third day', 'Buying is broad, not just a few big orders.']], fake: [['Social media buzz sends {c} soaring. Is the rally real?', 'Look at who is buying: mostly brand-new accounts.'], ['Influencers "guarantee" {c} will double. Volume is thin', 'Several promoters disclosed holdings only in small print.']] },
+    bearrun: { real: [['{c} slides as the economy cools', 'Selling is broad and steady, with rising volume.'], ['Selling accelerates in {c} after weak data', 'Several banks cut their forecasts overnight.']], fake: [['Viral post spreads fear about {c}: "it is over"', 'The post links to no evidence, but thousands have shared it.'], ['Panic over a fake screenshot sends {c} lower', 'The screenshot was edited. Official sources deny it.']] },
+    fomo: { up: [['Everyone is buying {c}! Is it too late?', 'Your feed, your friends and your barber all have an opinion.'], ['{c} is up again. Friends keep texting me to buy', 'The longer the rise lasts, the louder the crowd gets.'], ['Missing out on {c}? Millions are already in', 'Crowds usually arrive after the move is well underway.'], ['Chart only goes up: why you must buy {c} now', 'Urgency is a sales technique, not an analysis.']] },
+    scam: { x: [['Fake giveaway promises to double any {c} you send', 'The account is an impersonator. Real giveaways never ask you to send money first.'], ['"Guaranteed signal group" charges ¥5,000 a month and shows only wins', 'Screenshots are easy to fake and losers are never shown.'], ['Fake trading app steals logins from {c} traders', 'It copies the real app and asks for your seed phrase.'], ['Impersonator says a celebrity backs {c}. It is not him', 'The account was created last week and has bought followers.'], ['"Recover your lost funds" services are a second scam, warns regulator', 'People who were scammed are targeted again.']] },
+  };
+  const valueOf = (s, c) => c in s.c ? s.c[c] : s.v[c];
+  const nameOf = c => INS[c] ? INS[c].name : CNAME[c] || c;
+  const pairOf = c => INS[c] ? c : (Object.keys(INS).find(k => INS[k].kind === 'fx' && (INS[k].b === c || INS[k].q === c)) || 'EUR/USD');
+  const fill = (t, c) => t.replace(/\{c\}/g, nameOf(c)).replace(/\{m\}/g, nameOf(c));
+  function thread(s, st, truth) {                      // the discussion under a story: some comments appear over time, the rest after it resolves
+    const out = [], us = s.users || [], n = 4 + Math.floor(rnd() * 4), cat = st.cat, past = pick(PAST[cat] || PAST.news);
+    const lean = cat === 'scam' ? ['skeptic', 'veteran', 'scammer', 'newbie'] : cat === 'fomo' ? ['newbie', 'bull', 'bull', 'scammer', 'veteran'] : cat === 'rumour' ? ['insider', 'skeptic', 'bull', 'bear', 'newbie'] : cat === 'conspiracy' ? ['skeptic', 'bear', 'newbie', 'veteran', 'insider'] : null;
+    const who = k => { const m = us.map((u, i) => [u, i]).filter(([u]) => u.k === k); return m.length ? pick(m)[1] : Math.floor(rnd() * us.length); };
+    const stance = k => k === 'bull' || k === 'scammer' || k === 'newbie' ? 1 : k === 'bear' ? -1 : k === 'insider' ? (st.up ? 1 : -1) : 0;
+    for (let i = 0; i < n && us.length; i++) {
+      const k = lean && rnd() < 0.7 ? pick(lean) : pick(us).k, ui = who(k), u = us[ui];
+      let text = fill(pick(SAY[u.k]), st.c); if (rnd() < 0.35) text += ' ' + pick(REF).replace('{y}', past);
+      out.push({ u: ui, t: st.t + 1 + Math.floor(rnd() * 40) + i * 3, x: text, l: Math.floor(rnd() ** 2 * 120), s: stance(u.k), re: i > 1 && rnd() < 0.3 ? Math.floor(rnd() * i) : null });
+    }
+    if (truth !== undefined) for (let i = 0; i < 3 && us.length; i++) { const ui = Math.floor(rnd() * us.length), u = us[ui]; out.push({ u: ui, t: -1, x: AFTER[truth === true ? 'true' : truth === false ? 'false' : 'none'][u.k], l: Math.floor(rnd() ** 2 * 80), s: stance(u.k), re: null, after: true }); }
+    return out.sort((a, b) => (a.after ? 1 : 0) - (b.after ? 1 : 0) || a.t - b.t);
+  }
+  function addStory(s, st, ev) {
+    st.id = s.sid = (s.sid || 0) + 1; st.p0 = valueOf(s, st.c); st.plan = (st.plan || []).sort((a, b) => a.t - b.t);
+    s.stories.unshift(st);
+    const keepN = s.stories.filter(x => x.cat === 'news'); if (keepN.length > 12) s.stories.splice(s.stories.indexOf(keepN[keepN.length - 1]), 1);
+    if (s.stories.length > 40) s.stories.length = 40;
+    ev.push({ k: 'story', id: st.id, st: 'new' });
+  }
+  function storyNews(s, n, cat, ev, o) {               // a headline the engine already published also becomes a story with a thread
+    if (!s.stories) s.stories = []; o = o || {};
+    const st = { t: s.t, cat, c: n.c || 'USD', up: !!n.up, head: n.text, body: n.src ? 'Reported by ' + n.src + '.' : '', src: n.src || 'Newswire', st: o.live ? 'live' : 'done', out: o.out || 'REAL NEWS', tone: o.tone || (n.up ? 'up' : 'dn'), note: o.note || '', truth: o.live ? undefined : true, alt: o.alt || null };
+    st.plan = o.live ? [] : [{ t: s.t + HOUR * 6, measure: true }]; st.thread = thread(s, st, o.live ? undefined : true);
+    addStory(s, st, ev); return st;
+  }
+  function newStory(s, ev) {
+    const th = theme(s), W = { rumour: 3, conspiracy: 1.5, bullrun: 2, bearrun: 2, fomo: 2, scam: 1.5 };
+    if (th) for (const k in th.w) W[k] *= th.w[k];
+    let x = rnd() * Object.values(W).reduce((a, b) => a + b, 0), cat = 'rumour'; for (const [k, w] of Object.entries(W)) { if ((x -= w) < 0) { cat = k; break; } }
+    const cryptoish = ['fomo', 'scam', 'conspiracy'].includes(cat) ? 0.6 : 0.3, coins = [...COINS.map(c => c.id), ...s.alts.map(a => a.id)];
+    const c = rnd() < cryptoish && coins.length ? (s.alts.length && rnd() < 0.4 ? pick(s.alts).id : pick(coins)) : pick(CCY), coin = c in s.c, sz = coin ? between(0.03, 0.08) : between(0.005, 0.012), h = HOUR;
+    const up = cat === 'bullrun' || cat === 'fomo' ? true : cat === 'bearrun' ? false : cat === 'conspiracy' ? rnd() < 0.4 : rnd() < 0.5, dir = up ? 1 : -1;
+    const mv = (t, x) => ({ t: s.t + Math.round(t * h), mv: [[c, +(x).toFixed(4)]] });
+    const st = { t: s.t, cat, c, alt: s.alts.some(a => a.id === c) ? c : null, up, src: pick(['Trader chat', 'Forum thread', 'Telegram group', 'Anonymous post', 'Social media', 'Desk whisper']), st: 'live', plan: [], truth: undefined };
+    let pickB, truth;
+    if (cat === 'rumour') { pickB = pick(BANK.rumour[up ? 'up' : 'dn']); truth = rnd() < 0.5; const moves = rnd() < 0.7; if (moves) st.plan.push(mv(0, dir * sz * 0.5));
+      st.plan.push(Object.assign(mv(between(10, 30), truth ? dir * sz * 1.2 : moves ? -dir * sz * 0.7 : 0), { out: truth ? 'TRUE' : 'FALSE', tone: truth ? 'up' : 'dn', note: truth ? 'The rumour about ' + nameOf(c) + ' turned out to be right.' : 'The rumour about ' + nameOf(c) + ' was false and the move reversed.' })); }
+    else if (cat === 'conspiracy') { pickB = pick(BANK.conspiracy.dn); truth = rnd() < 0.35 ? false : null; if (rnd() < 0.25) st.plan.push(mv(0, -sz * 0.4));
+      st.plan.push(Object.assign(mv(between(24, 60), 0), { out: truth === false ? 'DEBUNKED' : 'NO PROOF', tone: '0', note: truth === false ? 'The claims about ' + nameOf(c) + ' were debunked. Pattern-hunting on charts finds patterns everywhere.' : 'No evidence ever appeared, and prices carried on as before.' })); }
+    else if (cat === 'bullrun' || cat === 'bearrun') { const fake = rnd() < 0.5, key = fake ? 'fake' : 'real'; pickB = pick(BANK[cat][key]); truth = !fake; st.plan.push(mv(0, dir * sz * 0.8));
+      if (fake) st.plan.push(Object.assign(mv(between(14, 36), -dir * sz * 1.3), { out: up ? 'FAKE PUMP' : 'FAKE FEAR', tone: 'dn', note: up ? 'The pump faded: thin volume and fake hype.' : 'The scare was false and the price recovered.' }));
+      else { st.plan.push(mv(between(6, 14), dir * sz * 0.8)); st.plan.push(Object.assign(mv(between(18, 40), 0), { out: up ? 'REAL RALLY' : 'REAL SELL-OFF', tone: up ? 'up' : 'dn', note: 'The move was backed by real buying and selling.' })); } }
+    else if (cat === 'fomo') { pickB = pick(BANK.fomo.up); const trap = rnd() < 0.65; truth = !trap; st.plan.push(mv(0, sz * 0.6));
+      st.plan.push(Object.assign(mv(between(12, 32), trap ? -sz * 1.1 : sz * 0.5), { out: trap ? 'TRAP' : 'RAN ON', tone: trap ? 'dn' : 'up', note: trap ? 'Late buyers were trapped near the top.' : 'It ran on, but joining late was luck, not skill.' })); }
+    else { pickB = pick(BANK.scam.x); truth = false; if (coin && rnd() < 0.2) st.plan.push(mv(0, -sz * 0.4));
+      st.plan.push(Object.assign(mv(between(20, 50), 0), { out: 'SCAM', tone: 'dn', note: 'Reported as a scam. Scams rarely move prices but they empty accounts.' })); }
+    st.head = fill(pickB[0], c); st.body = fill(pickB[1], c); st.truth = truth; st.thread = thread(s, st, truth === null ? undefined : truth);
+    addStory(s, st, ev); return st;
+  }
+  function runStories(s, ev) {
+    for (const st of s.stories || []) {
+      while (st.plan.length && st.plan[0].t <= s.t) {
+        const e = st.plan.shift();
+        if (e.mv) for (const [c, x] of e.mv) { if (!(c in s.c) && !(c in s.v)) continue; const j = x * 0.3; bump(s, c, j); s.shocks.push({ c, rem: x - j }); s.hot[c] = s.t + 8; }
+        if (e.out) { st.st = 'done'; st.out = e.out; st.tone = e.tone; st.note = e.note; }
+        if (e.measure || e.out) { const v = valueOf(s, st.c); if (v && st.p0) st.moved = +((v / st.p0 - 1) * 100).toFixed(2); }
+        if (e.out) { pushNews(s, { t: s.t, c: st.c, up: st.tone !== 'dn', text: 'Fact check: ' + e.note, src: 'Fact check', kind: 'late', wire: true }, ev); ev.push({ k: 'story', id: st.id, st: 'done' }); }
+      }
+    }
+  }
+  function resolveAlt(s, a) {                          // when a made-up coin's story ends, settle the stories told about it
+    const bad = a.arch === 'rug' || a.arch === 'ponzi';
+    for (const st of s.stories) if (st.alt === a.id && st.st === 'live') { st.st = 'done'; st.out = st.cat === 'scam' ? 'SCAM' : bad ? 'FAKE PUMP' : a.arch === 'sleeper' || a.arch === 'moon' || a.arch === 'l1' ? 'RAN ITS COURSE' : 'HYPE, THEN HURT'; st.tone = bad || a.arch === 'hack' || a.arch === 'fall' ? 'dn' : '0'; st.note = POST[a.arch]; const v = valueOf(s, st.c); if (v && st.p0) st.moved = +((v / st.p0 - 1) * 100).toFixed(2); }
+  }
   const fresh = (s, c, up) => NEWS[c][up ? 0 : 1].filter(h => !s.news.slice(0, 12).some(n => n.text === h));
 
   function step(s, quiet) {
     const ev = [], sc = s.sc, scripted = sc && !sc.done, random = !sc || sc.done;
     if (!s.alts || s.alts.map(a => a.id).join() !== altSig) restore(s);
+    if (!s.stories) s.stories = []; if (!s.users || !s.users.length) s.users = makeUsers(theme(s));
+    if (random && !s.theme) { const th = pick(THEMES); s.theme = th.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); s.nextStory = s.t + Math.round(HOUR * between(2, 5)); }
     s.t++;
     if (random) {
       while (s.cal.length && s.cal[0].t <= s.t) {
@@ -369,6 +499,13 @@ let rnd = Math.random;
     const market = gauss() * MK * (s.hot.CRYPTO > s.t ? 1.6 : 1);
     for (const k of COINS) {
       s.c[k.id] *= Math.exp(k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002);
+    }
+    if (!quiet) runStories(s, ev);
+    if (random && !quiet && s.theme) {
+      const th = theme(s);
+      if (th) { for (const c in th.drift) s.v[c] *= Math.exp(th.drift[c] * 0.000008); for (const k in s.c) s.c[k] *= Math.exp((th.crypto || 0) * 0.00002); }
+      if (s.t >= s.themeEnd) { const nt = pick(THEMES.filter(x => x.id !== s.theme)); s.theme = nt.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); pushNews(s, { t: s.t, c: 'USD', up: true, text: 'The mood has shifted: ' + nt.name + '. ' + nt.blurb, src: 'Market mood', kind: 'wire', wire: true }, ev); }
+      if (s.t >= s.nextStory) { newStory(s, ev); s.nextStory = s.t + Math.round(HOUR * between(5, 11) * (th && th.slow || 1)); }
     }
     if (random && !quiet) {
       s.halts = s.halts || {}; for (const id of Object.keys(s.halts)) if (s.halts[id].u <= s.t) { const q = id; delete s.halts[id]; pushNews(s, { t: s.t, c: q, up: true, text: q + ' trading has resumed', src: 'Exchange', kind: 'wire', wire: true }, ev); ev.push({ k: 'resume', id: q }); }
@@ -632,7 +769,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, restore, halted, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    create, step, restore, halted, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };

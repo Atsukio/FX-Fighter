@@ -176,3 +176,20 @@ console.log('altcoins ok');
 // a comeback stake starts smaller
 { const c = E.create({ stake: 100000 }); assert.equal(Math.round(E.netWorth(c)), 100000); }
 console.log('visuals, halts and comeback ok');
+
+// the News page: every run has a theme and a cast, stories of every kind appear, resolve with an outcome, and carry discussions
+{
+  const seenCat = {}, themes = new Set(); let done = 0, withThread = 0, moved = 0, total = 0;
+  for (let sd = 1; sd <= 12; sd++) {
+    let k = sd * 104729; E.seed(() => { k = (k + 0x6D2B79F5) >>> 0; let t = Math.imul(k ^ k >>> 15, k | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; });
+    const z = E.create(); themes.add(z.theme); assert(E.theme(z) && z.users.length === 14);
+    for (let i = 0; i < E.DAY * 45; i++) E.step(z);
+    for (const st of z.stories) { total++; seenCat[st.cat] = 1; if (st.st === 'done') { done++; assert(st.out && st.tone != null); if (st.moved != null) moved++; } if (st.thread.length >= 3) withThread++; assert(st.head && st.c && E.pairOf(st.c)); }
+    assert(z.stories.length > 15, 'enough stories ' + z.stories.length); JSON.parse(JSON.stringify(z));
+  }
+  assert(['news', 'rumour', 'conspiracy', 'bullrun', 'bearrun', 'fomo', 'scam'].every(c => seenCat[c]), 'all categories ' + Object.keys(seenCat));
+  assert(themes.size >= 3 && done > 50 && withThread / total > 0.9 && moved > 30, [themes.size, done, withThread, total, moved].join());
+  // replays turn their events into stories too
+  E.seed(Math.random); s = E.create({ sc: SC.byId.brexit }); run(s, 36 * E.HOUR + 1); assert(s.stories.length >= 6 && s.stories.some(x => x.cat === 'rumour'), 'replay stories');
+}
+console.log('news stories ok');
