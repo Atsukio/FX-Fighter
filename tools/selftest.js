@@ -33,6 +33,7 @@
     const narrowUI = innerWidth <= 700, cb = $('#lbody [data-a=close]');
     click(cb); if (narrowUI) { ok(P.S.pos.length === 1 && cb.classList.contains('arm'), 'phone: first tap on Close only arms it'); click(cb); }
     ok(P.S.pos.length === 0 && P.S.hist.length === 1, 'closed from list');
+    if (innerWidth >= 820) ok($('#watch').parentElement.getBoundingClientRect().height <= 305, 'market watch list is height-limited and scrolls');
     if (innerWidth >= 1180) { ok($$('#bk-a .bkr').length === 10 && $$('#bk-b .bkr').length === 10 && /\d/.test($('#bk-m').textContent), 'order book ladder shown'); ok($$('#mt-b .bkr').length >= 1, 'market trades feed shown'); click($('#mtt [data-m=my]')); ok(/Pair/.test($('#mt-h1').textContent), 'my trades tab'); click($('#mtt [data-m=mk]')); ok($('#lists').getBoundingClientRect().top >= $('.ctr').getBoundingClientRect().bottom - 2, 'trades list spans below the chart column'); }
     // bottom bar, order sheet and bulk close
     if (innerWidth < 820) {
@@ -67,7 +68,7 @@
     click($('#exps button:nth-child(3)')); ok($$('#chain button').length === 14, '7 day chain'); step(50);
     // insights with data
     for (const b of $$('#nav button')) { click(b); ok(!!$('#v-' + b.dataset.v).classList.contains('on'), 'view ' + b.dataset.v); }
-    click($('#nav [data-v=insights]')); ok($('#ins').textContent.includes('Right now'), 'insights render');
+    click($('#nav [data-v=insights]')); ok($('#ins').textContent.includes('Right now'), 'insights render'); ok($$('#ins .tip').every(t => t.getBoundingClientRect().width > 150), 'insight tips are full width (the (i) hint style must not leak into them)');
     // academy flow
     click($('#nav [data-v=academy]')); click($('#llist [data-l=pairs]')); ok($('#lread').textContent.includes('Base and quote'), 'lesson shown'); click($('#lread [data-q=start]'));
     const l = P.E && Academy.lessons.find(x => x.id === 'pairs'); for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }

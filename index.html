@@ -161,6 +161,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 .tools button{min-height:34px;padding:2px 10px;border-radius:8px;font-size:13px;font-weight:600;background:var(--panel2);color:var(--mute)}
 .tools button[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
 .cwrap{background:var(--chart);border-top:1px solid var(--line)}
+.wscroll{max-height:min(300px,38vh);overflow-y:auto;overscroll-behavior:contain}.wscroll thead th{position:sticky;top:0;background:var(--panel);z-index:1}
 .watch{display:none}.watch h3{margin-bottom:6px}.watch table{font-size:13px}.watch th{font-weight:500;color:var(--mute);text-align:right;padding:2px 4px;font-size:12px}
 .watch td{padding:3px 4px;text-align:right;border-top:1px solid var(--line);line-height:1.25}.watch th:first-child,.watch td:first-child{text-align:left}
 .sym{font-weight:700;min-height:40px;padding:0 8px;border-radius:8px;text-align:left;width:100%}.sym[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
@@ -421,7 +422,7 @@ body[data-mode=free] #spd{display:none}
       </div>
     </div>
     <div class="colR">
-    <aside class="card watch" id="watchc"><h3>Market watch</h3><table id="watch"><thead><tr><th>Symbol</th><th>Bid / Ask</th><th>Day</th></tr></thead><tbody></tbody></table></aside>
+    <aside class="card watch" id="watchc"><h3>Market watch</h3><div class="wscroll"><table id="watch"><thead><tr><th>Symbol</th><th>Bid / Ask</th><th>Day</th></tr></thead><tbody></tbody></table></div></aside>
     <div class="card mtr" id="mtr"><div class="mtt" id="mtt" role="tablist"><button data-m="mk" aria-selected="true">Market trades</button><button data-m="my" aria-selected="false">My trades</button></div><div class="bkc"><span id="mt-h1">Price</span><span id="mt-h2">Amount</span><span id="mt-h3">Time</span></div><div id="mt-b"></div></div>
     <div class="card optbox" id="optbox" hidden>
       <div class="tkh"><div class="ch-head"><h3 style="margin:0">Options</h3><span class="sm mute" id="ob-info"></span></div><button class="sx" data-sheet="x" aria-label="Close options sheet">&times;</button></div>
@@ -1308,7 +1309,7 @@ function curveSvg(c) {
 function renderInsights() {
   const st = S.stats, ins = E.insights(S), by = {}; for (const h of S.hist) by[h.id] = (by[h.id] || 0) + h.gain;
   const mx = Math.max(1, ...Object.values(by).map(Math.abs)), pf = st.loss ? st.gross / st.loss : st.gross ? 9.99 : 0;
-  const tip = t => '<div class="tip ' + t.tone + '"><b>' + t.title + '</b>' + t.body + '</div>';
+  const tip = t => '<div class="tip ' + (t.tone === 'info' ? 'note' : t.tone) + '"><b>' + t.title + '</b>' + t.body + '</div>';
   $('#ins').innerHTML = '<div class="stats"><div class="stat"><b class="num">' + st.n + '</b><span>Closed trades</span></div><div class="stat"><b class="num">' + (st.n ? nf(st.wins / st.n * 100) + '%' : '-') + '</b><span>Win rate</span></div><div class="stat"><b class="num">' + (st.n ? nf(pf, 2) : '-') + '</b><span>Profit factor</span></div><div class="stat"><b class="num up">' + sgn(st.best) + '</b><span>Best trade</span></div><div class="stat"><b class="num dn">' + sgn(st.worst) + '</b><span>Worst trade</span></div><div class="stat"><b class="num">' + st.streak + '</b><span>Win streak</span></div></div>' +
     '<div class="two"><div class="card"><h3>Net worth</h3>' + curveSvg(S.curve) + '</div><div class="card"><h3>Profit by market</h3>' + (Object.keys(by).length ? Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<div class="bar3"><span>' + k + '</span><i style="width:' + Math.max(3, Math.abs(v) / mx * 55) + '%;background:var(--' + (v >= 0 ? 'up' : 'dn') + ')"></i><span class="num ' + cl(v) + '">' + sgn(v) + '</span></div>').join('') : '<div class="empty">Close a few trades to see this.</div>') + '</div></div>' +
     '<div class="card" style="margin-top:12px"><h3>Right now</h3>' + (ins.tips.length ? ins.tips.map(tip).join('') : '<div class="empty">Nothing to flag. Your open trades look tidy.</div>') + '</div>' +
