@@ -24,3 +24,9 @@
   $('#nav [data-v=train]').click(); $('#trainv [data-g=callit]').click();
   setTimeout(function go(n) { n = n || 0; if ($('#tpx') || n > 6) { if ($('#tpx') && /ans/.test(s)) $('#trainv .opts button').click(); return; } const o = $('#trainv .opts button'); if (o) { o.click(); const nx = $('#trainv [data-t=next]'); if (nx) nx.click(); } setTimeout(() => go(n + 1), 80); }, 700);
 })();
+// ?shot&stk opens the "bubble" stock replay, buys and plays 30 days; &stk&end plays to the end; &stk&gap picks the gap-down replay
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/stk/.test(s)) return;
+  $('#nav [data-v=replays]').click(); $('#stkcards [data-sk=' + (/gap/.test(s) ? 'chip' : 'bubble') + ']').click(); $('#stkplay [data-sk=buy]').click();
+  const n = /end/.test(s) ? 300 : 30; for (let i = 0; i < n && !/Replay finished|Knocked out/.test($('#stkplay').textContent); i++) $('#stkplay [data-sk=next]').click();
+})();

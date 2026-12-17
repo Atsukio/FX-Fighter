@@ -217,6 +217,13 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 }.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
 .tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}
 .tgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.tgrid .card{display:flex;flex-direction:column;gap:6px}.tgrid .card p{margin:0;flex:1}
+.stk{max-width:760px}.stk .tqh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.stk .head{background:var(--panel2);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}
+.skg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.skg div{background:var(--panel2);border-radius:10px;padding:8px 10px}.skg b{display:block;font-size:16px}.skg span{font-size:12px;color:var(--mute)}
+.skf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.skf label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+.skb{display:flex;gap:8px;margin:8px 0}.skb .btn{flex:1}.btn.skbuy{background:var(--up);color:#fff}.btn.skbuy+.btn.skell,.btn.skell{background:var(--dn);color:#fff}
+.skc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.skc .seg{display:inline-flex}
+.skp{background:var(--panel2);border-radius:12px;padding:10px 14px;margin:8px 0;display:grid;gap:4px}
+@media(max-width:520px){.skg,.skf{grid-template-columns:repeat(2,1fr)}}
 .tpx{width:100%;height:210px;display:block;margin:8px 0 2px}.tq .pxc{font-size:13px;color:var(--mute);margin:0 0 4px}.tq .pxc b{color:var(--ink)}
 .tq{max-width:760px}.tq .tqh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .tq .head{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:16px;margin:8px 0}
@@ -444,8 +451,12 @@ body[data-mode=free] #spd{display:none}
 
 <section id="v-news" class="view"><h1 class="h1 disp">News</h1><div id="newsv"></div></section>
 <section id="v-replays" class="view"><h1 class="h1 disp">Historic replays</h1>
-  <p class="lead">Trade through real market moments with the real sequence of headlines. Prices start at the actual levels of the day. Moves are rounded and compressed, so treat them as simplified, not tick data. Each replay starts you fresh with the same wallets.</p>
-  <div class="cards" id="rcards"></div></section>
+  <div id="rlist"><p class="lead">Trade through real market moments with the real sequence of headlines. Prices start at the actual levels of the day. Moves are rounded and compressed, so treat them as simplified, not tick data. Each replay starts you fresh with the same wallets.</p>
+  <div class="cards" id="rcards"></div>
+  <h2 class="h1 disp" style="font-size:24px;margin-top:28px">Stock replays</h2>
+  <p class="lead">Trade the real daily prices of a famous stock, index or gold. The name and dates are hidden until the end, so you cannot look up the answer. You get a fresh ¥300,000 each time, can go long or short with up to 5x leverage, and pay a small fee. Practice only, separate from your main account.</p>
+  <div class="cards" id="stkcards"></div></div>
+  <div id="stkplay" hidden></div></section>
 
 <section id="v-academy" class="view"><h1 class="h1 disp">Academy</h1>
   <p class="lead">Short lessons with a quiz at the end. Pass a quiz (60%) for a ¥2,000 bonus in your forex wallet, once per lesson. Educational only, not financial advice.</p>
@@ -471,7 +482,7 @@ body[data-mode=free] #spd{display:none}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div id="dlg-b"></div></dialog>
-<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script>
+<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script><script src="stocksim.js"></script><script src="stockdata.js"></script>
 <script>
 {
 const E = Engine, SC = Scenarios, AC = Academy, VZ = Visuals;
@@ -566,7 +577,7 @@ function dlgAct(a) {
 
 // ---------- navigation ----------
 function go(v) {
-  M.view = v; U.edit = null; document.body.dataset.view = v; sheet(null);
+  M.view = v; U.edit = null; document.body.dataset.view = v; sheet(null); if (v !== 'replays') stkPause();
   for (const el of $$('.view')) el.classList.toggle('on', el.id === 'v-' + v);
   for (const b of $$('#nav button')) b.setAttribute('aria-selected', b.dataset.v === v);
   if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain();
@@ -1153,6 +1164,7 @@ $('#newsv').addEventListener('click', e => { const b = e.target.closest('button'
 // ---------- replays ----------
 const REPLAY_ORDER = SC.list.slice().sort(() => Math.random() - 0.5);   // never in date order, so the order gives nothing away
 function renderReplays() {
+  renderStkCards(); $('#rlist').hidden = !!U.sk; $('#stkplay').hidden = !U.sk; if (U.sk) renderStk();
   const live = !!LD(KEYS.sc), best = M.results;
   $('#rcards').innerHTML = '<div class="card rc"><div class="meta"><span class="tag">Free play</span><span class="tag">All markets</span></div><h3>Free play</h3><p>Random news and a calendar of reports. Nothing is scripted, so you build your own habits. This is where your daily goals live.</p><div class="btns"><button class="btn" data-r="free">' + (M.mode === 'free' ? 'Back to free play' : 'Free play') + '</button></div></div>' +
     REPLAY_ORDER.map(s => '<div class="card rc"><div class="meta"><span class="tag">' + s.date + '</span><span class="tag">' + s.tag + '</span><span class="tag">' + s.level + '</span></div><h3>' + s.title + '</h3><p>' + s.blurb + '</p><p class="sm mute">' + s.len + ' game hours · ' + s.ins.length + ' markets' + (best[s.id] != null ? ' · your best result <b class="' + cl(best[s.id]) + '">' + (best[s.id] >= 0 ? '+' : '') + nf(best[s.id], 1) + '%</b>' : '') + '</p><div class="btns"><button class="btn" data-r="' + s.id + '">' + (M.mode === 'sc' && S.sc && S.sc.id === s.id && !S.sc.done ? 'Resume replay' : 'Start replay') + '</button></div></div>').join('');
@@ -1172,6 +1184,95 @@ function replayEnd() {
 // ---------- academy ----------
 // ---------- training games ----------
 const TR = Training, TS = () => (M.train = M.train || {}), tstat = id => TS()[id] || { plays: 0, best: 0, right: 0, total: 0 };
+// ---------- stock replays: real daily closes, name and dates hidden until the end (stocksim.js, stockdata.js) ----------
+const SK = StockSim, SKD = window.STKD || [], SKS = () => (M.stk = M.stk || {});
+function renderStkCards() {
+  const el = $('#stkcards'); if (!el) return;
+  el.innerHTML = SKD.map(d => { const b = SKS()[d.id]; return '<div class="card rc"><div class="meta"><span class="tag">Stocks</span><span class="tag">' + d.level + '</span><span class="tag">' + d.days + ' days</span></div><h3>' + d.title + '</h3><p>' + d.blurb + '</p><p class="sm mute">' +
+    (b ? 'Best ' + (b.best >= 0 ? '+' : '') + nf(b.best, 1) + '% · played ' + b.plays + (b.plays === 1 ? ' time' : ' times') : 'Not played yet') + '</p><button class="btn" data-sk="' + d.id + '">' + (b ? 'Play again' : 'Play') + '</button></div>'; }).join('');
+}
+function stkStart(id) {
+  const rep = SKD.find(d => d.id === id); if (!rep) return; stkPause();
+  U.sk = { rep, s: SK.create(rep), speed: 1, playing: false, f: { pct: 50, lev: 2, sl: 5, tp: 0 }, tm: null, msg: '', rp: null };
+  $('#rlist').hidden = true; $('#stkplay').hidden = false; renderStk(); scrollTo(0, 0);
+}
+function stkPause() { const k = U.sk; if (k && k.tm) { clearInterval(k.tm); k.tm = null; } if (k) k.playing = false; }
+function stkSetPlay(on) {
+  const k = U.sk; if (!k) return; stkPause();
+  if (on && !k.s.ended) { k.playing = true; k.tm = setInterval(() => { if (!U.sk || document.hidden || !$('#v-replays').classList.contains('on')) { stkPause(); if (U.sk) renderStk(); return; } stkDay(); }, Math.round(900 / k.speed)); }
+  renderStk();
+}
+function stkDay() {
+  const k = U.sk; if (!k || k.s.ended) return; const ev = SK.step(k.s);
+  for (const e of ev) if (e.k === 'close') { k.msg = e.h.why + ': ' + sgn(e.h.gain); buzz(30); }
+  if (k.s.ended) { stkPause(); stkFinish(); } renderStk();
+}
+function stkFinish() {
+  const k = U.sk, s = k.s; if (k.rp) return; k.rp = SK.report(s, k.rep);
+  const b = SKS()[k.rep.id] || { plays: 0, best: -1e9 }; b.plays++; b.best = Math.max(b.best, k.rp.ret); SKS()[k.rep.id] = b; ST('fxfighter-meta', M);
+}
+function renderStk() {
+  const k = U.sk; if (!k) return; const rep = k.rep, s = k.s, el = $('#stkplay'), px = SK.price(s), eq = SK.equity(s), p = s.pos, cur = s.pre + s.day, prev = s.p[cur - 1], chg = (px / prev - 1) * 100, f = k.f;
+  const seen = rep.news.filter(n => n[0] <= s.day).map(n => n[1]), bar = '<div class="tbar"><i style="width:' + Math.round((s.day + 1) / s.n * 100) + '%"></i></div>';
+  const opt = (arr, cur2, lab) => arr.map(v => '<option value="' + v + '"' + (v === cur2 ? ' selected' : '') + '>' + lab(v) + '</option>').join('');
+  const cash = s.cash, marg = Math.min(cash * f.pct / 100, cash / (1 + f.lev * SK.FEE)), away = marg >= 1000 ? Math.max(0, (cash - SK.STOP_OUT * marg) / (marg * f.lev) * 100) : 0;
+  let h = '<div class="card stk"><div class="tqh"><button class="btn sm alt" data-sk="back">← All stock replays</button><span class="sm mute">Day ' + (s.day + 1) + ' of ' + s.n + ' · ' + rep.level + '</span></div>' + bar +
+    '<h3 style="margin-top:8px">' + rep.title + '</h3><p class="sm mute" style="margin:0">' + rep.blurb + '</p><canvas id="skc" class="tpx" style="height:230px" role="img" aria-label="Price chart"></canvas>' +
+    '<p class="sm mute" style="margin:0">Price is indexed to 100 on the first day. The grey part is history before you start. Orange dots mark headlines.</p>' +
+    '<div class="head">' + (seen.length ? seen.slice(-2).map(t => '<div>' + t.replace(/</g, '&lt;') + '</div>').join('') : 'No headlines yet. Read the chart.') + '</div>' +
+    '<div class="skg"><div><b>' + nf(px, 2) + '</b><span>Price <i class="' + cl(chg) + '">' + (chg >= 0 ? '+' : '') + nf(chg, 1) + '% today</i></span></div><div><b>' + mon(eq) + '</b><span>Account <i class="' + cl(eq - SK.START) + '">' + sgn(eq - SK.START) + '</i></span></div><div><b>' + mon(s.cash) + '</b><span>Cash</span></div><div><b>' + mon(s.fees) + '</b><span>Fees paid</span></div></div>';
+  if (k.msg) h += '<p class="sm" style="margin:6px 0"><b>' + k.msg + '</b></p>';
+  if (!s.ended) {
+    if (p) {
+      const lq = SK.liqPx(s), u = SK.unreal(s);
+      h += '<div class="skp"><b>' + (p.dir > 0 ? 'Long' : 'Short') + ' · ' + p.lev + 'x · position ' + mon(p.notional) + '</b><span>Entry ' + nf(p.px, 2) + ' · now ' + nf(px, 2) + ' · profit <b class="' + cl(u) + '">' + sgn(u) + '</b> (' + (u >= 0 ? '+' : '') + nf(u / p.margin * 100, 1) + '% of margin)</span>' +
+        '<span class="sm mute">Stop ' + (p.sl ? nf(p.sl, 2) : 'none') + ' · Target ' + (p.tp ? nf(p.tp, 2) : 'none') + ' · Margin call at ' + nf(lq, 2) + ' (' + nf(Math.abs(lq / px - 1) * 100, 0) + '% away)</span><button class="btn alt" data-sk="close">Close trade</button></div>';
+    } else {
+      h += '<div class="skf"><label>Size<select data-f="pct">' + opt([10, 25, 50, 100], f.pct, v => v + '% of cash') + '</select></label><label>Leverage<select data-f="lev">' + opt(SK.LEVS, f.lev, v => v + 'x') + '</select></label>' +
+        '<label>Stop loss<select data-f="sl">' + opt([0, 2, 5, 10, 20], f.sl, v => v ? v + '% away' : 'None') + '</select></label><label>Take profit<select data-f="tp">' + opt([0, 5, 10, 20, 50], f.tp, v => v ? v + '% away' : 'None') + '</select></label></div>' +
+        '<p class="sm mute" style="margin:0">Position about ' + mon(marg * f.lev) + '. The margin call closes it if the price moves about ' + nf(away, 0) + '% against you. Fee ' + SK.FEE * 100 + '% each way.</p>' +
+        '<div class="skb"><button class="btn skbuy" data-sk="buy">Buy (long)</button><button class="btn skell" data-sk="sell">Sell (short)</button></div>';
+    }
+    h += '<div class="skc"><button class="btn sm" data-sk="play">' + (k.playing ? '⏸ Pause' : '▶ Play') + '</button><span class="seg">' + [1, 3, 8].map(v => '<button data-sk="spd" data-v="' + v + '" aria-pressed="' + (k.speed === v) + '">' + v + 'x</button>').join('') + '</span><button class="btn sm alt" data-sk="next">Next day</button></div>' +
+      '<p class="sm mute" style="margin:0">Stops and targets are checked on each day\'s close, so a gap can jump straight past yours. Practice with real history, not advice.</p>';
+  } else {
+    const r = k.rp || SK.report(s, rep);
+    h += '<div class="skp" style="margin-top:12px"><b style="font-size:18px">' + (s.bust ? 'Knocked out' : 'Replay finished') + '</b><span>Your result: <b class="' + cl(r.ret) + '">' + (r.ret >= 0 ? '+' : '') + nf(r.ret, 1) + '%</b> (' + mon(r.eq) + ') · buy and hold: <b class="' + cl(r.bh) + '">' + (r.bh >= 0 ? '+' : '') + nf(r.bh, 1) + '%</b></span>' +
+      '<span class="sm mute">' + r.trades + ' trade' + (r.trades === 1 ? '' : 's') + ', ' + r.wins + ' won · fees ' + mon(r.fees) + ' · deepest dip ' + r.maxdd + '%</span></div>' +
+      '<div class="head"><b>It was ' + rep.name + '</b>, ' + rep.from + ' to ' + rep.to + '. Worst day ' + nf(rep.worst, 1) + '% (' + rep.worstOn + '), best day +' + nf(rep.best, 1) + '% (' + rep.bestOn + ').</div>' +
+      (r.tips.length ? '<ul class="sm">' + r.tips.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') + '<p>' + rep.lesson + '</p><p class="sm mute">Prices are split-adjusted daily closes and approximate. Past results do not predict future prices.</p>' +
+      '<div class="skc"><button class="btn" data-sk="' + rep.id + '">Play again</button><button class="btn alt" data-sk="back">All stock replays</button></div>';
+  }
+  el.innerHTML = h + '</div>'; drawStk($('#skc'));
+}
+function cssCol(n) { const pr = document.createElement('i'); document.body.appendChild(pr); pr.style.color = 'var(--' + n + ')'; const c = getComputedStyle(pr).color; pr.remove(); return c; }
+function drawStk(cv) {
+  const k = U.sk; if (!cv || !k) return; const s = k.s, cur = s.pre + s.day, i0 = Math.max(0, cur - 160), pts = s.p.slice(i0, cur + 1), p = s.pos;
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth || 600, h = 230, L = 42, T = 8, B = 6; cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const extra = p ? [p.px, p.sl, p.tp, SK.liqPx(s)].filter(x => x > 0) : []; let lo = Math.min(...pts, ...extra), hi = Math.max(...pts, ...extra); const logy = hi / lo > 4, F = y => logy ? Math.log(y) : y; lo = F(lo); hi = F(hi); const pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;
+  const X = i => L + (i - i0) / Math.max(1, cur - i0 + Math.max(8, (cur - i0) * 0.04)) * (w - L - 8), Y = y => T + (hi - F(y)) / (hi - lo) * (h - T - B);
+  const mute = cssCol('mute'), ink = cssCol('ink'), up = cssCol('up'), dn = cssCol('dn'), line = cssCol('line'); c.font = '11px Inter,sans-serif'; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const q = lo + (hi - lo) * i / 4, y = T + (hi - q) / (hi - lo) * (h - T - B), v = logy ? Math.exp(q) : q; c.strokeStyle = line; c.globalAlpha = 0.35; c.beginPath(); c.moveTo(L, y); c.lineTo(w - 8, y); c.stroke(); c.globalAlpha = 1; c.fillStyle = mute; c.fillText(v >= 1000 ? nf(v, 0) : v >= 100 ? nf(v, 0) : nf(v, 1), 3, y + 4); }
+  const seg = (a, b, col) => { if (b <= a) return; c.beginPath(); for (let i = a; i <= b; i++) { const x = X(i), y = Y(s.p[i]); i === a ? c.moveTo(x, y) : c.lineTo(x, y); } c.strokeStyle = col; c.lineWidth = 1.6; c.stroke(); };
+  seg(i0, Math.min(cur, s.pre), mute); seg(Math.max(i0, s.pre), cur, ink);
+  if (i0 < s.pre) { const x = X(s.pre); c.strokeStyle = mute; c.setLineDash([2, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(x, T); c.lineTo(x, h - B); c.stroke(); c.setLineDash([]); c.fillStyle = mute; c.fillText('start', x + 4, T + 10); }
+  const lvl = (y, col, txt) => { if (!(y > 0)) return; const yy = Y(y); c.strokeStyle = col; c.setLineDash([5, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(L, yy); c.lineTo(w - 8, yy); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.fillText(txt, w - 8 - c.measureText(txt).width, yy - 3); };
+  if (p) { lvl(p.px, ink, 'entry'); lvl(p.sl, dn, 'stop'); lvl(p.tp, up, 'target'); lvl(SK.liqPx(s), '#f5a300', 'margin call'); }
+  c.fillStyle = '#f5a300'; for (const n of k.rep.news) { const i = s.pre + n[0]; if (i <= cur && i >= i0) { c.beginPath(); c.arc(X(i), Y(s.p[i]), 3.5, 0, 7); c.fill(); } }
+  const x = X(cur), y = Y(s.p[cur]); c.fillStyle = ink; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
+}
+$('#stkcards').addEventListener('click', e => { const b = e.target.closest('[data-sk]'); if (b) stkStart(b.dataset.sk); });
+$('#stkplay').addEventListener('click', e => {
+  const b = e.target.closest('[data-sk]'), k = U.sk; if (!b || !k) return; const a = b.dataset.sk;
+  if (a === 'back') { stkPause(); U.sk = null; $('#stkplay').hidden = true; $('#rlist').hidden = false; renderStkCards(); return; }
+  if (a === 'play') return stkSetPlay(!k.playing);
+  if (a === 'spd') { k.speed = +b.dataset.v; return k.playing ? stkSetPlay(true) : renderStk(); }
+  if (a === 'next') { stkPause(); return stkDay(); }
+  if (a === 'buy' || a === 'sell') { const r = SK.open(k.s, Object.assign({ dir: a === 'buy' ? 1 : -1 }, k.f)); k.msg = r.error || ''; if (r.pos) buzz(20); return renderStk(); }
+  if (a === 'close') { const h = SK.close(k.s, 'Closed by you'); if (h) k.msg = 'Closed: ' + sgn(h.gain); return renderStk(); }
+  stkStart(a);
+});
+$('#stkplay').addEventListener('change', e => { const f = e.target.dataset.f; if (f && U.sk) { U.sk.f[f] = +e.target.value; renderStk(); } });
 function renderTrain() {
   const el = $('#trainv'), t = U.tr; loadPx();
   if (!t) {

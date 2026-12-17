@@ -98,6 +98,18 @@
     { const t0 = P.S.t; P.catchUp(300); ok(P.S.t - t0 >= 290 && $('#dlg').open && $('#dlg-b').textContent.includes('While you were away'), 'catch-up after being away'); $('#dlg').close(); P.S.live = true; }
     { const r = P.E.open(P.S, 'EUR/USD', 1, 2000, 0, 0, 10); if (r.pos) P.E.close(P.S, r.pos.n, 1, 'Closed by you', []); click($('#nav [data-v=profile]')); ok($('#prof').textContent.includes('Total paid') && $('#prof .fbars .fb'), 'profile lists fees by wallet and day'); }
     { click($('#nav [data-v=trade]')); const n0 = P.U.n; click($('#zoomtools [data-z=in]')); const n1 = P.U.n; click($('#zoomtools [data-z=out]')); click($('#zoomtools [data-z=out]')); const n2 = P.U.n; ok(n1 < n0 && n2 > n1, 'zoom buttons change the number of candles ' + [n0, n1, n2]); cv0 = $('#chart'); cv0.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: 300, clientY: 100, cancelable: true })); ok(P.U.n < n2, 'the wheel zooms in'); P.U.pan = 20; P.draw && P.draw(); click($('#zoomtools [data-z=live]')); ok(P.U.pan === 0, 'Latest jumps back'); click($('#zoomtools [data-z=r]')); ok(!P.U.zn, 'reset clears the zoom'); }
+    // stock replays: real daily closes with the name hidden until the end
+    { click($('#nav [data-v=replays]')); ok($$('#stkcards .card').length >= 12, 'stock replays are listed (' + $$('#stkcards .card').length + ')');
+      click($('#stkcards [data-sk=bubble]')); ok(!$('#stkplay').hidden && $('#rlist').hidden && !!$('#skc') && $('#skc').width > 0, 'a stock replay opens with a chart');
+      ok(!/Nasdaq/.test($('#stkplay').textContent), 'the name stays hidden during play');
+      click($('#stkplay [data-sk=buy]')); ok(/Long/.test($('#stkplay .skp').textContent) && /Margin call at/.test($('#stkplay .skp').textContent), 'a long trade opens with a margin call level');
+      click($('#stkplay [data-sk=next]')); click($('#stkplay [data-sk=next]')); ok(/Day 3 of/.test($('#stkplay').textContent), 'days advance');
+      click($('#stkplay [data-sk=close]')); ok(!$('#stkplay .skp') && !!$('#stkplay [data-sk=sell]'), 'the trade closes and a new one can be placed');
+      click($('#stkplay [data-sk=sell]')); ok(/Short/.test($('#stkplay .skp').textContent), 'a short trade opens');
+      for (let i = 0; i < 200 && !/Replay finished|Knocked out/.test($('#stkplay').textContent); i++) click($('#stkplay [data-sk=next]'));
+      ok(/It was the Nasdaq/.test($('#stkplay').textContent) && /buy and hold/.test($('#stkplay').textContent), 'the end reveals what it was');
+      ok(P.M.stk && P.M.stk.bubble && P.M.stk.bubble.plays === 1, 'the result is saved');
+      click($('#stkplay [data-sk=back]')); ok(!$('#rlist').hidden && $('#stkplay').hidden, 'back to the list'); }
     click($('#nav [data-v=replays]')); ok($$('#rcards .card').length === 13, 'replay cards (free play + 6 real + 6 parodies)');
     click($('#rcards [data-r=snb]')); ok(P.S.sc && P.S.sc.id === 'snb' && $('#dlg').open, 'replay started with intro'); $('#dlg').close();
     ok(!$('#chips [data-id="BTC"]'), 'only replay markets shown'); P.M.speed = 0;

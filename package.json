@@ -9,7 +9,7 @@
   "homepage": "https://atsukio.github.io/FX-Fighter/",
   "scripts": {
     "serve": "node tools/serve.js",
-    "test": "node tests/engine.test.js && node tests/training.test.js",
+    "test": "node tests/engine.test.js && node tests/training.test.js && node tests/stocksim.test.js",
     "test:ui": "sh tools/run-ui-test.sh",
     "capture": "node tools/capture.js"
   },
