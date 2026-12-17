@@ -50,7 +50,9 @@ main{padding-block:16px 80px}
 .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:2px}
 .seg button{flex:1;min-height:38px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0003}
-input,select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%;font-size:16px}
+input,select{background-color:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%;font-size:16px}
+select{padding-right:30px;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:500}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--panel2)}
 .tag.buy{background:var(--upbg);color:var(--up)}.tag.sell{background:var(--dnbg);color:var(--dn)}
