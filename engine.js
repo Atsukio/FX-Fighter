@@ -15,7 +15,7 @@
     ['BTC', 'Bitcoin', 95000, 1, 0.0007, 0.0004, 0.001], ['ETH', 'Ethereum', 3400, 1.2, 0.0009, 0.0005, 0.01],
     ['SOL', 'Solana', 190, 1.5, 0.0012, 0.0008, 0.1], ['DOGE', 'Dogecoin', 0.35, 1.6, 0.0016, 0.0012, 100],
   ].map(([id, name, base, beta, idio, spreadF, lot]) => ({ id, name, kind: 'cx', a: 'cx', base, beta, idio, spreadF, lot,
-    sig: Math.sqrt((beta * MK) ** 2 + idio ** 2) * 24 * 1.15 }));
+    sig: Math.sqrt((beta * MK) ** 2 + idio ** 2) * 24 * 1.25 }));   // a little extra for jump risk: exchange hacks and other shocks
   const INS = Object.fromEntries([...FX, ...COINS].map(i => [i.id, i]));
 
   const TPC = 6, DAY = TPC * 96, HOUR = DAY / 24, WARM = DAY * 8 + DAY / 3, KEEP = 800, DAYOFF = Math.floor(WARM / DAY) - 1;
@@ -454,14 +454,40 @@ let rnd = Math.random;
     st.head = fill(pickB[0], c); st.body = fill(pickB[1], c); st.truth = truth; st.thread = thread(s, st, truth === null ? undefined : truth);
     addStory(s, st, ev); return st;
   }
+  // Exchange hacks happen every few days in the open market. Names are made up. Real hack: a whisper of odd outflows, then the theft, then the exchange
+  // promises to cover users. The coin the exchange held most falls hardest, the rest of crypto follows, the yen and franc firm, and part of it comes back.
+  // False alarm: social media claims a hack, the price dips, the exchange proves its reserves and the dip reverses.
+  const EXCH = ['Orbitex', 'Kitebase', 'Zenmarket', 'Lumenx', 'Pepperdex', 'Halvex', 'Mochibit', 'Brightport'];
+  function newHack(s, ev) {
+    const coins = COINS.map(c => c.id), real = rnd() < 0.6, x = pick(EXCH), hit = pick(coins), h = HOUR, r = between;
+    const at = t => s.t + Math.round(t * h), mv = (c, v) => [c, +v.toFixed(4)], rest = coins.filter(c => c !== hit), plan = [], alts = s.alts.map(a => a.id);
+    const st = { t: s.t, cat: real ? 'news' : 'rumour', c: hit, alt: null, up: false, src: real ? 'The Block' : 'Social media', st: 'live', plan, truth: real, arc: true };
+    if (real) {
+      const big = r(0.06, 0.11), back = r(0.4, 0.55), t1 = r(0.7, 1.3), t2 = t1 + r(4, 8), hits = [mv(hit, -big), ...rest.map(c => mv(c, -big * r(0.2, 0.4))), ...alts.map(c => mv(c, -big * r(0.8, 1.6))), mv('JPY', 0.004), mv('CHF', 0.003)];
+      st.head = x + ' exchange hacked: hackers drain its wallets'; st.body = 'Withdrawals at ' + x + ' are paused after an attack. ' + nameOf(hit) + ' was the coin most affected.';
+      plan.push({ t: at(0), text: 'Traders notice odd ' + nameOf(hit) + ' outflows from the ' + x + ' exchange', k: 'leak', src: 'On-chain sleuths', c: hit, up: false, mv: [mv(hit, -0.012)] });
+      plan.push({ t: at(t1), text: x + ' exchange hacked: hot wallets drained, withdrawals paused', src: 'The Block', c: hit, up: false, mv: hits, m2: hits.map(q => [q[0], 40]) });
+      plan.push({ t: at(t1 + 0.6), text: 'Stolen ' + nameOf(hit) + ' starts moving through mixers, on-chain data shows', k: 'late', src: 'On-chain sleuths', c: hit, up: false });
+      plan.push({ t: at(t2), text: x + ' says it will cover customer losses from its reserves and reopen withdrawals', src: 'Bloomberg', c: hit, up: true, mv: [mv(hit, big * back), ...rest.map(c => mv(c, big * back * 0.3)), mv('JPY', -0.002), mv('CHF', -0.0015)], out: 'REAL HACK', tone: 'dn', note: 'The hack was real. ' + nameOf(hit) + ' fell hard, other coins fell with it and safe-haven currencies firmed, then part of the move reversed when the exchange promised to repay.' });
+    } else {
+      const dip = r(0.025, 0.045), t1 = r(0.5, 1), t2 = t1 + r(2, 4);
+      st.head = 'Posts claim ' + x + ' exchange has been hacked'; st.body = 'Screenshots spread on social media. The exchange has not yet commented.';
+      plan.push({ t: at(0), text: 'Posts claim the ' + x + ' exchange has been hacked. Screenshots spread', k: 'leak', src: 'Social media', c: hit, up: false, mv: [mv(hit, -dip * 0.5)] });
+      plan.push({ t: at(t1), text: x + ' exchange: withdrawals look slow, users panic', src: 'Social media', c: hit, up: false, k: 'wire', mv: [mv(hit, -dip), ...rest.map(c => mv(c, -dip * 0.5))] });
+      plan.push({ t: at(t2), text: x + ' says it was a false alarm: a maintenance delay, and publishes proof its funds are safe', src: 'Reuters', c: hit, up: true, mv: [mv(hit, dip * 1.5), ...rest.map(c => mv(c, dip * 0.7))], out: 'FALSE ALARM', tone: 'up', note: 'No hack happened. The scare was a slow withdrawal and panic posts, and the price recovered.' });
+    }
+    st.arc = true; st.thread = thread(s, st, real ? true : false); addStory(s, st, ev); return st;
+  }
   function runStories(s, ev) {
     for (const st of s.stories || []) {
       while (st.plan.length && st.plan[0].t <= s.t) {
         const e = st.plan.shift();
         if (e.mv) for (const [c, x] of e.mv) { if (!(c in s.c) && !(c in s.v)) continue; const j = x * 0.3; bump(s, c, j); s.shocks.push({ c, rem: x - j }); s.hot[c] = s.t + 8; }
+        if (e.text) { if (e.m2) for (const [c, x, hot] of e.m2) s.hot[c] = s.t + (hot || 20); pushNews(s, { t: s.t, c: e.c || st.c, up: !!e.up, text: e.text, src: e.src, kind: e.k, wire: !!e.k, big: !e.k }, ev); }
         if (e.out) { st.st = 'done'; st.out = e.out; st.tone = e.tone; st.note = e.note; }
         if (e.measure || e.out) { const v = valueOf(s, st.c); if (v && st.p0) st.moved = +((v / st.p0 - 1) * 100).toFixed(2); }
-        if (e.out) { pushNews(s, { t: s.t, c: st.c, up: st.tone !== 'dn', text: 'Fact check: ' + e.note, src: 'Fact check', kind: 'late', wire: true }, ev); ev.push({ k: 'story', id: st.id, st: 'done' }); }
+        if (e.out && st.arc) ev.push({ k: 'story', id: st.id, st: 'done' });
+        if (e.out && !st.arc) { pushNews(s, { t: s.t, c: st.c, up: st.tone !== 'dn', text: 'Fact check: ' + e.note, src: 'Fact check', kind: 'late', wire: true }, ev); ev.push({ k: 'story', id: st.id, st: 'done' }); }
       }
     }
   }
@@ -572,6 +598,10 @@ let rnd = Math.random;
         if (pool.length && Object.keys(s.halts).length < 2) { const id = pick(pool), why = pick(HALTWHY), hrs = between(2, 7); s.halts[id] = { u: s.t + Math.round(hrs * HOUR), w: why };
           pushNews(s, { t: s.t, c: id, up: false, text: id + ' trading is suspended: ' + why, src: 'Exchange notice', kind: 'wire', wire: true }, ev); ev.push({ k: 'halt', id }); }
       }
+    }
+    if (random && !quiet) {
+      if (!(s.nextHack > 0)) s.nextHack = s.t + Math.round(DAY * between(1.5, 4));
+      if (s.t >= s.nextHack) { s.nextHack = s.t + Math.round(DAY * between(4, 9)); if (!(s.stories || []).some(q => q.arc && q.st === 'live')) newHack(s, ev); }
     }
     for (const a of s.alts) s.c[a.id] *= Math.exp(a.beta * market + gauss() * a.idio * (s.hot[a.id] > s.t ? 1.6 : 1));
     if (random && !quiet) {

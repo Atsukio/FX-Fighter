@@ -221,3 +221,19 @@ console.log('fees ok');
   const sc = E.create({ sc: require('../scenarios.js').byId.snb }); assert(E.micro(sc).length === 0, 'no live ticks in a replay');
 }
 console.log('live ticks ok');
+
+// exchange hacks: a story arc moves several coins together, hurts the hit coin most, and ends as a real hack or a false alarm
+{
+  let real = 0, fake = 0;
+  for (let k = 0; k < 24; k++) {
+    const z = E.create(); z.nextHack = z.t; run(z, 2);
+    const st = (z.stories || []).find(q => q.arc); assert(st, 'a hack story starts when due');
+    const hit = st.c, p0 = z.c[hit], heads = []; let low = p0;
+    for (let i = 0; i < E.DAY * 1.5; i++) { for (const e of E.step(z)) if (e.k === 'news') heads.push(e.n.text); low = Math.min(low, z.c[hit]); }
+    assert(st.st === 'done' && /REAL HACK|FALSE ALARM/.test(st.out), 'the arc resolves: ' + st.out);
+    assert(low < p0 * 0.99, 'the hit coin dipped');
+    if (st.out === 'REAL HACK') { real++; assert(low < p0 * 0.95, 'a real hack is a big drop'); assert(heads.some(h => /hacked: hot wallets drained/.test(h)) && heads.some(h => /cover customer losses/.test(h)), 'hack headlines: ' + heads.join(' | ')); } else fake++;
+    assert(z.nextHack > z.t, 'the next hack is scheduled later');
+  }
+  assert(real > 3 && fake > 3, 'both kinds occur ' + real + '/' + fake); console.log('exchange hack tests ok');
+}
