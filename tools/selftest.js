@@ -73,6 +73,17 @@
     const l = P.E && Academy.lessons.find(x => x.id === 'pairs'); for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
+    // training games
+    click($('#nav [data-v=train]')); ok($$('#trainv .tgrid .card').length === 5, 'training: five games listed');
+    for (const g of ['callit', 'size', 'liq', 'news']) {
+      click($('#trainv [data-g=' + g + ']')); ok(!!$('#trainv .tq .opts button') && $$('#trainv .opts button').length >= 2, 'training: ' + g + ' shows a question');
+      const n = $$('#trainv .tbar').length; for (let k = 0; k < 12 && !$('#trainv .tres'); k++) { click($('#trainv .opts button')); ok(!!$('#trainv .fb'), 'training: ' + g + ' gives feedback'); click($('#trainv [data-t=next]')); }
+      ok(!!$('#trainv .tres') && /\d+ \/ \d+/.test($('#trainv .tres').textContent), 'training: ' + g + ' ends with a score'); click($('#trainv [data-t=quit]'));
+    }
+    click($('#trainv [data-g=hilo]')); ok(!!$('#tc') && $('#tc').width > 0, 'training: higher or lower draws a chart');
+    click($('#trainv .opts button')); ok(!!$('#trainv .fb') && !!$('#trainv [data-t=next]'), 'training: higher or lower reveals the hour'); click($('#trainv [data-t=quit]'));
+    ok(P.M.train && P.M.train.size && P.M.train.size.plays === 1, 'training: results are saved');
+    click($('#nav [data-v=trade]'));
     // replays
     { let n = 0; while (P.S.stories.length < 6 && n++ < 6000) P.handle(P.E.step(P.S)); click($('#nav [data-v=news]')); ok($$('#newsv .story').length >= 4, 'news page lists stories (' + $$('#newsv .story').length + ')');
       ok(/This run/.test($('#newsv').textContent), 'news shows the run world'); click($('#newsv [data-th]')); ok(!!$('#newsv .cm') || /No comments yet/.test($('#newsv').textContent), 'a discussion opens');

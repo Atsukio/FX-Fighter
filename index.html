@@ -212,7 +212,16 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
  .ticket .calc{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;margin-top:10px}.ticket .calc div{gap:8px}
 }
 }.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
-.tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}.info{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--mute);border-radius:50%;font:600 10px Inter,sans-serif;color:var(--mute);cursor:help;position:relative;vertical-align:middle;font-style:normal}.info:hover,.info:focus{color:var(--ink);border-color:var(--ink);outline:0}.infotip{position:fixed;z-index:70;width:230px;padding:8px 10px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:400 12px/1.4 Inter,sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}.tbl td small{display:inline;font-size:12px;color:var(--mute)}.tbl td .l{white-space:nowrap}.tbl td .px.mute{color:var(--mute)}.tbl .liqv{color:#f5a300;font-weight:600}.tbl .dn small,.tbl .up small{color:inherit;opacity:.8}
+.tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}
+.tgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.tgrid .card{display:flex;flex-direction:column;gap:6px}.tgrid .card p{margin:0;flex:1}
+.tq{max-width:760px}.tq .tqh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tq .head{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:16px;margin:8px 0}
+.tq .opts{display:grid;gap:8px;margin:12px 0}.tq .opts button{text-align:left;padding:12px 14px;border-radius:12px;background:var(--panel2);font-weight:600;min-height:48px;border:2px solid transparent}
+.tq .opts button:not(:disabled):hover{border-color:var(--cheese)}.tq .opts button.ok{border-color:var(--up);background:color-mix(in srgb,var(--up) 16%,var(--panel2))}.tq .opts button.no{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 16%,var(--panel2))}
+.tq .fb{text-align:left;border-radius:12px;padding:12px 14px;margin-top:6px;background:var(--panel2)}.tq .fb.good{border-left:4px solid var(--up)}.tq .fb.bad{border-left:4px solid var(--dn)}.tq .fb p{margin:4px 0}
+.tq .tbar{height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-bottom:10px}.tq .tbar i{display:block;height:100%;background:var(--cheese)}
+.tq canvas{width:100%;height:190px;border-radius:12px;background:var(--panel2);cursor:default}
+.tres{text-align:center;padding:10px 0}.tres .big{font:700 44px Outfit,Inter,sans-serif}.info{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--mute);border-radius:50%;font:600 10px Inter,sans-serif;color:var(--mute);cursor:help;position:relative;vertical-align:middle;font-style:normal}.info:hover,.info:focus{color:var(--ink);border-color:var(--ink);outline:0}.infotip{position:fixed;z-index:70;width:230px;padding:8px 10px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);font:400 12px/1.4 Inter,sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}.tbl td small{display:inline;font-size:12px;color:var(--mute)}.tbl td .l{white-space:nowrap}.tbl td .px.mute{color:var(--mute)}.tbl .liqv{color:#f5a300;font-weight:600}.tbl .dn small,.tbl .up small{color:inherit;opacity:.8}
 .ticket .tkh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ticket .tkh .ch-head{flex:1;margin:0!important}
 .onetap{align-items:center;gap:6px;font-size:13px;color:var(--mute);margin:0}.onetap input{width:18px;height:18px}
 @media(max-width:819px){
@@ -336,7 +345,7 @@ body[data-mode=free] #spd{display:none}
   <div class="bar">
     <a class="brand" href="#trade" aria-label="FX Fighter"><img src="icon.svg" width="32" height="32" alt="" decoding="async">FX Fighter</a>
     <nav id="nav" role="tablist" aria-label="Sections">
-      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
+      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="train">Train</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
     </nav>
     <div class="nw"><small>Net worth · goal ¥20,000,000</small><b id="nw" class="num">¥300,000</b><div class="quest" role="img" aria-label="Progress to the 20 million yen goal" id="quest"><i id="qb"></i></div></div>
   </div>
@@ -440,6 +449,8 @@ body[data-mode=free] #spd{display:none}
   <div class="lessons" id="lessons"><div class="card" id="llist"></div><div class="card" id="lread"></div></div>
   <div class="card" id="gloss" hidden><label for="gq">Search terms</label><input id="gq" placeholder="spread, margin, strike…" autocomplete="off"><div id="gl" style="margin-top:12px"></div></div></section>
 
+<section id="v-train" class="view"><h1 class="h1 disp">Train</h1><div id="trainv"></div></section>
+
 <section id="v-insights" class="view"><h1 class="h1 disp">Insights</h1>
   <p class="lead">Your coach reads your closed trades and open positions and points out habits, good and bad. The more you trade, the better it gets.</p>
   <div id="ins"></div></section>
@@ -456,7 +467,7 @@ body[data-mode=free] #spd{display:none}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div id="dlg-b"></div></dialog>
-<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script>
+<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script>
 <script>
 {
 const E = Engine, SC = Scenarios, AC = Academy, VZ = Visuals;
@@ -554,13 +565,13 @@ function go(v) {
   M.view = v; U.edit = null; document.body.dataset.view = v; sheet(null);
   for (const el of $$('.view')) el.classList.toggle('on', el.id === 'v-' + v);
   for (const b of $$('#nav button')) b.setAttribute('aria-selected', b.dataset.v === v);
-  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy();
+  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain();
   else if (v === 'insights') renderInsights(); else renderProfile();
   history.replaceState(null, '', '#' + v); scrollTo(0, 0); update();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'train', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
 
 function setSpeed(i, quiet) {
   if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
@@ -1155,6 +1166,71 @@ function replayEnd() {
 }
 
 // ---------- academy ----------
+// ---------- training games ----------
+const TR = Training, TS = () => (M.train = M.train || {}), tstat = id => TS()[id] || { plays: 0, best: 0, right: 0, total: 0 };
+function renderTrain() {
+  const el = $('#trainv'), t = U.tr;
+  if (!t) {
+    el.innerHTML = '<p class="lead">Quick drills with instant coaching. Nothing is at stake, there is no clock and no money, just practice at the decisions every trader has to make. Educational only, never advice.</p><div class="tgrid">' +
+      TR.GAMES.map(g => { const s = tstat(g.id); return '<div class="card"><div class="meta"><span class="tag">' + g.level + '</span><span class="tag">' + g.rounds + ' rounds</span></div><h3>' + g.title + '</h3><p>' + g.blurb + '</p><p class="sm mute">' +
+        (s.plays ? 'Best ' + s.best + '/' + g.rounds + ' · ' + Math.round(s.right / Math.max(1, s.total) * 100) + '% right over ' + s.total + ' answers' : 'Not played yet') + '</p><button class="btn" data-g="' + g.id + '">' + (s.plays ? 'Play again' : 'Play') + '</button></div>'; }).join('') + '</div>' +
+      '<p class="sm mute" style="margin-top:12px">Stock and market stories are paraphrased and approximate. Made-up stories are labelled as such. Past results do not predict future prices.</p>';
+    return;
+  }
+  const n = t.rounds.length, bar = '<div class="tbar"><i style="width:' + Math.round((t.done ? n : t.i) / n * 100) + '%"></i></div>';
+  if (t.done) {
+    const g = TR.GAMES.find(x => x.id === t.g), s = tstat(t.g);
+    el.innerHTML = '<div class="card tq">' + bar + '<div class="tres"><div class="big">' + t.score + ' / ' + n + '</div><p><b>' + (t.score === n ? 'Perfect round!' : t.score >= n * 0.7 ? 'Well played' : t.score >= n * 0.4 ? 'Getting there' : 'Good practice') + '</b></p><p>' + TR.coach(t.g, t.score, n) + '</p>' +
+      (t.g === 'hilo' ? '<p class="sm mute">Longest streak this game: ' + t.best + '. Random guessing averages ' + nf(n / 2, 0) + ' out of ' + n + '.</p>' : '') + '<p class="sm mute">' + g.title + ' · best ' + s.best + '/' + n + '</p>' +
+      '<button class="btn" data-t="again">Play again</button> <button class="btn alt" data-t="quit">All games</button></div></div>';
+    return;
+  }
+  const r = t.rounds[t.i], a = t.ans, head = '<div class="tqh"><button class="btn sm alt" data-t="quit">← All games</button><span class="sm mute">Round ' + (t.i + 1) + ' of ' + n + ' · Score ' + t.score + '</span></div>' + bar;
+  if (t.g === 'hilo') {
+    el.innerHTML = '<div class="card tq">' + head + '<span class="tag">Charts</span><h3 style="margin-top:8px">What will ' + r.id + ' do over the next hour?</h3><p class="sm mute">The chart shows the last ' + r.before.length + ' fifteen-minute candles. Pick higher or lower than the last price.</p><canvas id="tc" aria-label="Price chart"></canvas>' +
+      '<div class="opts">' + ['Higher', 'Lower'].map((o, i) => '<button data-o="' + i + '"' + (a ? ' disabled' : '') + ' class="' + (a ? (i === r.ans ? 'ok' : a.i === i ? 'no' : '') : '') + '">' + (i ? '▼ ' : '▲ ') + o + '</button>').join('') + '</div>' +
+      (a ? '<div class="fb ' + (a.ok ? 'good' : 'bad') + '"><b>' + (a.ok ? 'Correct!' : 'Not this time.') + '</b><p>' + r.why + '</p><p class="sm mute">Streak: ' + t.streak + ' · Tip: in short windows price direction is close to a coin flip. What matters is how much you risk and how you exit.</p></div><button class="btn" data-t="next" style="margin-top:10px">' + (t.i + 1 >= n ? 'See result' : 'Next round') + '</button>' : '') + '</div>';
+    drawMini($('#tc'), a ? r.after : r.before, a ? r.before.length : -1);
+    return;
+  }
+  el.innerHTML = '<div class="card tq">' + head + '<span class="tag">' + r.tag + '</span>' + (r.head ? '<div class="head">' + r.head.replace(/</g, '&lt;') + '</div>' : '') + (r.ctx ? '<p class="sm mute">' + r.ctx.replace(/</g, '&lt;') + '</p>' : '') + '<h3>' + r.q + '</h3><div class="opts">' +
+    r.opts.map((o, i) => '<button data-o="' + i + '"' + (a ? ' disabled' : '') + ' class="' + (a ? (i === r.ans ? 'ok' : a.i === i ? 'no' : '') : '') + '">' + o + '</button>').join('') + '</div>' +
+    (a ? '<div class="fb ' + (a.ok ? 'good' : 'bad') + '"><b>' + (a.ok ? 'Correct!' : 'Not quite.') + '</b>' + (r.reveal ? '<p class="sm mute">This was: ' + r.reveal + '</p>' : '') + '<p>' + r.why + '</p>' + (r.approx ? '<p class="sm mute">Numbers are rounded and approximate.</p>' : '') + (r.fun ? '<p class="sm mute">This one is a made-up story.</p>' : '') + '</div><button class="btn" data-t="next" style="margin-top:10px">' + (t.i + 1 >= n ? 'See result' : 'Next round') + '</button>' : '') + '</div>';
+}
+function hiloRound(t) {
+  const id = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD'][Math.floor(Math.random() * 5)], st = t.st, ca = st.candles[id], cp = a => a.map(c => c.slice(0, 5));
+  const before = cp(ca.slice(-36)), p0 = E.mid(st, id), n0 = ca.length;
+  for (let i = 0; i < 24; i++) E.step(st); E.restore(S);
+  const p1 = E.mid(st, id), after = cp(st.candles[id].slice(-(36 + (st.candles[id].length - n0)))), up = p1 >= p0, mv = (p1 / p0 - 1) * 100;
+  return { id, before, after, ans: up ? 0 : 1, why: id + ' went ' + (up ? 'up' : 'down') + ' about ' + nf(Math.abs(mv), 3) + '% over the hour.' };
+}
+function drawMini(cv, cs, split) {
+  if (!cv || !cs.length) return; const dpr = devicePixelRatio || 1, w = cv.clientWidth || 600, hgt = 190; cv.width = w * dpr; cv.height = hgt * dpr; const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  let lo = Math.min(...cs.map(k => k[3])), hi = Math.max(...cs.map(k => k[2])); const pad = (hi - lo) * 0.08 || hi * 0.001; lo -= pad; hi += pad;
+  const bw = w / cs.length, Y = v => hgt - (v - lo) / (hi - lo) * hgt, up = getComputedStyle(document.body).getPropertyValue('--up') || '#2ebd85', dn = getComputedStyle(document.body).getPropertyValue('--dn') || '#f6465d';
+  cs.forEach((k, i) => { const x = i * bw + bw / 2, col = k[4] >= k[1] ? up : dn; c.strokeStyle = col; c.fillStyle = col; c.beginPath(); c.moveTo(x, Y(k[2])); c.lineTo(x, Y(k[3])); c.stroke(); const y1 = Y(Math.max(k[1], k[4])), y2 = Y(Math.min(k[1], k[4])); c.fillRect(x - bw * 0.32, y1, bw * 0.64, Math.max(1, y2 - y1)); });
+  if (split > 0) { const x = split * bw; c.strokeStyle = '#f5a300'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, hgt); c.stroke(); c.setLineDash([]); c.fillStyle = '#f5a300'; c.font = '12px Inter,sans-serif'; c.fillText('the next hour →', Math.min(x + 6, w - 100), 14); }
+  else { const y = Y(cs[cs.length - 1][4]); c.strokeStyle = '#f5a300'; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); c.setLineDash([]); }
+}
+function trainStart(g) {
+  const t = { g, i: 0, score: 0, ans: null, streak: 0, best: 0 };
+  if (g === 'hilo') { t.st = E.create({ clockMin: utcMin() }); E.restore(S); t.rounds = Array.from({ length: TR.GAMES.find(x => x.id === g).rounds }, () => null); t.rounds[0] = hiloRound(t); }
+  else t.rounds = TR.rounds(g, { SC });
+  U.tr = t; renderTrain(); scrollTo(0, 0);
+}
+function trainFinish(t) {
+  const s = TS(), o = s[t.g] || { plays: 0, best: 0, right: 0, total: 0 }; o.plays++; o.best = Math.max(o.best, t.score); o.right += t.score; o.total += t.rounds.length; s[t.g] = o; t.done = true;
+  if (t.st) { delete t.st; E.restore(S); } ST('fxfighter-meta', M);
+}
+$('#trainv').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const t = U.tr;
+  if (b.dataset.g) return trainStart(b.dataset.g);
+  if (!t) return;
+  if (b.dataset.t === 'quit') { if (t.st) { delete t.st; E.restore(S); } U.tr = null; return renderTrain(); }
+  if (b.dataset.t === 'again') return trainStart(t.g);
+  if (b.dataset.t === 'next') { t.i++; t.ans = null; if (t.i >= t.rounds.length) trainFinish(t); else if (t.g === 'hilo') t.rounds[t.i] = hiloRound(t); return renderTrain(); }
+  if (b.dataset.o != null && !t.ans) { const i = +b.dataset.o, r = t.rounds[t.i], ok = i === r.ans; t.ans = { i, ok }; if (ok) { t.score++; t.streak++; t.best = Math.max(t.best, t.streak); } else t.streak = 0; buzz(ok ? 15 : 40); renderTrain(); }
+});
 function renderAcademy() {
   const lv = [...new Set(AC.lessons.map(l => l.level))];
   $('#llist').innerHTML = lv.map(v => '<div class="lvlh">' + v.toUpperCase() + '</div>' + AC.lessons.filter(l => l.level === v).map(l => { const d = M.lessons[l.id] && M.lessons[l.id].passed;
@@ -1324,7 +1400,7 @@ if (!M.seen) {
 }
 const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
-const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'insights', 'profile'].includes(v0) ? v0 : M.view);
+const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'train', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
 window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save, catchUp };
 if (wantTest) { const sc = document.createElement('script'); sc.src = location.search.includes('shot') ? 'tools/shot.js' : 'tools/selftest.js'; document.body.append(sc); }

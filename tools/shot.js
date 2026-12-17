@@ -13,3 +13,8 @@
   if (/sheet/.test(s) && $('#qbuy')) $('#qbuy').click();
   if (/pos/.test(s) && $('#qpos')) { $('#buy').click(); $('#qpos').click(); const r = $('#lbody .tbl.pos tr[data-n]'); if (r && /exp/.test(s)) r.classList.add('ex'); }
 })();
+// ?shot&train opens the Train page; &train&q starts the first game and answers once
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/train/.test(s)) return;
+  $('#nav [data-v=train]').click(); if (/call/.test(s)) { $('#trainv [data-g=callit]').click(); if (/ans/.test(s)) $('#trainv .opts button').click(); }
+})();
