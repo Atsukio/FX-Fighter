@@ -41,3 +41,13 @@ assert(T.NEWS.every(n => n.t && n.why), 'news has reasons');
 // currency events: the keyed answer follows the sign of the move
 for (let i = 0; i < 200; i++) for (const r of T.rounds('callit', { rng, SC, n: 8 })) if (r.tag !== 'Stocks' && r.tag !== 'Stocks (made-up story)') assert([0, 1, 2].includes(r.ans) && r.head, 'currency round');
 console.log('training tests passed');
+
+// Gold events exist and the stock picks are balanced between buy and sell (so the drill does not teach "always sell")
+{
+  const T2 = require('../training.js'), SC2 = require('../scenarios.js');
+  assert(T2.STOCKS.filter(e => /^gold-/.test(e.id)).length >= 6, 'gold events');
+  assert(new Set(T2.STOCKS.map(e => e.id)).size === T2.STOCKS.length, 'unique stock ids');
+  let b = 0, sl = 0; for (let k = 0; k < 200; k++) T2.rounds('callit', { SC: SC2, n: 6 }).forEach(r => { if (r.tag === 'Stocks') { if (r.ans === 0) b++; else if (r.ans === 1) sl++; } });
+  assert(b > 0.6 * sl && sl > 0.6 * b, 'stock rounds are balanced between buy and sell: ' + b + '/' + sl);
+  console.log('gold and balance tests passed');
+}
