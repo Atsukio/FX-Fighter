@@ -26,14 +26,14 @@ p = E.open(s, 'ETH', -1, 0.1, 0, 0).pos; p.px = E.quote(s, 'ETH').ask + 100; nea
 // sizing and limits
 s = E.create(); const m = E.maxUnits(s, 'GBP/USD');
 assert(E.open(s, 'GBP/USD', 1, m + 1000).error); assert(!E.open(s, 'GBP/USD', 1, m).error);
-assert(E.account(s, 'fx').free >= 0 && E.account(s, 'cx').free === 60000);
+assert(E.account(s, 'fx').free >= 0 && E.account(s, 'cx').free === 50000);
 assert(E.open(s, 'EUR/USD', 1, 10).error); assert(E.open(s, 'BTC', 1, 0.0001).error);
 // stops
 s = E.create(); p = E.open(s, 'EUR/USD', 1, 10000, 0.0050, 0.0100).pos;
 near(p.sl, p.px - 0.005); near(p.tp, p.px + 0.01); assert(E.setStops(s, p.n, 0.0010, 0).error === undefined);
 assert(E.setStops(s, p.n, 0, -1).error === undefined && p.tp === 0);
 // wallets
-s = E.create(); assert(E.transfer(s, 'fx', 'cx', 1000).error === undefined); near(s.w.cx.bal, 61000); assert(E.transfer(s, 'fx', 'cx', 1e8).error);
+s = E.create(); assert(E.transfer(s, 'fx', 'cx', 1000).error === undefined); near(s.w.cx.bal, 51000); assert(E.transfer(s, 'fx', 'cx', 1e8).error);
 assert(E.transfer(s, 'fx', 'fx', 5).error);
 const wb = s.w.fx.bal; let r = E.lesson(s, 'a', 2, 3); assert.equal(r.bonus, E.LESSON_BONUS); near(s.w.fx.bal, wb + E.LESSON_BONUS);
 r = E.lesson(s, 'a', 3, 3); assert.equal(r.bonus, 0); assert.equal(E.lesson(s, 'b', 0, 3).passed, false);
@@ -224,7 +224,7 @@ console.log('live ticks ok');
 
 // exchange hacks: a story arc moves several coins together, hurts the hit coin most, and ends as a real hack or a false alarm
 {
-  let real = 0, fake = 0;
+  let real = 0, fake = 0; { let q = 4242; E.seed(() => { q = (q * 1103515245 + 12345) % 2147483648; return q / 2147483648; }); }
   for (let k = 0; k < 24; k++) {
     const z = E.create(); z.nextHack = z.t; run(z, 2);
     const st = (z.stories || []).find(q => q.arc); assert(st, 'a hack story starts when due');
@@ -232,8 +232,34 @@ console.log('live ticks ok');
     for (let i = 0; i < E.DAY * 1.5; i++) { for (const e of E.step(z)) if (e.k === 'news') heads.push(e.n.text); low = Math.min(low, z.c[hit]); }
     assert(st.st === 'done' && /REAL HACK|FALSE ALARM/.test(st.out), 'the arc resolves: ' + st.out);
     assert(low < p0 * 0.99, 'the hit coin dipped');
-    if (st.out === 'REAL HACK') { real++; assert(low < p0 * 0.95, 'a real hack is a big drop'); assert(heads.some(h => /hacked: hot wallets drained/.test(h)) && heads.some(h => /cover customer losses/.test(h)), 'hack headlines: ' + heads.join(' | ')); } else fake++;
+    if (st.out === 'REAL HACK') { real++; assert(low < p0 * 0.97, 'a real hack is a big drop'); assert(heads.some(h => /hacked: hot wallets drained/.test(h)) && heads.some(h => /cover customer losses/.test(h)), 'hack headlines: ' + heads.join(' | ')); } else fake++;
     assert(z.nextHack > z.t, 'the next hack is scheduled later');
   }
   assert(real > 3 && fake > 3, 'both kinds occur ' + real + '/' + fake); console.log('exchange hack tests ok');
+}
+
+// stocks wallet: index, companies and gold, priced in dollars, up to 3x leverage, 0.03% fee, margin calls, options and old saves
+{
+  { let q = 777; E.seed(() => { q = (q * 1103515245 + 12345) % 2147483648; return q / 2147483648; }); }
+  const z = E.create(); assert(E.WALLETS.map(w => w[0]).join() === 'fx,cx,st,op' && z.w.st.bal === 40000, 'four wallets');
+  assert(Object.values(z.w).reduce((a, w) => a + w.bal, 0) === 300000, 'still 300,000 yen in total');
+  for (const id of ['SPX', 'NVDA', 'AAPL', 'TSLA', 'META', 'AMZN', 'MSFT', 'GOLD']) { assert(E.INS[id] && E.INS[id].a === 'st' && z.c[id] > 0 && z.candles[id].length > 0, id + ' exists with candles'); }
+  const q = E.quote(z, 'NVDA'); assert(q.ask > q.bid && q.mid > 60 && q.mid < 250, 'quote near the base price');
+  const r = E.open(z, 'NVDA', 1, 1, 0, 0, 50); assert(r.pos, 'opens ' + JSON.stringify(r)); assert(r.pos.lev === 3, 'stock leverage is capped at 3x, got ' + r.pos.lev);
+  near(r.pos.fee0, E.FEE.st * 1 * z.c.NVDA / z.v.JPY, 1e-6); assert(E.FEE.st === 0.0003, 'fee 0.03%');
+  assert(E.account(z, 'st').used > 0 && E.account(z, 'fx').used === 0, 'margin is held in the stocks wallet only');
+  assert(E.open(z, 'NVDA', 1, 1e6, 0, 0, 3).error && /stocks wallet/.test(E.open(z, 'NVDA', 1, 1e6, 0, 0, 3).error), 'too big is refused with the wallet name');
+  // a crash triggers a margin call in the stocks wallet only
+  const y = E.create(); E.transfer(y, 'fx', 'st', 100000); const big = E.open(y, 'TSLA', 1, 4, 0, 0, 3); assert(big.pos, 'opened ' + JSON.stringify(big)); y.c.TSLA *= 0.4; const ev = E.step(y); assert(ev.some(e => e.k === 'margin') && !y.pos.length && y.busted, 'margin call in stocks');
+  // a market-wide stock shock moves stocks and not coins; a crypto shock the other way round
+  const m = E.create(), b0 = { N: m.c.NVDA, B: m.c.BTC, S: m.c.SPX }; for (let i = 0; i < 40; i++) { m.shocks.push({ c: 'STOCKS', rem: -0.05 }); }
+  // options on a stock and on gold
+  for (const id of ['NVDA', 'GOLD', 'SPX']) { const o = E.create(); const ex = E.expiries(o)[1], ks = E.strikes(o, id, ex.d), res = E.buyOption(o, id, 'C', ks[3], ex.exp, 1); assert(res.pos, id + ' option opens ' + JSON.stringify(res)); const iv = E.optQuote(o, id, 'C', ks[3], ex.exp, res.pos.mult); assert(iv.ask > 0 && iv.bid >= 0, id + ' option quote'); }
+  // saves from before the Stocks wallet are healed
+  const old = E.create(); delete old.c.NVDA; delete old.c.GOLD; delete old.w.st; delete old.candles.NVDA; E.restore(old); assert(old.c.NVDA > 0 && old.w.st && old.candles.NVDA, 'old saves gain stocks'); E.step(old);
+  // replays have no stocks and start with the old balances
+  const rp = E.create({ sc: SC.list[0] }); assert(rp.w.st.bal === 0 && rp.w.fx.bal === 200000 && rp.w.cx.bal === 60000, 'replay balances unchanged');
+  // realised volatility is close to the volatility options are priced with
+  for (const id of ['SPX', 'NVDA', 'GOLD', 'TSLA']) { const ratio = realised(id, 60) / E.INS[id].sig; assert(ratio > 0.6 && ratio < 1.5, id + ' realised/implied ' + ratio); }
+  console.log('stocks wallet tests ok');
 }

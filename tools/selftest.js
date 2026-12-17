@@ -58,6 +58,11 @@
     // crypto
     click($('#wallets [data-w=cx]')); click($('#chips [data-id=ETH]')); click($('#sell')); ok(P.S.pos.some(p => p.id === 'ETH' && p.dir < 0), 'crypto short ' + $('#size').value); step(10);
     ok($('#acct').textContent.includes('Crypto wallet'), 'crypto account card');
+    // stocks wallet: an index, companies and gold
+    click($('#wallets [data-w=st]')); ok($$('#wallets button').length === 4 && $$('#chips button').length === 8 && !!$('#chips [data-id=GOLD]') && !!$('#chips [data-id=NVDA]'), 'stocks wallet lists 8 markets');
+    click($('#chips [data-id=NVDA]')); ok(/Nvidia/.test($('#tk-n').textContent) && /Size \(NVDA\)/.test($('#size-l').textContent), 'stock ticket is labelled in shares');
+    click($('#buy')); ok(P.S.pos.some(p => p.id === 'NVDA' && p.dir > 0 && p.a === 'st'), 'stock long ' + $('#tk-err').textContent + ' size ' + $('#size').value); ok($('#acct').textContent.includes('Stocks wallet'), 'stocks account card');
+    click($('#chips [data-id=GOLD]')); click($('#sell')); ok(P.S.pos.some(p => p.id === 'GOLD' && p.dir < 0), 'gold short ' + $('#tk-err').textContent); step(10);
     // transfer
     click($('#acct summary')); $('#tfa').value = '10000'; click($('#tfg')); ok(!$('#tfe').textContent, 'transfer ok ' + $('#tfe').textContent);
     // options
@@ -65,6 +70,8 @@
     ok($$('#chain button').length === 14 && /¥/.test($('#chain button').textContent), 'chain priced ' + $('#chain button').textContent);
     click($$('#chain button')[6]); ok(!$('#optsel').hidden && $('#pay').innerHTML.includes('polyline'), 'option selected with payoff'); click($('#obuy'));
     ok(P.S.pos.some(p => p.kind === 'op'), 'option bought ' + $('#op-err').textContent);
+    click($('#chips [data-id=GOLD]')); ok($$('#chain button').length === 14 && /¥/.test($('#chain button').textContent), 'option chain on gold is priced'); click($$('#chain button')[6]); click($('#obuy')); ok(P.S.pos.some(p => p.kind === 'op' && p.id === 'GOLD'), 'option on gold bought ' + $('#op-err').textContent);
+    click($('#chips [data-id=NVDA]')); click($$('#chain button')[6]); click($('#obuy')); ok(P.S.pos.some(p => p.kind === 'op' && p.id === 'NVDA'), 'option on a stock bought ' + $('#op-err').textContent);
     click($('#exps button:nth-child(3)')); ok($$('#chain button').length === 14, '7 day chain'); step(50);
     // insights with data
     for (const b of $$('#nav button')) { click(b); ok(!!$('#v-' + b.dataset.v).classList.contains('on'), 'view ' + b.dataset.v); }

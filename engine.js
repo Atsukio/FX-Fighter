@@ -16,16 +16,26 @@
     ['SOL', 'Solana', 190, 1.5, 0.0012, 0.0008, 0.1], ['DOGE', 'Dogecoin', 0.35, 1.6, 0.0016, 0.0012, 100],
   ].map(([id, name, base, beta, idio, spreadF, lot]) => ({ id, name, kind: 'cx', a: 'cx', base, beta, idio, spreadF, lot,
     sig: Math.sqrt((beta * MK) ** 2 + idio ** 2) * 24 * 1.25 }));   // a little extra for jump risk: exchange hacks and other shocks
-  const INS = Object.fromEntries([...FX, ...COINS].map(i => [i.id, i]));
+  // Stocks, an index and gold: simulated prices (not real quotes), a stock-market factor plus each one's own noise. Per-tick volatility is daily volatility / 24.
+  const MKS = 0.00035;
+  const STOCKS = [
+    ['SPX', 'S&P 500 index', 6970, 1, 0.00008, 0.0001, 0.01], ['NVDA', 'Nvidia', 123, 1.7, 0.0012, 0.0003, 0.1], ['AAPL', 'Apple', 327, 1, 0.00055, 0.0002, 0.1],
+    ['TSLA', 'Tesla', 364, 1.9, 0.00108, 0.0003, 0.1], ['META', 'Meta', 678, 1.3, 0.00101, 0.0003, 0.1], ['AMZN', 'Amazon', 250, 1.2, 0.00078, 0.0002, 0.1],
+    ['MSFT', 'Microsoft', 422, 1, 0.00082, 0.0002, 0.1], ['GOLD', 'Gold (per ounce)', 3700, 0.1, 0.00075, 0.0002, 0.01],
+  ].map(([id, name, base, beta, idio, spreadF, lot]) => ({ id, name, kind: 'st', a: 'st', base, beta, idio, spreadF, lot,
+    sig: Math.sqrt((beta * MKS) ** 2 + idio ** 2) * 24 * 1.15 }));
+  const INS = Object.fromEntries([...FX, ...COINS, ...STOCKS].map(i => [i.id, i]));
 
   const TPC = 6, DAY = TPC * 96, HOUR = DAY / 24, WARM = DAY * 8 + DAY / 3, KEEP = 800, DAYOFF = Math.floor(WARM / DAY) - 1;
-  const START = { fx: 200000, cx: 60000, op: 40000 };     // 300,000 yen of capital in total
+  const START = { fx: 170000, cx: 50000, op: 40000, st: 40000 };     // 300,000 yen of capital in total
+  const START_SC = { fx: 200000, cx: 60000, op: 40000, st: 0 };    // historic replays have no stocks, so they start as before
   const GOAL = 20000000;                                   // the quest: turn it into 20 million yen
-  const WALLETS = [['fx', 'Forex'], ['cx', 'Crypto'], ['op', 'Options']];
+  const WALLETS = [['fx', 'Forex'], ['cx', 'Crypto'], ['st', 'Stocks'], ['op', 'Options']];
+  const WNAME = { fx: 'forex', cx: 'crypto', st: 'stocks', op: 'options' };
   // Exchange fees, a percentage of each trade's value, like popular exchanges charge: forex margin 0.02% and crypto margin 0.05% of the
   // position's full size on opening and on closing, options 0.1% of the premium on buying and on selling.
-  const FEE = { fx: 0.0002, cx: 0.0005, op: 0.001 };
-  const CLEV = 5, STOP_OUT = 0.5, LESSON_BONUS = 2000;
+  const FEE = { fx: 0.0002, cx: 0.0005, st: 0.0003, op: 0.001 };
+  const CLEV = 5, SLEV = 3, STOP_OUT = 0.5, LESSON_BONUS = 2000;
   const LEVS = [1, 2, 3, 5, 10, 15, 25, 50, 75, 100, 200, 300, 500];
   const RANKS = [
     { name: 'Rookie', at: 0, lev: 500 }, { name: 'Sparring partner', at: 600000, lev: 500 },
@@ -59,6 +69,15 @@
            ['The dog meme loses its bark', 'Dogecoin whales take profit', 'Dogecoin fans argue and leave']],
     CRYPTO: [['A major country clears the way for crypto funds', 'Big bank launches a crypto desk', 'Crypto market cap hits a fresh high'],
              ['Regulators announce a crypto crackdown', 'A large exchange freezes withdrawals', 'Crypto lender admits a hole in its books']],
+    STOCKS: [['Shares rally as investors feel brave', 'Big funds pour money into shares', 'Holiday shopping lifts company profits'], ['Shares slip as investors turn cautious', 'Profit warnings pile up this week', 'Bond yields jump and stocks wobble']],
+    SPX: [['Companies report stronger profits than forecast', 'Index funds see record inflows'], ['Market jitters hit the main US index', 'The index slides as traders take profits']],
+    NVDA: [['Chip orders beat every forecast', 'A new AI chip draws a long queue of buyers'], ['Chip demand cools for a week', 'Export limits worry chip investors']],
+    AAPL: [['A new phone sells out in a day', 'Services sales hit a record'], ['Phone sales soften in a big market', 'Regulators look at the app store']],
+    TSLA: [['Electric-car deliveries beat forecasts', 'A cheaper model is unveiled'], ['A batch of cars is recalled', 'Price cuts squeeze car margins']],
+    META: [['Ad sales grow faster than expected', 'People spend more time in the apps'], ['Spending on new projects worries investors', 'Advertisers pull back for a week']],
+    AMZN: [['Cloud sales surge again', 'Holiday shopping beats forecasts'], ['Warehouse costs rise', 'Cloud growth slows a touch']],
+    MSFT: [['Office software subscriptions climb', 'Cloud deals pile up'], ['A software upgrade is delayed', 'Big customers trim cloud spending']],
+    GOLD: [['Investors seek safety and buy gold', 'Central banks keep adding gold'], ['Gold slips as the dollar firms', 'Higher interest rates dim the shine of gold']],
   };
   const PLACE = { USD: 'US', EUR: 'Eurozone', GBP: 'UK', JPY: 'Japan', AUD: 'Australia', NZD: 'New Zealand', CAD: 'Canada', CHF: 'Swiss' };
   const REPORTS = [
@@ -86,7 +105,7 @@ let rnd = Math.random;
   const nice = x => { const p = 10 ** Math.floor(Math.log10(x)), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 
   // ---------- prices ----------
-  const mid = (s, id) => { const i = INS[id]; return i.kind === 'cx' ? s.c[id] : s.v[i.b] / s.v[i.q]; };
+  const mid = (s, id) => { const i = INS[id]; return i.kind !== 'fx' ? s.c[id] : s.v[i.b] / s.v[i.q]; };
   const qv = (s, id) => (INS[id].kind === 'fx' ? s.v[INS[id].q] : 1) / s.v.JPY;     // yen value of one unit of the quote currency
   // Trading halts: now and then a market is suspended. You cannot open trades or place orders on it, and closing costs a much wider spread.
   const HALTWHY = ['liquidity providers pulled their quotes', 'the broker is doing emergency maintenance', 'a regulator paused trading', 'the exchange had a technical fault', 'officials are intervening in the market', 'the price feed failed'];
@@ -95,7 +114,7 @@ let rnd = Math.random;
   const allowed = (s, id) => !(s.sc && s.sc.ins && !s.sc.ins.includes(id));
   function quote(s, id) {
     const i = INS[id], m = mid(s, id), t = s.t;
-    let hot, k = 2.5, ccy = i.kind === 'fx' ? [i.b, i.q] : [id, 'CRYPTO'];
+    let hot, k = 2.5, ccy = i.kind === 'fx' ? [i.b, i.q] : [id, i.kind === 'st' ? 'STOCKS' : 'CRYPTO'];
     hot = ccy.some(c => s.hot[c] > t) || (i.kind === 'fx' && s.cal.some(e => (e.c === i.b || e.c === i.q) && e.t - t < 12));
     for (const c of ccy) if (s.hot[c] > t && s.hotm[c]) k = Math.max(k, s.hotm[c]);
     const spr = (i.kind === 'fx' ? i.spread * i.pip : m * i.spreadF) * (hot ? k : 1) * (halted(s, id) ? 4 : 1);
@@ -115,7 +134,7 @@ let rnd = Math.random;
   const multOf = (s, id) => INS[id].kind === 'fx' ? INS[id].mult : Number((10 ** Math.floor(Math.log10(10000 / s.c[id]))).toPrecision(1));
   function ivol(s, id) {
     const i = INS[id], t = s.t;
-    const hot = i.kind === 'cx' ? (s.hot[id] > t || s.hot.CRYPTO > t) : (s.hot[i.b] > t || s.hot[i.q] > t);
+    const hot = i.kind !== 'fx' ? (s.hot[id] > t || s.hot[i.kind === 'st' ? 'STOCKS' : 'CRYPTO'] > t) : (s.hot[i.b] > t || s.hot[i.q] > t);
     return i.sig * (hot ? 1.5 : 1);
   }
   function optMid(s, id, type, k, exp, mult) {      // dollars per contract
@@ -140,7 +159,7 @@ let rnd = Math.random;
     const d = p.dir * (exitPx(s, p) - p.px) * p.units;
     return d * qv(s, p.id);
   }
-  const notional = (s, id, units) => units * (INS[id].kind === 'cx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY;
+  const notional = (s, id, units) => units * (INS[id].kind !== 'fx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY;
   function account(s, a) {
     const ps = s.pos.filter(p => p.a === a);
     const open = ps.reduce((x, p) => x + pnl(s, p), 0), used = ps.reduce((x, p) => x + p.margin, 0);
@@ -150,10 +169,10 @@ let rnd = Math.random;
   }
   const netWorth = s => WALLETS.reduce((x, [a]) => x + account(s, a).equity, 0);
   const rank = s => RANKS[s.rank];
-  const leverage = (s, id) => INS[id].kind === 'cx' ? CLEV : rank(s).lev;                 // the most you may use
+  const leverage = (s, id) => INS[id].kind === 'cx' ? CLEV : INS[id].kind === 'st' ? SLEV : rank(s).lev;                 // the most you may use
   const levOf = (s, id, lev) => Math.max(1, Math.min(leverage(s, id), lev || leverage(s, id)));
   const levels = (s, id) => LEVS.filter(l => l <= leverage(s, id));
-  const marginFor = (s, id, units, lev) => units * (INS[id].kind === 'cx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY / levOf(s, id, lev);
+  const marginFor = (s, id, units, lev) => units * (INS[id].kind !== 'fx' ? s.c[id] : s.v[INS[id].b]) / s.v.JPY / levOf(s, id, lev);
   function maxUnits(s, id, lev) {
     const i = INS[id], q = quote(s, id);
     const per = marginFor(s, id, 1, lev) + q.spr * 1.5 * qv(s, id) + notional(s, id, 1) * FEE[i.kind];
@@ -189,10 +208,10 @@ let rnd = Math.random;
     for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
     altSig = '';
     const s = {
-      ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries(COINS.map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
+      ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries([...COINS, ...STOCKS].map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
       nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, stories: [], users: [], theme: null, themeEnd: 0, nextStory: 0, sid: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
-      w: Object.fromEntries(WALLETS.map(([a]) => [a, { bal: Math.round(START[a] * stake), start: Math.round(START[a] * stake) }])), fees: 0,
+      w: Object.fromEntries(WALLETS.map(([a]) => { const v = (sc ? START_SC : START)[a]; return [a, { bal: Math.round(v * stake), start: Math.round(v * stake) }]; })), fees: 0,
       peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
       stats: { n: 0, wins: 0, gross: 0, loss: 0, best: 0, worst: 0, streak: 0, pairs: [] }, badges: [], busted: false, bust: false, won: false,
     };
@@ -238,7 +257,7 @@ let rnd = Math.random;
     if (w.k === 'leak') storyNews(s, n, 'rumour', ev, { out: 'WAS TRUE', tone: 'up', note: 'In this event the whisper turned out to be right.' }); else storyNews(s, n, 'news', ev, { out: w.k === 'late' ? 'LATE REPORT' : 'REAL NEWS' });
   }
   function bump(s, c, d) {
-    if (c === 'CRYPTO') for (const k of Object.keys(s.c)) s.c[k] *= Math.exp(d * INS[k].beta / 1.2);
+    if (c === 'CRYPTO' || c === 'STOCKS') { const kd = c === 'CRYPTO' ? 'cx' : 'st'; for (const k of Object.keys(s.c)) if (INS[k] && INS[k].kind === kd) s.c[k] *= Math.exp(d * INS[k].beta / 1.2); }
     else if (c in s.c) s.c[c] *= Math.exp(d); else s.v[c] *= Math.exp(d);
   }
   const pushNews = (s, n, ev) => { s.news.unshift(n); s.news.length = Math.min(s.news.length, 30); ev.push({ k: 'news', n }); };
@@ -247,7 +266,7 @@ let rnd = Math.random;
     s.shocks.push({ c, rem: size * 0.75 });
     if (rnd() < 0.22) s.shocks.push({ c, rem: -size * 1.3, wait: Math.round(between(20, 40)) });   // some stories are hot air
     s.hot[c] = s.t + 10;
-    const n = { t: s.t, c, up: size > 0, text: headline, big: Math.abs(size) > (c in s.c || c === 'CRYPTO' ? 0.03 : 0.008) }; pushNews(s, n, ev); storyNews(s, n, 'news', ev);
+    const n = { t: s.t, c, up: size > 0, text: headline, big: Math.abs(size) > (c in s.c || c === 'CRYPTO' || c === 'STOCKS' ? 0.03 : 0.008) }; pushNews(s, n, ev); storyNews(s, n, 'news', ev);
   }
   function runEvent(s, e, ev) {                           // a scripted historic event: [currency or coin, log move, share applied at once]
     for (const [c, size, jf] of e.m) {
@@ -316,6 +335,8 @@ let rnd = Math.random;
   let altSig = '';
   function restore(s) {                                // make the shared instrument table match this game's listed coins
     for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
+    for (const k of STOCKS) { if (!(k.id in s.c)) s.c[k.id] = k.base; if (s.candles && !s.candles[k.id]) s.candles[k.id] = []; }   // saves from before the Stocks wallet
+    if (s.w && !s.w.st) s.w.st = { bal: 0, start: 0 };
     s.alts = s.alts || []; for (const a of s.alts) { INS[a.id] = altIns(a); if (!s.candles[a.id]) s.candles[a.id] = []; }
     altSig = s.alts.map(a => a.id).join(); return s;
   }
@@ -514,7 +535,7 @@ let rnd = Math.random;
       if (p.sl && p.dir * (px - p.sl) <= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Stop loss', ev) });     // fills at the gapped price, as in real life
       else if (p.tp && p.dir * (px - p.tp) >= 0) ev.push({ k: 'close', h: close(s, p.n, 1, 'Take profit', ev) });
     }
-    for (const a of ['fx', 'cx']) {
+    for (const a of ['fx', 'cx', 'st']) {
       while (s.pos.some(p => p.a === a) && account(s, a).level < STOP_OUT) {
         const worst = s.pos.filter(p => p.a === a).reduce((x, y) => (pnl(s, y) < pnl(s, x) ? y : x));
         ev.push({ k: 'margin', h: close(s, worst.n, 1, 'Margin call', ev) });
@@ -538,6 +559,7 @@ let rnd = Math.random;
       s.v[c] *= Math.exp(d + gauss() * FXV * 0.8 * sm * MICRO + dollar);
     }
     for (const k of COINS) { const d = (s.dr[k.id] || 0) / left; s.dr[k.id] = (s.dr[k.id] || 0) - d; s.c[k.id] *= Math.exp(d + k.beta * market + gauss() * k.idio * MICRO); }
+    { const sm = gauss() * MKS * MICRO; for (const k of STOCKS) { const d = (s.dr[k.id] || 0) / left; s.dr[k.id] = (s.dr[k.id] || 0) - d; s.c[k.id] *= Math.exp(d + k.beta * sm + gauss() * k.idio * MICRO); } }
     for (const a of s.alts || []) if (s.c[a.id] > 0) s.c[a.id] *= Math.exp(gauss() * 0.0008);
     for (const id in INS) { const ca = s.candles[id]; if (!ca || !ca.length) continue; const m = +mid(s, id).toPrecision(7), k = ca[ca.length - 1]; k[2] = Math.max(k[2], m); k[3] = Math.min(k[3], m); k[4] = m; }
     settle(s, ev);
@@ -546,7 +568,7 @@ let rnd = Math.random;
 
   function step(s, quiet) {
     const ev = [], sc = s.sc, scripted = sc && !sc.done, random = !sc || sc.done;
-    if (!s.alts || s.alts.map(a => a.id).join() !== altSig) restore(s);
+    if (!s.alts || s.alts.map(a => a.id).join() !== altSig || !(STOCKS[0].id in s.c)) restore(s);
     if (!s.stories) s.stories = []; if (!s.users || !s.users.length) s.users = makeUsers(theme(s));
     if (random && !s.theme) { const th = pick(THEMES); s.theme = th.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); s.nextStory = s.t + Math.round(HOUR * between(2, 5)); }
     s.t++;
@@ -560,6 +582,12 @@ let rnd = Math.random;
         const c = pick(CCY), up = rnd() < 0.5, f = fresh(s, c, up);
         if (f.length) shock(s, c, (up ? 1 : -1) * between(0.003, 0.009), pick(f), ev);
         s.nextNews = s.t + Math.round(between(60, 130));
+      }
+      if (!(s.nextSNews > 0)) s.nextSNews = s.t + Math.round(between(30, 90));
+      if (s.t >= s.nextSNews) {
+        const c = rnd() < 0.2 ? 'STOCKS' : pick(STOCKS).id, up = rnd() < 0.5, f = fresh(s, c, up), sz = c === 'SPX' ? [0.003, 0.009] : c === 'GOLD' ? [0.005, 0.015] : c === 'STOCKS' ? [0.003, 0.009] : [0.01, 0.035];
+        if (f.length) shock(s, c, (up ? 1 : -1) * between(sz[0], sz[1]), pick(f), ev);
+        s.nextSNews = s.t + Math.round(between(55, 130));
       }
       if (s.t >= s.nextCNews) {
         const c = rnd() < 0.3 ? 'CRYPTO' : pick(COINS).id, up = rnd() < 0.5, f = fresh(s, c, up);
@@ -577,6 +605,11 @@ let rnd = Math.random;
       if (s.live) s.dr[c] = (s.dr[c] || 0) + x; else s.v[c] *= Math.exp(x);
     }
 
+    const smarket = gauss() * MKS * (s.hot.STOCKS > s.t ? 1.6 : 1);
+    for (const k of STOCKS) {
+      const x = k.beta * smarket + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002;
+      if (s.live) s.dr[k.id] = (s.dr[k.id] || 0) + x; else s.c[k.id] *= Math.exp(x);
+    }
     const market = gauss() * MK * (s.hot.CRYPTO > s.t ? 1.6 : 1);
     for (const k of COINS) {
       const x = k.beta * market + gauss() * k.idio * (s.hot[k.id] > s.t ? 1.6 : 1) + pull * Math.log(k.base / s.c[k.id]) * 0.0002;
@@ -585,7 +618,7 @@ let rnd = Math.random;
     if (!quiet) runStories(s, ev);
     if (random && !quiet && s.theme) {
       const th = theme(s);
-      if (th) { for (const c in th.drift) s.v[c] *= Math.exp(th.drift[c] * 0.000008); for (const k in s.c) s.c[k] *= Math.exp((th.crypto || 0) * 0.00002); }
+      if (th) { for (const c in th.drift) s.v[c] *= Math.exp(th.drift[c] * 0.000008); for (const k in s.c) if (INS[k] && INS[k].kind === 'cx') s.c[k] *= Math.exp((th.crypto || 0) * 0.00002); }
       if (s.t >= s.themeEnd) { const nt = pick(THEMES.filter(x => x.id !== s.theme)); s.theme = nt.id; s.themeEnd = s.t + Math.round(DAY * between(12, 24)); pushNews(s, { t: s.t, c: 'USD', up: true, text: 'The mood has shifted: ' + nt.name + '. ' + nt.blurb, src: 'Market mood', kind: 'wire', wire: true }, ev); }
       if (s.t >= s.nextStory) { newStory(s, ev); s.nextStory = s.t + Math.round(HOUR * between(5, 11) * (th && th.slow || 1)); }
     }
@@ -648,7 +681,7 @@ let rnd = Math.random;
     units = round(units, i.lot);
     if (!(units >= i.lot - 1e-12)) return { error: 'The smallest trade is ' + i.lot.toLocaleString('en-US') + ' ' + (i.kind === 'fx' ? 'units' : id) + '.' };
     lev = levOf(s, id, lev);
-    if (units > maxUnits(s, id, lev) + 1e-12) return { error: 'Not enough free margin in the ' + (i.a === 'fx' ? 'forex' : 'crypto') + ' wallet for that size at ' + lev + 'x.' };
+    if (units > maxUnits(s, id, lev) + 1e-12) return { error: 'Not enough free margin in the ' + WNAME[i.a] + ' wallet for that size at ' + lev + 'x.' };
     const q = quote(s, id), px = dir > 0 ? q.ask : q.bid, eq = account(s, i.a).equity;
     const pos = { n: s.id++, a: i.a, kind: i.kind, id, dir, units, px, t: s.t, cost: 0, lev, margin: marginFor(s, id, units, lev),
       sl: slD > 0 ? px - dir * slD : 0, tp: tpD > 0 ? px + dir * tpD : 0 };
@@ -690,7 +723,7 @@ let rnd = Math.random;
   function checkRank(s, ev) {
     const w = netWorth(s);
     while (s.rank < RANKS.length - 1 && w >= RANKS[s.rank + 1].at) { s.rank++; ev.push({ k: 'rank', r: rank(s) }); }
-    if (w >= 2 * (START.fx + START.cx + START.op)) award(s, 'double', ev);
+    if (w >= 2 * (START.fx + START.cx + START.op + START.st)) award(s, 'double', ev);
     if (w >= 1e6) award(s, 'million', ev);
     if (w >= GOAL && !s.won) { s.won = true; award(s, 'goal', ev); ev.push({ k: 'win' }); }
     s.peak = Math.max(s.peak, w);
@@ -786,7 +819,7 @@ let rnd = Math.random;
       if (p.kind !== 'op' && !p.sl) tips.push({ tone: 'warn', title: nm + ' has no stop loss', body: 'If the market runs against you nothing caps the loss. Add a stop from the Positions tab.' });
       if (p.kind === 'op' && p.exp - s.t < DAY / 4) tips.push({ tone: 'warn', title: nm + ' expires within 6 hours', body: 'Time value drains fastest at the end. Close it for what is left, or hold only if you expect a move now.' });
     }
-    for (const a of ['fx', 'cx']) { const c = account(s, a); if (c.used && c.level < 1.3) tips.push({ tone: 'bad', title: 'Margin level is ' + Math.round(c.level * 100) + '% in your ' + (a === 'fx' ? 'forex' : 'crypto') + ' wallet', body: 'A margin call happens at 50%. Close a position or move cash in with a transfer.' }); }
+    for (const a of ['fx', 'cx', 'st']) { const c = account(s, a); if (c.used && c.level < 1.3) tips.push({ tone: 'bad', title: 'Margin level is ' + Math.round(c.level * 100) + '% in your ' + WNAME[a] + ' wallet', body: 'A margin call happens at 50%. Close a position or move cash in with a transfer.' }); }
     const fxp = s.pos.filter(p => p.kind === 'fx');
     const dollar = p => (INS[p.id].q === 'USD' ? p.dir : INS[p.id].b === 'USD' ? -p.dir : 0);   // +1: wins when the dollar weakens
     const weak = fxp.filter(p => dollar(p) > 0).length, strong = fxp.filter(p => dollar(p) < 0).length;

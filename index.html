@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FX Fighter</title>
-<meta name="claude:search" content="FX Fighter is a virtual trading game: turn 300,000 yen of play money into 20 million yen with leveraged forex, crypto and options in three separate wallets. Terminal-style candlestick charts with indicators and drawing tools, historic replays such as Brexit night and the Swiss franc shock, daily goals, and an Academy with lessons and a coach. A forex and crypto trading simulator, paper trading game.">
+<meta name="claude:search" content="FX Fighter is a virtual trading game: turn 300,000 yen of play money into 20 million yen with leveraged forex, crypto, stocks and options in four separate wallets. Terminal-style candlestick charts with indicators and drawing tools, historic replays such as Brexit night and the Swiss franc shock, daily goals, and an Academy with lessons and a coach. A forex and crypto trading simulator, paper trading game.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
@@ -59,7 +59,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .scroll{overflow-x:auto;scrollbar-width:thin}.scroll>*{flex:none}
 [hidden]{display:none!important}
 /* trade layout */
-.wallets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.wallets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}@media(max-width:520px){.wallets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wallets button{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;line-height:1.25}
 .wallets button[aria-pressed=true]{border-color:var(--cheese);background:var(--panel)}
 .wallets b{display:block;font:700 18px Outfit,sans-serif}.wallets span{font-size:13px;color:var(--mute);display:block}
@@ -493,7 +493,7 @@ const nf = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, m
 const mon = (x, d = 0) => (x < 0 ? '-¥' : '¥') + nf(Math.abs(x), 0);
 const sgn = (x, d = 0) => (x < 0 ? '-¥' : '+¥') + nf(Math.abs(x), 0);
 const cl = x => (x > 0.005 ? 'up' : x < -0.005 ? 'dn' : '');
-const INS = E.INS, WN = { fx: 'Forex', cx: 'Crypto', op: 'Options' };
+const INS = E.INS, WN = { fx: 'Forex', cx: 'Crypto', st: 'Stocks', op: 'Options' };
 const SPEEDS = [0, 1, 3, 10, 30];
 const KEYS = { free: 'fxfighter-free', sc: 'fxfighter-sc' };
 
@@ -641,7 +641,7 @@ function renderTrade() {
   for (const b of $$('#tf button')) b.setAttribute('aria-pressed', +b.dataset.t === M.tf);
   for (const b of $$('#ltabs button')) b.setAttribute('aria-selected', b.dataset.l === M.tab);
   if (!isOp) {
-    $('#tk-n').textContent = INS[id].name + (INS[id].kind === 'cx' ? ' (' + id + ')' : '');
+    $('#tk-n').textContent = INS[id].name + (INS[id].kind !== 'fx' ? ' (' + id + ')' : '');
     $('#size-l').textContent = INS[id].kind === 'fx' ? 'Size (units)' : 'Size (' + id + ')';
     for (const u of $$('#ticket .un')) u.textContent = '(' + unitName(id) + ')';
     defaults();
@@ -663,7 +663,7 @@ function ticketCalc() {
   syncAmt();
   const lev = levNow(), u = num($('#size').value), q = E.quote(S, id), sl = num($('#sl').value) * unitDist(id), tp = num($('#tp').value) * unitDist(id);
   const mx = E.maxUnits(S, id, lev), m = E.marginFor(S, id, u, lev), acc = E.account(S, i.a), qv = E.qv(S, id);
-  const notional = u * (i.kind === 'cx' ? q.mid : S.v[i.b]) / S.v.JPY, risk = sl * u * qv, gain = tp * u * qv;
+  const notional = u * (i.kind !== 'fx' ? q.mid : S.v[i.b]) / S.v.JPY, risk = sl * u * qv, gain = tp * u * qv;
   const room = (acc.equity - 0.5 * (acc.used + m)) / Math.max(1e-9, u * qv);       // price distance to a margin call if this were the only open trade
   const fp = v => v > 0 ? fpx(id, v) : 'never';
   $('#size-hint').textContent = '(max ' + fun(id, mx) + ')';
@@ -1487,7 +1487,7 @@ const TOUR = [
   ['.nw', 'Your goal', 'This is your <b>net worth</b>: cash plus the value of open trades. The bar shows the journey from ¥300,000 to <b>¥20,000,000</b> (it uses a log scale so early progress counts). Your rank shows how far you have come.'],
   ['#spd|#clk', 'Real time', 'The open market runs in <b>real time</b>, like an exchange. Prices update every second, the clock is the real GMT clock, and Tokyo, London and New York open when they really do. It <b>never pauses</b>: it keeps running if you switch tabs or close the page, and your stops and margin calls still work. Only historic replays have speed buttons and can be paused.'],
   ['#sess', 'Sessions and daily goal', 'Forex runs around the clock in four sessions. London and New York together are busiest, with the tightest spreads. The bar next to it is a small <b>daily goal</b> that pays a bonus.'],
-  ['#wallets', 'Three wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b> and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel.'],
+  ['#wallets', 'Four wallets', 'Your money is split into <b>Forex</b>, <b>Crypto</b>, <b>Stocks</b> (an index, big companies and gold) and <b>Options</b> wallets. Click one to trade it. You can move spare cash between them in the account panel. Stock and gold prices here are simulated, not real quotes.'],
   ['#watchc|#chips', 'Market Watch', 'Prices for each market, with the bid and ask and today\'s change. Click a row to open its chart. New made-up crypto coins appear here with a "new" tag. Be careful with them.'],
   ['.chartc', 'The chart', 'Candles show open, high, low and close. Use the toolbar for <b>indicators</b> (moving averages, Bollinger bands, RSI, MACD) and <b>drawing tools</b> (horizontal and trend lines). Your trades appear as lines with live profit or loss.'],
   ['#qbar', 'Trade from the bottom bar', 'On a phone, <b>Buy</b> and <b>Sell</b> sit at the bottom of the screen, with the live prices. Tap one to open the order sheet, where you pick the size and leverage. The left button shows your open trades and profit: tap it to see them, close them (tap twice to confirm) or close them all. Turn on <b>One-tap</b> in the order sheet to trade at once.'],
@@ -1534,7 +1534,7 @@ document.addEventListener('click', e => { if (e.target.id === 'tour2') startTour
 // ---------- start ----------
 if (!M.seen) {
   M.seen = true; setSpeed(0, true);
-  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto and options. The money starts split into three wallets: <b>¥200,000</b> forex, <b>¥60,000</b> crypto and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. The market never pauses, even when you are away, so use stops.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
+  modal('<h2 class="disp">Welcome to FX Fighter</h2><p>You have <b>¥300,000</b> of play money. Your goal: grow it to <b>¥20,000,000</b> with leveraged forex, crypto, stocks and options. The money starts split into four wallets: <b>¥170,000</b> forex, <b>¥50,000</b> crypto, <b>¥40,000</b> stocks and <b>¥40,000</b> options. You can move cash between them.</p><p><b>Buy</b> if you think a price will rise and <b>Sell</b> if you think it will fall. <b>Leverage</b> lets you trade bigger than your cash: it multiplies gains and losses, and a margin call closes your trade if it goes too far wrong. Always use a stop loss. The market never pauses, even when you are away, so use stops.</p><p>The Academy has short lessons, and Replays let you trade real historic moments such as Brexit night.</p><div class="dbtns"><button class="btn" data-d="play">Start trading</button><button class="btn alt" data-d="tour">Take a quick tour</button><button class="btn alt" data-d="learn">Open the Academy</button></div>', () => setSpeed(1));
 }
 const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');

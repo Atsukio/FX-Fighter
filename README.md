@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![no build step](https://img.shields.io/badge/build-none-brightgreen?style=flat-square)
 
-**Turn ¥300,000 of play money into ¥20,000,000.** A virtual forex, crypto and options trading game with a terminal-style chart, real leverage and margin calls, historic replays and a built-in Academy. It runs entirely in your browser: no sign-up, no server, no real money.
+**Turn ¥300,000 of play money into ¥20,000,000.** A virtual forex, crypto, stocks and options trading game with a terminal-style chart, real leverage and margin calls, historic replays and a built-in Academy. It runs entirely in your browser: no sign-up, no server, no real money.
 
 **[▶ Play it](https://atsukio.github.io/FX-Fighter/)**
 
@@ -25,7 +25,7 @@ It is an original game and uses none of the original series' artwork or assets.
 ## The game
 
 - **Goal:** reach ¥20,000,000 net worth from a ¥300,000 start. A progress bar on a log scale shows how far you are.
-- **Three wallets:** Forex (¥200,000), Crypto (¥60,000) and Options (¥40,000). Move free cash between them.
+- **Four wallets:** Forex (¥170,000), Crypto (¥50,000), Stocks (¥40,000) and Options (¥40,000). Move free cash between them. The Stocks wallet has an index, seven big companies and gold, up to 3x leverage, shorting and a 0.03% fee. Prices are simulated, not real quotes. Options are available on all of them.
 - **Leverage and margin:** choose leverage per trade, up to **500× on forex from the very first trade** (crypto is capped at 5×). At 500× a 0.1% move against you closes the trade, so it is a fast way to learn why leverage is dangerous. Go below a 50% margin level and your worst trade is closed.
 - **Exchange-style desktop layout:** from 1180px wide the screen follows the familiar Binance arrangement: a simulated order book and wallet panel on the left, chart with the Buy and Sell strip in the middle, market watch and a market trades feed (with a My trades tab) on the right, and the full-width positions, orders and history table along the bottom. The depth ladder is for the look only: orders fill at the bid or ask.
 - **Built for phones:** under 820px wide the screen works like an exchange app. A bottom bar shows your open trades, profit and margin level next to big Buy and Sell buttons. Tap one to open the order sheet (Buy | Sell switch, size, leverage, stops), or turn on One-tap to trade straight from the bar. Positions open in a sheet next to the chart: tap a row for details, Close needs a second tap (or swipe left), and Close all, Close winners and Close losers sit on top. Tablets and landscape get the chart and ticket side by side.

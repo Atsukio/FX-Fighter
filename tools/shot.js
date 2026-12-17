@@ -30,3 +30,8 @@
   $('#nav [data-v=replays]').click(); $('#stkcards [data-sk=' + (/gap/.test(s) ? 'chip' : 'bubble') + ']').click(); $('#stkplay [data-sk=buy]').click();
   const n = /end/.test(s) ? 300 : 30; for (let i = 0; i < n && !/Replay finished|Knocked out/.test($('#stkplay').textContent); i++) $('#stkplay [data-sk=next]').click();
 })();
+// ?shot&stocks opens the Stocks wallet with NVDA selected and a long open
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/stocks/.test(s)) return;
+  $('#wallets [data-w=st]').click(); $('#chips [data-id=NVDA]').click(); $('#buy').click();
+})();
