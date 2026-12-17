@@ -18,3 +18,9 @@
   const $ = q => document.querySelector(q), s = location.search; if (!/train/.test(s)) return;
   $('#nav [data-v=train]').click(); if (/call/.test(s)) { $('#trainv [data-g=callit]').click(); if (/ans/.test(s)) $('#trainv .opts button').click(); }
 })();
+// ?shot&train&px starts Call it and moves on until a round with a price chart shows; &px&ans answers it to show the reveal
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/train/.test(s) || !/px/.test(s)) return;
+  $('#nav [data-v=train]').click(); $('#trainv [data-g=callit]').click();
+  setTimeout(function go(n) { n = n || 0; if ($('#tpx') || n > 6) { if ($('#tpx') && /ans/.test(s)) $('#trainv .opts button').click(); return; } const o = $('#trainv .opts button'); if (o) { o.click(); const nx = $('#trainv [data-t=next]'); if (nx) nx.click(); } setTimeout(() => go(n + 1), 80); }, 700);
+})();

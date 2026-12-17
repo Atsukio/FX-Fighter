@@ -51,3 +51,20 @@ console.log('training tests passed');
   assert(b > 0.6 * sl && sl > 0.6 * b, 'stock rounds are balanced between buy and sell: ' + b + '/' + sl);
   console.log('gold and balance tests passed');
 }
+
+// Every chart points at real stored prices: data covers the decision day and the end day, with up to five years of history before it
+{
+  const T3 = require('../training.js'), PX = require('../prices.js'), dn = x => Math.round(Date.parse(x) / 864e5);
+  const ids = new Set(T3.STOCKS.map(e => e.id)); let n = 0;
+  for (const [id, [tk, d, e]] of Object.entries(T3.CHARTS)) {
+    assert(ids.has(id), 'chart for unknown event ' + id); const A = PX[tk]; assert(A && A.length > 40, 'prices for ' + tk);
+    const ts = A.filter((_, i) => i % 2 === 0), first = ts[0], last = ts[ts.length - 1];
+    assert(first <= dn(d) && last >= dn(e) - 3, id + ': data covers the dates');
+    assert(ts.some(t => t <= dn(d) && t >= dn(d) - 4), id + ': a close on or just before the decision day');
+    assert(first <= dn(d) - 1700 || first < dn(d) - 1700 + 400 || ts.length > 40, id + ': history before');
+    for (let i = 3; i < A.length; i += 2) assert(A[i] > 0 && A[i - 1] > A[i - 3], id + ': positive prices in date order');
+    const rnd = T3.rounds('callit', { SC: require('../scenarios.js'), n: 1 }); void rnd; n++;
+  }
+  assert(T3.STOCKS.filter(e => !e.fun && !/^quiet-[12]$/.test(e.id)).every(e => T3.CHARTS[e.id]), 'every real stock or gold event has a price chart');
+  console.log('chart data tests passed (' + n + ' charts)');
+}

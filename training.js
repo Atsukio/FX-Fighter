@@ -22,7 +22,7 @@
       lesson: 'A calm market can hide big risks. A stop loss and a small size are your seat belt.' },
     { id: 'covid-low', date: 'March 2020', title: 'The Covid rebound', asset: 'the US stock market (S&P 500)', hz: 'over the next six months', ans: 0,
       head: 'The central bank says it will buy government and company bonds without a set limit, and the government prepares a huge support package.',
-      move: 'Stocks jumped around 9% the next day and ended the year roughly two thirds above the March low.',
+      move: 'Stocks jumped around 9% the next day, rose about 45% over the next six months, and ended the year roughly two thirds above the March low.',
       lesson: 'Central banks can turn the mood fast. The worst news often arrives close to the low, but nobody rings a bell.' },
     { id: 'apple-warn', date: 'January 2019', title: 'The phone maker\'s warning', asset: 'a big phone maker\'s shares', hz: 'one day later', ans: 1,
       head: 'The company cuts its revenue forecast for the first time in years, blaming weaker sales in China.',
@@ -49,7 +49,7 @@
       move: 'The shares fell about 19% on the first trading day and by roughly a third within three days.',
       lesson: 'Scandals cost trust, fines and sales. The first drop usually is not the full cost.' },
     { id: 'boeing', date: 'March 2019', title: 'Grounded jets', asset: 'an aircraft maker\'s shares', hz: 'over the next two weeks', ans: 1,
-      head: 'After a second deadly crash in five months, regulators around the world ground the maker\'s best-selling airliner.',
+      head: 'Over the weekend a second brand-new jet of the maker\'s best-selling model crashes, the second deadly crash in five months. Regulators around the world begin to ground it.',
       move: 'The shares fell about 14% over the next two weeks, and the problem lasted for years.',
       lesson: 'Safety problems can hit sales, cost and reputation for a long time.' },
     { id: 'nv-2022', date: '2022', title: 'The chip bust', asset: 'a big chip designer\'s shares (Nvidia)', hz: 'across the year', ans: 1,
@@ -64,9 +64,9 @@
       head: 'A Chinese start-up says its AI model rivals leading US ones but was built with far fewer and cheaper chips. Investors ask if the huge chip spending is needed.',
       move: 'The shares fell about 17% in one day. Chip shares fell too and later partly recovered.',
       lesson: 'Stories that change what people think a company\'s future demand is worth can move prices more than earnings do. A crowded, expensive stock is fragile.' },
-    { id: 'nv-2026-out', date: 'November 2026', title: 'The chip maker\'s CEO controversy', asset: 'a big chip designer\'s shares (Nvidia)', hz: 'over the next two weeks', ans: 1,
+    { id: 'nv-2026-out', date: 'November 2026', title: 'The chip maker\'s CEO controversy', asset: 'a big chip designer\'s shares (Nvidia)', hz: 'over the next three weeks', ans: 1,
       head: 'Newspapers report, citing anonymous sources, that US officials suspect a business contact of the chip maker\'s CEO of links to Chinese intelligence, and that he had a personal relationship with her. Officials reportedly disagree about the evidence. Days later the board accepts his resignation.',
-      move: 'Reports said the stock had lost about $1.5 trillion of value by 9 November from its early-October peak. Daily prices went from about $239 on 6 October to about $179 on 9 November, then it fell 14% on 20 November (its worst day since January 2025) to about $126, roughly 48% below the peak and about $2.7 trillion of value gone.',
+      move: 'From about $214 on 29 October, the day of the first newspaper report, the shares fell about 41% in three weeks. Reports said the stock had lost about $1.5 trillion of value by 9 November from its early-October peak. Daily prices went from about $239 on 6 October to about $179 on 9 November, then it fell 14% on 20 November (its worst day since January 2025) to about $126, roughly 48% below the peak and about $2.7 trillion of value gone.',
       lesson: 'These are allegations reported from anonymous sources, and the evidence was disputed. Prices still move on the headline long before the facts settle. A company that depends on one person carries key-person risk.' },
     { id: 'nv-2026-back', date: 'November 2026', title: 'The CEO is reinstated', asset: 'the same chip designer\'s shares (Nvidia)', hz: 'on that day', ans: 0,
       head: 'About two weeks after accepting his resignation, the board reverses course and reinstates the CEO, who has denied wrongdoing. Congressional hearings are still to come.',
@@ -87,7 +87,7 @@
       lesson: 'In a cash scramble even safe havens fall at first. The reason it falls matters: forced selling ends, then the fundamentals take over. It is only obvious in hindsight.' },
     { id: 'gold-2022', date: 'March 2022', title: 'War spike, then rates', asset: 'gold', hz: 'over the next six months', ans: 1,
       head: 'After a war breaks out in Europe, gold has jumped about 7% in two weeks to about $2,040, close to its record. At the same time central banks are about to start raising interest rates to fight inflation.',
-      move: 'The spike faded. Gold fell about 16% to about $1,670 by the end of September as rates and the US dollar rose.',
+      move: 'The spike faded. Gold fell about 18% to about $1,670 by the end of September as rates and the US dollar rose.',
       lesson: 'Fear spikes often fade. Gold pays no interest, so higher rates make it less attractive, and a strong dollar tends to weigh on it.' },
     { id: 'gold-2025', date: 'January 2025', title: 'A record year for gold', asset: 'gold', hz: 'over the next twelve months', ans: 0,
       head: 'Gold ended last year around $2,640 an ounce, near its record, after a strong run. Central banks have been buying and the trend is up.',
@@ -111,7 +111,7 @@
       lesson: 'A mistake from a trusted supplier can hit its own reputation and customers at once. The first-day drop was only a part of the move.' },
     { id: 'tsla-2022', date: 'January 2022', title: 'A high-flyer cools', asset: 'an electric-car maker\'s shares (Tesla)', hz: 'over the next twelve months', ans: 1,
       head: 'The shares have risen hugely and the company is valued at about a trillion dollars, far above any other car maker. Central banks are about to start raising interest rates, and growth stocks look expensive.',
-      move: 'The shares fell about 65% during 2022, from about $400 to about $123 at the year end (split-adjusted prices).',
+      move: 'The shares fell about 65% during 2022, from about $352 to about $123 at the year end (split-adjusted prices).',
       lesson: 'When interest rates rise, shares priced on faraway profits are hit hardest. Quality of company and quality of price are two different things.' },
     { id: 'pton', date: 'January 2021', title: 'The lockdown darling', asset: 'an exercise-bike maker\'s shares (Peloton)', hz: 'over the next sixteen months', ans: 1,
       head: 'People stuck at home have bought its bikes and the shares have soared. Demand is unusually high and the company is spending heavily to keep up.',
@@ -135,7 +135,7 @@
       lesson: 'Rising interest rates change what everything is worth. Even broad indexes can fall a quarter or more.' },
     { id: 'tariff-down', date: 'April 2025', title: 'The tariff shock', asset: 'the US stock market (S&P 500)', hz: 'over the next four trading days', ans: 1,
       head: 'After the close the government announces far larger import taxes than expected on almost every trading partner. Economists warn of higher prices and slower growth.',
-      move: 'The S&P 500 fell about 11.5% in four trading days, including a drop of about 6% on one day.',
+      move: 'The S&P 500 fell about 12% in four trading days, including a drop of about 6% on one day.',
       lesson: 'Policy shocks can reprice the whole market overnight. When the rules of trade change, nobody knows the new fair price.' },
     { id: 'tariff-up', date: 'April 2025', title: 'The tariff pause', asset: 'the US stock market (S&P 500)', hz: 'on that day', ans: 0,
       head: 'Midway through a brutal sell-off the government says many of the new import taxes will be paused for 90 days.',
@@ -237,9 +237,25 @@
   ];
 
   // ---- Round builders. A round is { tag, head?, ctx?, q, opts[], ans, why, reveal? } ----
+  // Real daily closes behind each round: id -> [symbol, decision date (last day shown), judged-until date]. Prices live in prices.js (split-adjusted, loaded on the Train page).
+  const CHARTS = {
+    'dotcom': ['^IXIC', '2000-03-10', '2001-03-10'], 'lehman': ['^GSPC', '2008-09-12', '2008-09-15'], 'covid-top': ['^GSPC', '2020-02-20', '2020-03-23'], 'covid-low': ['^GSPC', '2020-03-23', '2020-09-23'],
+    'apple-warn': ['AAPL', '2019-01-02', '2019-01-03'], 'meta': ['META', '2022-02-02', '2022-02-03'], 'tesla': ['TSLA', '2020-11-16', '2020-11-17'], 'gme-up': ['GME', '2021-01-11', '2021-01-27'], 'gme-down': ['GME', '2021-01-27', '2021-02-10'],
+    'vw': ['VOW3.DE', '2015-09-18', '2015-09-22'], 'boeing': ['BA', '2019-03-08', '2019-03-22'], 'nv-2022': ['NVDA', '2021-12-31', '2022-12-30'], 'nv-2023': ['NVDA', '2023-05-24', '2023-05-25'], 'nv-2025': ['NVDA', '2025-01-24', '2025-01-27'],
+    'nv-2026-out': ['NVDA', '2026-10-29', '2026-11-20'], 'nv-2026-back': ['NVDA', '2026-11-20', '2026-11-23'],
+    'gold-2011': ['GC=F', '2011-09-06', '2015-12-17'], 'gold-2013': ['GC=F', '2013-04-11', '2013-04-15'], 'gold-covid': ['GC=F', '2020-03-19', '2020-08-06'], 'gold-2022': ['GC=F', '2022-03-08', '2022-09-28'],
+    'gold-2025': ['GC=F', '2024-12-31', '2025-12-31'], 'gold-2026': ['GC=F', '2026-01-29', '2026-11-20'], 'gold-2016': ['GC=F', '2015-12-17', '2016-07-06'], 'quiet-gold': ['GC=F', '2014-07-31', '2014-09-01'],
+    'nflx': ['NFLX', '2022-04-19', '2022-04-20'], 'intc': ['INTC', '2024-08-01', '2024-08-02'], 'crwd': ['CRWD', '2024-07-18', '2024-07-19'], 'tsla-2022': ['TSLA', '2021-12-31', '2022-12-30'], 'pton': ['PTON', '2020-12-31', '2022-05-12'],
+    'luckin': ['LKNCY', '2020-04-01', '2020-04-03'], 'smci': ['SMCI', '2024-10-29', '2024-10-30'], 'coin-2021': ['COIN', '2021-11-08', '2022-12-30'], 'spx-2022': ['^GSPC', '2021-12-31', '2022-10-12'],
+    'tariff-down': ['^GSPC', '2025-04-02', '2025-04-08'], 'tariff-up': ['^GSPC', '2025-04-08', '2025-04-09'], 'n225-1989': ['^N225', '1989-12-29', '1992-08-18'], 'n225-2024-down': ['^N225', '2024-08-02', '2024-08-05'], 'n225-2024-up': ['^N225', '2024-08-05', '2024-08-06'],
+    'amzn-2001': ['AMZN', '2001-09-21', '2011-09-21'], 'spx-2009': ['^GSPC', '2009-03-06', '2010-03-09'], 'meta-2022': ['META', '2022-11-02', '2023-12-29'], 'meta-2023': ['META', '2023-02-01', '2023-02-02'], 'aapl-2019': ['AAPL', '2019-01-03', '2019-12-31'],
+    'nflx-2022': ['NFLX', '2022-05-11', '2023-12-29'], 'n225-2012': ['^N225', '2012-11-14', '2013-05-22'], 'quiet-spx': ['^GSPC', '2017-04-28', '2017-05-31']
+  };
+  const CNAME = { '^GSPC': 'S&P 500', '^IXIC': 'Nasdaq Composite', '^N225': 'Nikkei 225', 'GC=F': 'Gold', 'VOW3.DE': 'Volkswagen', 'LKNCY': 'Luckin' };
   function stockRound(e) {
+    const c = CHARTS[e.id], chart = c ? { tk: c[0], d: c[1], e: c[2], name: CNAME[c[0]] || c[0] } : null;
     return { tag: e.fun ? 'Stocks (made-up story)' : 'Stocks', head: e.head, q: 'You have ¥100,000 to play with. What is your call on ' + e.asset + ', judged ' + e.hz + '?', opts: CALL, ans: e.ans,
-      why: e.move + ' ' + e.lesson, reveal: e.title + ' · ' + e.date, approx: !e.fun, fun: !!e.fun };
+      why: e.move + ' ' + e.lesson, reveal: e.title + ' · ' + e.date, approx: !e.fun, fun: !!e.fun, chart };
   }
   function effect(m, base, quote) {
     let v = 0; for (const x of m || []) { if (x[0] === base) v += x[1]; if (x[0] === quote) v -= x[1]; } return v;
@@ -332,6 +348,6 @@
       news: ['Ask three things: who says so, can I check it, and does it ask me for money or hurry?', 'Good filter. Rumours are the hardest. They might be true but you cannot tell yet.', 'Sharp. Scams share a pattern: guaranteed returns, urgency and a request to send money first.'] }[game] || ['Keep practising.', 'Good.', 'Great.'];
     return tips[p < 0.5 ? 0 : p < 0.85 ? 1 : 2];
   }
-  const api = { STOCKS, NEWS, GAMES, rounds, coach, effect, yen };
+  const api = { STOCKS, NEWS, GAMES, CHARTS, rounds, coach, effect, yen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Training = api;
 })(typeof self !== 'undefined' ? self : this);
