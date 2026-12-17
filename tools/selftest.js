@@ -80,6 +80,9 @@
     click($('#nav [data-v=academy]')); click($('#llist [data-l=pairs]')); ok($('#lread').textContent.includes('Base and quote'), 'lesson shown'); click($('#lread [data-q=start]'));
     const l = P.E && Academy.lessons.find(x => x.id === 'pairs'); for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); }
     ok($('#lread').textContent.includes('3 of 3') && P.S.lessons.pairs.passed, 'quiz passed ' + $('#lread h2').textContent);
+    // every lesson opens with its figure and a quiz that can be passed, including the new Stocks lesson
+    { let bad = []; for (const l of Academy.lessons) { click($('#llist [data-l=' + l.id + ']')); if (!($('#lread').textContent.includes(l.title) && $('#lread svg.viz'))) bad.push(l.id); click($('#lread [data-q=start]')); for (let i = 0; i < l.quiz.length; i++) { click($$('#lread .opt')[l.quiz[i].a]); click($('#lread [data-q=next]')); } if (!P.S.lessons[l.id] || !P.S.lessons[l.id].passed) bad.push(l.id + ' quiz'); }
+      ok(!bad.length && Academy.lessons.some(l => l.id === 'stocks'), 'all ' + Academy.lessons.length + ' lessons open and pass: ' + bad.join()); }
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // training games
     click($('#nav [data-v=train]')); ok($$('#trainv .tgrid .card').length === 5, 'training: five games listed');

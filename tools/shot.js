@@ -35,3 +35,8 @@
   const $ = q => document.querySelector(q), s = location.search; if (!/stocks/.test(s)) return;
   $('#wallets [data-w=st]').click(); $('#chips [data-id=NVDA]').click(); $('#buy').click();
 })();
+// ?shot&lesson opens the Stocks lesson in the Academy
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/lesson/.test(s)) return;
+  $('#nav [data-v=academy]').click(); $('#llist [data-l=' + (/pairs/.test(s) ? 'pairs' : 'stocks') + ']').click(); setTimeout(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; $('#lread').scrollIntoView(); }, 300);
+})();
