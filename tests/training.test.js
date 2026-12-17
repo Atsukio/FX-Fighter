@@ -15,7 +15,7 @@ for (const g of T.GAMES) {
 }
 // stock events: all fields present, and the made-up ones are labelled
 for (const e of T.STOCKS) assert(e.id && e.head && e.move && e.lesson && e.hz && [0, 1, 2].includes(e.ans), 'stock event ' + e.id);
-assert(T.STOCKS.some(e => /nv-2025/.test(e.id)) && T.STOCKS.some(e => e.fun), 'has the chip events and a made-up story');
+assert(T.STOCKS.some(e => /nv-2025/.test(e.id)) && T.STOCKS.some(e => e.id === 'nv-2026-out') && T.STOCKS.some(e => e.id === 'nv-2026-back') && T.STOCKS.some(e => e.fun), 'has the chip events and a made-up story');
 assert(T.STOCKS.filter(e => e.fun).every(e => /Made-up|made-up|made up|Made up/.test(e.head + e.date + e.title)), 'made-up stories say so');
 assert(T.STOCKS.length >= 18, 'enough stock events');
 // the three answers all appear in the bank, so "stay out" is sometimes right
