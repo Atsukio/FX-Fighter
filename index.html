@@ -191,6 +191,7 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 /* Binance-style mobile trading: bottom bar, order sheet, positions sheet */
 #qbar,#sbk,.sx,.sidesw,.onetap{display:none}
 .sxr{display:none}.pinw{display:none}
+.ticket .calc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px}.ticket .calc div{display:flex;gap:6px}.ticket .calc div span{color:var(--mute)}
 .tkp{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tkp .f.w{grid-column:1/-1}.ticket .f label{display:block}.ticket .f .seg{padding:2px}.ticket .f .seg button{padding:0 4px;white-space:nowrap;font-size:13px;min-height:36px}.ticket .f #lev-n{display:none}
 .tkx{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
 .pnl .prow{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:4px;padding:0 12px;min-height:40px;font-size:14px}.pnl .prow span{color:var(--mute)}.pnl .prow b{font-weight:500}
@@ -640,10 +641,12 @@ function ticketCalc() {
   const room = (acc.equity - 0.5 * (acc.used + m)) / Math.max(1e-9, u * qv);       // price distance to a margin call if this were the only open trade
   const fp = v => v > 0 ? fpx(id, v) : 'never';
   $('#size-hint').textContent = '(max ' + fun(id, mx) + ')';
-  $('#calc').innerHTML = '<div><span>Position value</span><b class="num">' + mon(notional) + '</b></div><div><span>Margin held (' + lev + 'x)</span><b class="num">' + mon(m) + '</b></div><div><span>Exchange fee (' + nf(E.FEE[i.a] * 100, 2) + '% each way)</span><b class="num">' + mon(notional * E.FEE[i.a]) + ' to open, ' + mon(notional * E.FEE[i.a] * 2) + ' round trip</b></div>' +
-    '<div><span>If the stop is hit</span><b class="dn num">' + (sl ? '-' + mon(risk) + ' (' + nf(risk / Math.max(1, acc.equity) * 100, 1) + '% of wallet)' : 'no stop, risk is open ended') + '</b></div>' +
-    '<div><span>If the target is hit</span><b class="up num">' + (tp ? '+' + mon(gain) : 'none set') + '</b></div>' +
-    '<div><span>Margin call (buy / sell)</span><b class="num">' + (u > 0 && room > 0 ? fp(q.ask - room) + ' / ' + fpx(id, q.bid + room) : '-') + '</b></div>';
+  const chip = (k, v, c) => '<div><span>' + k + '</span><b class="num ' + (c || '') + '">' + v + '</b></div>', fee = notional * E.FEE[i.a];
+  const tip = 'Position value ' + mon(notional) + '. Exchange fee ' + nf(E.FEE[i.a] * 100, 2) + '% each way: ' + mon(fee) + ' to open, ' + mon(fee * 2) + ' round trip. ' +
+    (sl ? 'If the stop is hit you lose ' + mon(risk) + ' (' + nf(risk / Math.max(1, acc.equity) * 100, 1) + '% of the wallet). ' : 'With no stop your risk is open ended. ') +
+    'Margin call price (if this were your only open trade): ' + (u > 0 && room > 0 ? 'buy ' + fp(q.ask - room) + ', sell ' + fpx(id, q.bid + room) : 'none') + '.';
+  $('#calc').innerHTML = chip('Margin ' + lev + 'x', mon(m)) + chip('Fees', mon(fee * 2)) + chip('Stop', sl ? '-' + mon(risk) : 'none', sl ? 'dn' : 'mute') + chip('Target', tp ? '+' + mon(gain) : 'none', tp ? 'up' : 'mute') +
+    '<span class="info" tabindex="0" role="note" aria-label="Details" data-tip="' + tip.replace(/"/g, '&quot;') + '">i</span>';
 }
 for (const el of ['#size', '#sl', '#tp', '#at']) $(el).addEventListener('input', ticketCalc);
 $('#presets').addEventListener('click', e => {
@@ -1038,7 +1041,7 @@ function update() {
   $('#nw').textContent = mon(w); questBar(w); if (M.mode === 'free') { const d = new Date(); c.hour = d.getUTCHours() + d.getUTCMinutes() / 60; c.text = d.toISOString().slice(11, 19) + ' GMT'; }
   sessionBar(c); $('#clk').textContent = 'Day ' + c.day + ' · ' + c.text;
   $('#rank').textContent = rk.name + (nxt ? ' · next ' + mon(nxt.at) : ' · top rank');
-  const g = S.goal, gv = E.goalAt(S), gp = $('#goal-b'); $('#goal-t').textContent = g.done ? 'Daily goal done ✓' : (S.sc && !S.sc.done ? 'Replay: ' + SC.byId[S.sc.id].title + ' · ' + Math.min(100, Math.round((S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100)) + '%' : 'Goal: ' + g.text + ' (' + (g.k === 'profit' ? mon(gv) + '/' + mon(g.n) : gv + '/' + g.n) + ')');
+  const g = S.goal, gv = E.goalAt(S), gp = $('#goal-b'); $('#goal-t').textContent = g.done ? 'Daily goal done ✓' : (S.sc && !S.sc.done ? 'Replay: ' + SC.byId[S.sc.id].title + ' · ' + Math.min(100, Math.round((S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100)) + '%' : 'Goal: ' + g.text + ' (' + (g.k === 'profit' ? mon(gv) + '/' + mon(g.n) : nf(gv, g.k === 'pips' ? 1 : 0) + '/' + g.n) + ')');
   gp.style.width = (S.sc && !S.sc.done ? Math.min(100, (S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100) : g.done ? 100 : gv / g.n * 100) + '%';
   for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === M.speed);
   if (M.view !== 'trade') return;

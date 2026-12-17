@@ -13,7 +13,7 @@
     ok($$('#watch tbody tr').length === 9, 'market watch rows ' + $$('#watch tbody tr').length);
     ok($$('#sess span.on').length >= 1, 'a session is open');
     const lev = $('#lev'); ok(lev.options.length >= 4 && lev.options[lev.options.length - 1].textContent === '500x', 'leverage choices ' + [...lev.options].map(o => o.textContent).join(','));
-    lev.value = '5'; lev.dispatchEvent(new Event('change')); ok(/Margin held \(5x\)/.test($('#calc').textContent) && /Margin call \(buy/.test($('#calc').textContent), 'ticket shows 5x margin and margin-call price');
+    lev.value = '5'; lev.dispatchEvent(new Event('change')); ok(/Margin 5x/.test($('#calc').textContent) && /Margin call price/.test($('#calc .info').dataset.tip), 'ticket shows 5x margin and margin-call price');
     const h0 = $('#chart').style.height; for (const k of ['sma', 'ema', 'bb', 'piv', 'rsi', 'macd']) { const b = $('#tools [data-i=' + k + ']'); click(b); click(b); }
     for (const k of ['rsi', 'macd']) click($('#tools [data-i=' + k + ']'));
     ok(parseInt($('#chart').style.height) >= (innerWidth < 600 ? 270 : 260) + 2 * 92, 'indicator panes enlarge the chart ' + h0 + ' -> ' + $('#chart').style.height);
