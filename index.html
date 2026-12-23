@@ -28,7 +28,7 @@ header{background:var(--band);color:var(--onband);position:sticky;top:0;z-index:
 .bar{display:flex;align-items:center;gap:12px;padding-block:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;font:700 22px Outfit,sans-serif;color:inherit;text-decoration:none;margin-right:auto}
 nav{display:flex;gap:2px;order:3;width:100%;overflow-x:auto}
-nav button{padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;white-space:nowrap;color:inherit;opacity:.8}
+nav button{flex:none;padding:9px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;white-space:nowrap;color:inherit;opacity:.8}
 nav button[aria-selected=true]{background:var(--onband);color:var(--band);opacity:1}
 .nw{text-align:right;line-height:1.1}.nw small{display:block;opacity:.75}.nw b{font:700 24px Outfit,sans-serif}
 .sim{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding-block:7px;border-top:1px solid #0002;font-size:14px}
@@ -216,6 +216,14 @@ dialog h2{font-size:28px;margin-bottom:8px}dialog p{margin:0 0 10px}
 }
 }.bulk{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.bulk .btn{flex:1 1 auto}
 .tbl .roe{margin-left:4px;font-weight:600}.btn.arm{background:var(--dn);color:#fff}
+.lcard{display:flex;flex-direction:column;gap:6px}.lcard p,.tgrid .card.lcard p{margin:0;flex:none}.lcard.shark{border-color:var(--dn)}.lpost{font:700 16px Outfit,sans-serif}.lcard details{margin-top:4px}.lcard summary{cursor:pointer;color:var(--mute)}
+.lprev{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin:8px 0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.lgrid span{display:block;font-size:12px;color:var(--mute)}.lgrid b{font:700 18px Outfit,sans-serif}.lgrid small{display:block;margin-top:2px}
+.lmine{margin-bottom:10px}.lmine.warn{border-color:var(--cheese)}.lmine.bad{border-color:var(--dn)}.lrep{display:flex;gap:8px;flex-wrap:wrap}.lrep input{flex:1;min-width:120px;max-width:260px}
+.lbar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:3px 0 8px}.lbar i{display:block;height:100%;background:var(--cheese)}.lbar i.r{background:var(--dn)}
+.lv{border-left:4px solid var(--cheese);padding:8px 12px;background:var(--panel2);border-radius:8px;margin-top:8px}.lv.ok{border-color:var(--up)}.lv.bad{border-color:var(--dn)}
+.lcg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lpre{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.lrows{width:100%;border-collapse:collapse}.lrows td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}.lrows td:last-child{text-align:right;font-weight:600}.hh{margin:18px 0 8px;font-size:20px}
 .tgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.tgrid .card{display:flex;flex-direction:column;gap:6px}.tgrid .card p{margin:0;flex:1}
 .stk{max-width:760px}.stk .tqh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.stk .head{background:var(--panel2);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}
 .skg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.skg div{background:var(--panel2);border-radius:10px;padding:8px 10px}.skg b{display:block;font-size:16px}.skg span{font-size:12px;color:var(--mute)}
@@ -356,7 +364,7 @@ body[data-mode=free] #spd{display:none}
   <div class="bar">
     <a class="brand" href="#trade" aria-label="FX Fighter"><img src="icon.svg" width="32" height="32" alt="" decoding="async">FX Fighter</a>
     <nav id="nav" role="tablist" aria-label="Sections">
-      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="train">Train</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
+      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="train">Train</button><button role="tab" data-v="loans">Loans</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
     </nav>
     <div class="nw"><small>Net worth · goal ¥20,000,000</small><b id="nw" class="num">¥300,000</b><div class="quest" role="img" aria-label="Progress to the 20 million yen goal" id="quest"><i id="qb"></i></div></div>
   </div>
@@ -464,6 +472,7 @@ body[data-mode=free] #spd{display:none}
   <div class="lessons" id="lessons"><div class="card" id="llist"></div><div class="card" id="lread"></div></div>
   <div class="card" id="gloss" hidden><label for="gq">Search terms</label><input id="gq" placeholder="spread, margin, strike…" autocomplete="off"><div id="gl" style="margin-top:12px"></div></div></section>
 
+<section id="v-loans" class="view"><h1 class="h1 disp">Loans</h1><div id="loansv"></div></section>
 <section id="v-train" class="view"><h1 class="h1 disp">Train</h1><div id="trainv"></div></section>
 
 <section id="v-insights" class="view"><h1 class="h1 disp">Insights</h1>
@@ -482,7 +491,7 @@ body[data-mode=free] #spd{display:none}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div id="dlg-b"></div></dialog>
-<script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script><script src="stocksim.js"></script><script src="stockdata.js"></script>
+<script src="loans.js"></script><script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script><script src="stocksim.js"></script><script src="stockdata.js"></script>
 <script>
 {
 const E = Engine, SC = Scenarios, AC = Academy, VZ = Visuals;
@@ -557,10 +566,16 @@ function handle(ev) {
     else if (e.k === 'goal') toast('Daily goal done! +' + mon(e.bonus) + ' bonus in your forex wallet', 'gold', 6000);
     else if (e.k === 'rank') toast('Rank up: ' + e.r.name + '!', 'gold', 6000);
     else if (e.k === 'badge') toast('Badge: ' + e.b[1] + ' - ' + e.b[2], 'gold', 6000);
+    else if (e.k === 'loanpay') { toast('Loan payment: ' + mon(e.amt) + ' to ' + e.l.name); U.lsig = ''; }
+    else if (e.k === 'loanmiss') { toast('Missed payment to ' + e.l.name + '! ' + mon(e.pen) + ' penalty added to your debt.', 'bad', 9000); U.lsig = ''; slow(1); }
+    else if (e.k === 'loandone') { toast(e.how === 'paid' ? 'Loan cleared: ' + e.l.name + '. You are free of it!' : e.l.name + ' was settled by the collectors.', e.how === 'paid' ? 'good' : 'bad', 6000); U.lsig = ''; }
+    else if (e.k === 'loandefault') { U.lsig = ''; const l = e.l, sh = l.kind === 'shark';
+      modal('<h2 class="disp">' + (sh ? 'The collectors came' : 'Sent to collections') + '</h2><p>' + l.name + ' gave up waiting (' + e.why + '). ' + (sh ? 'Their collectors took <b>' + mon(e.took) + '</b> from your wallets' + (e.closed ? ' and closed <b>' + e.closed + '</b> of your open trades at market price' : '') + '.' : 'They took <b>' + mon(e.took) + '</b> of your free cash.') + '</p>' +
+        '<p>' + (l.bal > 0.5 ? 'You still owe <b>' + mon(l.bal) + '</b>, and they will keep taking free cash' + (l.kind === 'bank' ? '' : ' while interest keeps adding to the debt') + '. ' : 'That cleared the debt. ') + 'Your credit record is damaged, so banks will refuse you from now on.</p><p class="sm mute">Real defaults also mean court letters, lost assets and years of damaged credit. In this game it is just a lesson: check the Loans tab and the Academy for how to avoid it.</p><div class="dbtns"><button class="btn" data-d="close">OK</button><button class="btn alt" data-d="learn">Open the Academy</button></div>'); }
     else if (e.k === 'day') toast('Day over. Today: ' + sgn(e.profit, 0), e.profit >= 0 ? 'good' : '');
     else if (e.k === 'scEnd') { setSpeed(0, true); replayEnd(); }
     else if (e.k === 'win') { setSpeed(0, true); modal('<h2 class="disp">Goal reached: ¥20,000,000</h2><p>You turned ¥300,000 into ¥20,000,000. That took skill, patience and a little luck. Real markets are rarely this kind, which is exactly why we practise with play money.</p><p class="sm mute">Keep playing, try a historic replay, or start a fresh run from the Profile tab.</p><div class="dbtns"><button class="btn" data-d="keep">Keep playing</button><button class="btn alt" data-d="replays">Try a historic replay</button></div>'); }
-    else if (e.k === 'bust') { setSpeed(0, true); modal('<h2 class="disp">Knocked out</h2><p>Your wallets are almost empty (under ¥3,000 in each) and nothing is open. You peaked at <b>' + mon(S.peak) + '</b> across <b>' + S.stats.n + '</b> closed trades. Even the best fighters get knocked down, and in a simulator it costs nothing. Check the Insights tab for what went wrong.</p><p>What next?</p><ul class="sm"><li><b>Start again</b>: a fresh ¥300,000 and a new world.</li><li><b>Comeback</b>: a smaller ¥100,000 stake to chase the same ¥20,000,000 goal. Harder, and you keep your lessons and badges.</li><li><b>Look around</b>: you can still rebuild a little: each new Academy lesson pays ¥2,000 and daily goals pay bonuses.</li></ul><div class="dbtns"><button class="btn" data-d="restart">Start again</button><button class="btn alt" data-d="comeback">Comeback with ¥100,000</button><button class="btn alt" data-d="close">Look around first</button></div>'); }
+    else if (e.k === 'bust') { setSpeed(0, true); modal('<h2 class="disp">Knocked out</h2><p>Your wallets are almost empty (under ¥3,000 in each) and nothing is open. You peaked at <b>' + mon(S.peak) + '</b> across <b>' + S.stats.n + '</b> closed trades. Even the best fighters get knocked down, and in a simulator it costs nothing. Check the Insights tab for what went wrong.</p>' + (E.debt(S) > 0 ? '<p>You also owed lenders <b>' + mon(E.debt(S)) + '</b>. Debts are wiped when you start again in this simulator. In real life they would follow you.</p>' : '') + '<p>What next?</p><ul class="sm"><li><b>Start again</b>: a fresh ¥300,000 and a new world.</li><li><b>Comeback</b>: a smaller ¥100,000 stake to chase the same ¥20,000,000 goal. Harder, and you keep your lessons and badges.</li><li><b>Look around</b>: you can still rebuild a little: each new Academy lesson pays ¥2,000 and daily goals pay bonuses.</li></ul><div class="dbtns"><button class="btn" data-d="restart">Start again</button><button class="btn alt" data-d="comeback">Comeback with ¥100,000</button><button class="btn alt" data-d="close">Look around first</button></div>'); }
   }
 }
 function dlgAct(a) {
@@ -573,6 +588,7 @@ function dlgAct(a) {
   else if (a === 'comeback') { dlg.close(); newGame({ stake: 100000 }); }
   else if (a === 'tour') { dlg.onclose = null; dlg.close(); startTour(); }
   else if (a === 'bulk') { dlg.close(); doBulk(); }
+  else if (a === 'loanok') { if (U.lpend && E.LENDERS.find(l => l.id === U.lpend.id).kind === 'shark' && !($('#lsure') || {}).checked) { $('#lerr').textContent = 'Tick the box to confirm.'; return; } dlg.close(); doBorrow(U.lpend); }
 }
 
 // ---------- navigation ----------
@@ -580,13 +596,13 @@ function go(v) {
   M.view = v; U.edit = null; document.body.dataset.view = v; sheet(null); if (v !== 'replays') stkPause();
   for (const el of $$('.view')) el.classList.toggle('on', el.id === 'v-' + v);
   for (const b of $$('#nav button')) b.setAttribute('aria-selected', b.dataset.v === v);
-  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain();
+  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain(); else if (v === 'loans') renderLoans();
   else if (v === 'insights') renderInsights(); else renderProfile();
   history.replaceState(null, '', '#' + v); scrollTo(0, 0); update();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'train', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'train', 'loans', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
 
 function setSpeed(i, quiet) {
   if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
@@ -1070,6 +1086,7 @@ function update() {
   const g = S.goal, gv = E.goalAt(S), gp = $('#goal-b'); $('#goal-t').textContent = g.done ? 'Daily goal done ✓' : (S.sc && !S.sc.done ? 'Replay: ' + SC.byId[S.sc.id].title + ' · ' + Math.min(100, Math.round((S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100)) + '%' : 'Goal: ' + g.text + ' (' + (g.k === 'profit' ? mon(gv) + '/' + mon(g.n) : nf(gv, g.k === 'pips' ? 1 : 0) + '/' + g.n) + ')');
   gp.style.width = (S.sc && !S.sc.done ? Math.min(100, (S.t - S.sc.t0) / (S.sc.len * E.HOUR) * 100) : g.done ? 100 : gv / g.n * 100) + '%';
   for (const b of $$('#spd button')) b.setAttribute('aria-pressed', +b.dataset.s === M.speed);
+  if (M.view === 'loans') updateLoans();
   if (M.view !== 'trade') return;
   for (const [a] of E.WALLETS) { const ac = E.account(S, a); $('#w-' + a).textContent = mon(ac.equity); $('#ws-' + a).textContent = ac.n ? ac.n + ' open · ' + sgn(ac.open, 0) : 'Free ' + mon(ac.free); }
   updateWatch();
@@ -1273,6 +1290,137 @@ $('#stkplay').addEventListener('click', e => {
   stkStart(a);
 });
 $('#stkplay').addEventListener('change', e => { const f = e.target.dataset.f; if (f && U.sk) { U.sk.f[f] = +e.target.value; renderStk(); } });
+// ---------- loans ----------
+const LN = E.Loans, LUN = { d: 'day', w: 'week', m: 'month' }, KINDN = { bank: 'Bank', flat: 'Flat-rate lender', payday: 'Short-term lender', shark: 'Loan shark' };
+const ltime = t => { const m = Math.max(0, Math.round(t * 2.5)); return m >= 1440 ? nf(m / 1440, 1) + ' days' : m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
+const lreal = (L, c) => (L.mode === 'io' ? c.r * LN.PPY[c.freq] : c.ear);
+function lfv(L) {
+  U.lf = U.lf || {}; let f = U.lf[L.id];
+  if (!f) { const ns = L.ns[L.freqs[0]]; f = U.lf[L.id] = { amt: 0, f: L.freqs[0], n: ns[Math.min(1, ns.length - 1)], w: 'fx' }; }
+  const o = E.offer(S, L); if (!(f.amt >= E.MINLOAN)) f.amt = Math.max(E.MINLOAN, Math.min(o.max || E.MINLOAN, 50000)); else if (o.max) f.amt = Math.min(f.amt, o.max);
+  return f;
+}
+function lverdict(x) { return x < 0.15 ? ['ok', 'In the range banks charge. Fair.'] : x < 0.4 ? ['', 'Expensive. Shop around.'] : x < 1 ? ['bad', 'Very expensive. Try hard to avoid.'] : ['bad', 'Predatory. Over 100% a year means the cost of borrowing is more than the amount you borrowed.']; }
+function lprev(L) {
+  const f = lfv(L), amt = Math.floor(f.amt), c = LN.offerCalc(L, f.f, f.n, amt), real = lreal(L, c), v = lverdict(real), io = L.mode === 'io', u = LUN[f.f];
+  return '<div>You receive <b>' + mon(c.got) + '</b>' + (c.feeAmt ? ' <span class="mute">(' + mon(c.feeAmt) + ' fee taken off)</span>' : '') + '</div>' +
+    '<div>You pay <b>' + mon(c.pay) + '</b> every ' + u + (io ? ', with <b>no end date</b>' : ', ' + f.n + ' times') + '</div>' +
+    (io ? '<div>After every payment you <b>still owe ' + mon(amt) + '</b></div>' : '<div>In all you repay <b>' + mon(c.total) + '</b></div>') +
+    '<div>The poster says <b>' + LN.posted(L, f.f) + '</b></div><div>Real cost: <b class="' + (v[0] === 'ok' ? 'up' : 'dn') + '">' + LN.fmtPct(real) + ' a year</b> <span class="mute">' + (io ? '(if you only ever pay the interest)' : '(APR with fees and compounding)') + '</span></div>';
+}
+function lendCard(L) {
+  const o = E.offer(S, L), f = lfv(L), opts = (a, sel, fmt) => a.map(x => '<option value="' + x + '"' + (x == sel ? ' selected' : '') + '>' + fmt(x) + '</option>').join('');
+  const form = o.ok ? '<label>How much (¥, up to ' + nf(o.max) + ')</label><input type="number" inputmode="numeric" data-lf="amt" min="' + E.MINLOAN + '" max="' + o.max + '" step="1000" value="' + f.amt + '">' +
+    '<div class="row2"><div><label>Pay every</label><select data-lf="f">' + opts(L.freqs, f.f, x => LUN[x]) + '</select></div><div><label>Payments</label><select data-lf="n">' + opts(L.ns[f.f], f.n, x => (x ? x + ' payments' : 'No end date')) + '</select></div></div>' +
+    '<label>Cash goes into</label><select data-lf="w">' + opts(E.WALLETS.map(w => w[0]), f.w, x => E.WALLETS.find(w => w[0] === x)[1] + ' wallet') + '</select><div class="lprev" data-prev>' + lprev(L) + '</div><button class="btn' + (L.kind === 'shark' ? ' arm' : '') + '" data-ln="borrow">Borrow</button><div class="err" data-err></div>'
+    : '<p class="sm dn">' + o.why + '</p>';
+  return '<div class="card lcard ' + L.kind + '" data-l="' + L.id + '"><div class="meta"><span class="tag ' + (L.kind === 'bank' ? 'buy' : L.kind === 'shark' ? 'sell' : '') + '">' + KINDN[L.kind] + '</span></div><h3>' + L.name + '</h3><p class="lpost">“' + L.tag + '”</p><p class="sm">' + L.headline + '</p>' + form +
+    '<details><summary class="sm">Read the fine print</summary><p class="sm">' + L.fine + '</p></details></div>';
+}
+const ldue = l => (l.status === 'default' ? l.bal : l.io ? l.bal * l.r : Math.min(l.pay, l.bal + l.bal * l.r));
+function mineHtml() {
+  if (!S.loans.length) return '<div class="card"><p class="sm mute" style="margin:0">You have no loans. Borrowing lets you trade bigger, but the debt does not care how your trades go. Use the calculator below before you sign anything.</p></div>';
+  return S.loans.map(l => {
+    const cost = E.payoffCost(l), real = LN.fmtPct(l.real), st = l.status === 'default' ? ['bad', 'In default. The collectors take whatever cash is free every ' + LUN[l.freq] + '.'] : l.late ? ['warn', 'You missed ' + l.late + ' payment' + (l.late > 1 ? 's' : '') + ' in a row. ' + (l.miss - l.late) + ' more and it goes to collections.'] : ['', l.n ? 'Payment ' + Math.min(l.n, l.paid + l.missed + 1) + ' of ' + l.n : 'No end date. The amount you borrowed stays owed until you pay it.'];
+    const flat = l.pre === 'full' && !l.io && l.status !== 'default';
+    return '<div class="card lmine ' + st[0] + '" data-id="' + l.id + '"><div class="meta"><span class="tag ' + (l.kind === 'bank' ? 'buy' : l.kind === 'shark' ? 'sell' : '') + '">' + KINDN[l.kind] + '</span> <span class="tag">Paid every ' + LUN[l.freq] + '</span></div><h3>' + l.name + '</h3>' +
+      '<div class="lgrid"><div><span>You owe now</span><b class="num">' + mon(l.bal) + '</b></div><div><span>Next payment</span><b class="num">' + mon(ldue(l)) + '</b><small class="mute" data-due="' + l.next + '"></small></div><div><span>Paid so far</span><b class="num">' + mon(l.tot) + '</b></div><div><span>Real yearly cost</span><b class="' + (l.real < 0.15 ? 'up' : 'dn') + '">' + real + '</b></div></div>' +
+      '<p class="sm ' + (st[0] === 'bad' ? 'dn' : '') + '" style="margin:4px 0 8px">' + st[1] + '</p>' +
+      '<div class="lrep">' + (flat ? '' : '<input type="number" inputmode="numeric" placeholder="¥ amount" aria-label="Amount to repay" id="rp-' + l.id + '"><button class="btn sm" data-ln="part" data-id="' + l.id + '">Pay this much</button>') + '<button class="btn sm alt" data-ln="all" data-id="' + l.id + '">Pay off all: ' + mon(cost) + '</button></div>' +
+      (flat ? '<p class="sm mute" style="margin:6px 0 0">This lender only takes the whole thing at once, and the price is every remaining payment (' + mon(cost) + '), so paying early saves almost nothing.</p>' : '') + '<div class="err" data-err></div></div>';
+  }).join('');
+}
+function updateLoans(force) {
+  if (!$('#lmine')) return;
+  const d = E.debt(S), g = E.grossWorth(S), free = E.freeCash(S), ok = !S.credit;
+  $('#lstats').innerHTML = '<div class="stat"><b class="num ' + (d ? 'dn' : '') + '">' + mon(d) + '</b><span>You owe</span></div><div class="stat"><b class="num">' + mon(free) + '</b><span>Free cash for payments</span></div><div class="stat"><b class="num">' + (g > 0 ? Math.round(d / g * 100) : 0) + '%</b><span>Debt vs what you own</span></div><div class="stat"><b class="' + (ok ? 'up' : 'dn') + '">' + (ok ? 'Clean' : 'Damaged') + '</b><span>Credit record</span></div>';
+  const sig = JSON.stringify(S.loans.map(l => [l.id, Math.round(l.bal), l.late, l.status, l.next, Math.round(l.tot)])) + (S.lh || []).length;
+  if (force || sig !== U.lsig) { if (!force && document.activeElement && document.activeElement.closest && document.activeElement.closest('#lmine') && document.activeElement.tagName === 'INPUT') return; U.lsig = sig; $('#lmine').innerHTML = mineHtml(); $('#lhist').innerHTML = histHtml(); }
+  for (const el of $$('[data-due]')) el.textContent = 'in ' + ltime(+el.dataset.due - S.t);
+}
+function histHtml() {
+  const h = S.lh || []; if (!h.length) return '';
+  return '<div class="card" style="margin-top:12px"><h3>Past loans</h3><table class="lrows">' + h.slice(0, 8).map(x => '<tr><td>' + x.name + '<br><small class="mute">Borrowed ' + mon(x.p) + (x.fee ? ' · fee ' + mon(x.fee) : '') + '</small></td><td>' + (x.how === 'paid' ? '<span class="up">Paid back</span>' : '<span class="dn">Seized by collectors</span>') + '<br><small class="mute">You paid ' + mon(x.tot) + '</small></td></tr>').join('') + '</table></div>';
+}
+function calcHtml() {
+  const c = U.lc = U.lc || { amt: 100000, mode: 'flat', q: 3, qu: 'w', f: 'w', n: 8, fee: 5 };
+  const sel = (id, a, cur) => '<select id="' + id + '">' + a.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+  return '<div class="card" id="lcalc" style="margin-top:12px"><h3>Loan calculator</h3><p class="sm mute">Type in what a lender\'s poster says. The calculator shows what you really pay, and what that is as a yearly rate so you can compare loans fairly. Educational only.</p>' +
+    '<div class="lpre"><span class="sm mute">Try:</span><button class="btn sm alt" data-lp="bank">A bank</button><button class="btn sm alt" data-lp="flat">A flat-rate loan</button><button class="btn sm alt" data-lp="pay">A payday loan</button><button class="btn sm alt" data-lp="shark">A loan shark</button></div>' +
+    '<div class="lcg"><div><label for="lc-amt">Amount (¥)</label><input id="lc-amt" type="number" inputmode="numeric" min="1000" value="' + c.amt + '"></div>' +
+    '<div><label for="lc-mode">How interest is charged</label>' + sel('lc-mode', [['amort', 'Reducing balance (banks)'], ['flat', 'Flat rate'], ['io', 'Interest only']], c.mode) + '</div>' +
+    '<div><label for="lc-q">Rate on the poster (%)</label><input id="lc-q" type="number" inputmode="decimal" min="0" step="0.1" value="' + c.q + '"></div>' +
+    '<div><label for="lc-qu">…per</label>' + sel('lc-qu', [['d', 'day'], ['w', 'week'], ['m', 'month'], ['y', 'year']], c.qu) + '</div>' +
+    '<div><label for="lc-f">You pay every</label>' + sel('lc-f', [['d', 'day'], ['w', 'week'], ['m', 'month']], c.f) + '</div>' +
+    '<div><label for="lc-n">Number of payments</label><input id="lc-n" type="number" inputmode="numeric" min="1" max="365" value="' + c.n + '"></div>' +
+    '<div><label for="lc-fee">Upfront fee (%)</label><input id="lc-fee" type="number" inputmode="decimal" min="0" step="0.5" value="' + c.fee + '"></div></div><div id="lcres" aria-live="polite"></div></div>';
+}
+const LPRE = { bank: { amt: 100000, mode: 'amort', q: 11, qu: 'y', f: 'm', n: 12, fee: 0 }, flat: { amt: 100000, mode: 'flat', q: 0.9, qu: 'm', f: 'm', n: 12, fee: 2 }, pay: { amt: 100000, mode: 'flat', q: 3, qu: 'w', f: 'w', n: 8, fee: 5 }, shark: { amt: 100000, mode: 'io', q: 15, qu: 'w', f: 'w', n: 8, fee: 10 } };
+function calcRun() {
+  const c = U.lc, out = $('#lcres'); if (!out) return;
+  const amt = +c.amt, n = Math.round(+c.n), q = +c.q;
+  if (!(amt >= 1) || !(n >= 1 && n <= 365) || !(q >= 0 && q <= 1000) || !(c.fee >= 0 && c.fee < 100)) { out.innerHTML = '<p class="sm mute">Fill in every box with sensible numbers to see the result.</p>'; return; }
+  const r = LN.calc({ amount: amt, freq: c.f, n, mode: c.mode, q: q / 100, qu: c.qu, fee: c.fee / 100 }), v = lverdict(r.ear), why = [];
+  if (c.mode === 'flat') why.push('a flat rate charges interest on the full amount for the whole time, even after you have paid most of it back');
+  if (c.fee > 0) why.push('the upfront fee means you receive less than you owe');
+  if (c.qu !== 'y') why.push('a rate per ' + LUN[c.qu] + ' repeats ' + LN.PPY[c.qu] + ' times a year');
+  if (c.mode === 'io') why.push('with interest only, none of the debt ever goes away until you pay the lump sum');
+  const mx = Math.max(r.ear, r.annual, 0.01), bar = (x, cls) => '<div class="lbar"><i class="' + cls + '" style="width:' + Math.max(2, x / mx * 100) + '%"></i></div>';
+  out.innerHTML = '<table class="lrows" style="margin-top:12px"><tr><td>You receive</td><td class="num">' + mon(r.got) + '</td></tr><tr><td>You pay ' + ({ d: 'daily', w: 'weekly', m: 'monthly' })[c.f] + (c.mode === 'io' ? ' (interest only)' : '') + '</td><td class="num">' + mon(r.pay) + ' × ' + n + '</td></tr>' +
+    (r.balloon ? '<tr><td>Plus the amount borrowed, at the end</td><td class="num">' + mon(r.balloon) + '</td></tr>' : '') + '<tr><td>Total you repay</td><td class="num">' + mon(r.total) + '</td></tr><tr><td>Cost of borrowing</td><td class="num dn">' + mon(r.cost) + ' (' + LN.fmtPct(r.cost / r.got) + ' of the cash you got)</td></tr></table>' +
+    '<div style="margin-top:10px"><div class="sm">The poster\'s rate, scaled to a year: <b>' + LN.fmtPct(r.annual) + '</b></div>' + bar(r.annual, '') + '<div class="sm">The real cost, counting fees and compounding: <b class="' + (v[0] === 'ok' ? 'up' : 'dn') + '">' + LN.fmtPct(r.ear) + '</b> a year</div>' + bar(r.ear, v[0] === 'ok' ? '' : 'r') + '</div>' +
+    '<div class="lv ' + v[0] + '"><b>' + v[1] + '</b>' + (r.annual > 0 && r.mult >= 1.3 && isFinite(r.mult) ? '<p class="sm" style="margin:4px 0 0">The real cost is about <b>' + (r.mult >= 10 ? Math.round(r.mult) : nf(r.mult, 1)) + ' times</b> the headline: ' + why.join('; ') + '.</p>' : '') + '</div>';
+}
+function renderLoans() {
+  const el = $('#loansv'); if (!el) return; U.lsig = '';
+  el.innerHTML = '<p class="lead">Borrow play money to trade bigger, and learn why borrowing is a trap when the price is hidden. Loan time runs fast: <b>one loan day is one real hour</b>, a week is 7 hours and a month 30 hours. Payments come out of your free cash by themselves, so keep some cash back.</p>' +
+    (S.sc ? '<div class="card"><p style="margin:0">Loans are only in the open market. Go back to free play to borrow.</p></div>' : '') +
+    '<div class="stats" id="lstats"></div><h2 class="disp hh">Your loans</h2><div id="lmine"></div><div id="lhist"></div>' +
+    '<h2 class="disp hh">Lenders</h2><div class="tgrid" id="lend">' + E.LENDERS.map(lendCard).join('') + '</div>' + calcHtml() +
+    '<p class="sm mute" style="margin-top:12px">All lenders here are made up. The tricks are real: flat rates, fees, tiny-sounding daily and weekly rates, and loan sharks. In real life a lender must tell you the APR; always compare that number. Past results do not predict the future, and this is not financial advice.</p>';
+  updateLoans(true); calcRun();
+}
+function doBorrow(p) {
+  const r = E.borrow(S, p.id, p.amt, p.f, p.n, p.w);
+  if (r.error) { const card = $('#lend [data-l="' + p.id + '"] [data-err]'); if (card) card.textContent = r.error; else toast(r.error, 'bad'); return; }
+  save(); toast('Borrowed ' + mon(r.loan.got) + ' from ' + r.loan.name + '. First payment in ' + ltime(r.loan.next - S.t) + '.', 'gold', 6000); renderLoans(); update();
+}
+function askBorrow(id) {
+  const L = E.LENDERS.find(x => x.id === id), f = lfv(L), amt = Math.floor(f.amt), card = $('#lend [data-l="' + id + '"]'), er = card.querySelector('[data-err]');
+  const o = E.offer(S, L); er.textContent = '';
+  if (!(amt >= E.MINLOAN)) { er.textContent = 'The smallest loan is ' + mon(E.MINLOAN) + '.'; return; }
+  if (amt > o.max) { er.textContent = 'The most they will lend you now is ' + mon(o.max) + '.'; return; }
+  const p = U.lpend = { id, amt, f: f.f, n: f.n, w: f.w };
+  if (L.kind === 'bank') return doBorrow(p);
+  const c = LN.offerCalc(L, f.f, f.n, amt), real = lreal(L, c), shark = L.kind === 'shark';
+  modal('<h2 class="disp">' + (shark ? 'This is a loan shark' : 'Before you sign') + '</h2><p>' + L.name + ' says <b>' + LN.posted(L, f.f) + '</b>. Here is what that really means:</p>' +
+    '<ul class="sm"><li>You receive <b>' + mon(c.got) + '</b> but owe <b>' + mon(amt) + '</b>' + (c.feeAmt ? ' (a ' + mon(c.feeAmt) + ' fee comes off the top)' : '') + '.</li><li>You pay <b>' + mon(c.pay) + ' every ' + LUN[f.f] + '</b>' + (shark ? ', forever, and still owe ' + mon(amt) + ' afterwards' : ', ' + f.n + ' times, ' + mon(c.total) + ' in all') + '.</li><li>Real cost: <b class="dn">' + LN.fmtPct(real) + ' a year</b>. A bank charges around 11%.</li>' +
+    (shark ? '<li>Miss one payment and a penalty is added to your debt. Miss two and the collectors <b>empty your wallets and close your trades</b>, and banks refuse you forever.</li>' : '<li>' + (L.pre === 'full' ? 'Paying early does not save the interest. ' : '') + 'Miss ' + L.miss + ' in a row and it goes to collections.</li>') + '</ul>' +
+    (shark ? '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="lsure" style="width:auto"> I understand and want to borrow anyway</label><div class="err" id="lerr"></div>' : '') +
+    '<div class="dbtns"><button class="btn alt" data-d="close">No thanks</button><button class="btn' + (shark ? ' arm' : '') + '" data-d="loanok">Borrow ' + mon(amt) + '</button></div>');
+}
+$('#loansv').addEventListener('input', e => {
+  const t = e.target, card = t.closest('[data-l]');
+  if (card && t.dataset.lf) {
+    const L = E.LENDERS.find(x => x.id === card.dataset.l), f = lfv(L); f[t.dataset.lf] = t.dataset.lf === 'amt' ? +t.value : t.value;
+    if (t.dataset.lf === 'f') { f.f = t.value; f.n = L.ns[f.f][Math.min(1, L.ns[f.f].length - 1)]; card.querySelector('[data-lf=n]').innerHTML = L.ns[f.f].map(x => '<option value="' + x + '"' + (x === f.n ? ' selected' : '') + '>' + (x ? x + ' payments' : 'No end date') + '</option>').join(''); }
+    if (t.dataset.lf === 'n') f.n = +t.value;
+    if (f.amt >= 1) card.querySelector('[data-prev]').innerHTML = lprev(L);
+  } else if (t.closest('#lcalc')) {
+    const c = U.lc, m = { 'lc-amt': 'amt', 'lc-mode': 'mode', 'lc-q': 'q', 'lc-qu': 'qu', 'lc-f': 'f', 'lc-n': 'n', 'lc-fee': 'fee' }[t.id]; if (!m) return;
+    c[m] = ['mode', 'qu', 'f'].includes(m) ? t.value : t.value === '' ? NaN : +t.value; calcRun();
+  }
+});
+$('#loansv').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lp) { U.lc = Object.assign({}, LPRE[b.dataset.lp]); const k = U.lc; for (const [id, v] of [['lc-amt', k.amt], ['lc-mode', k.mode], ['lc-q', k.q], ['lc-qu', k.qu], ['lc-f', k.f], ['lc-n', k.n], ['lc-fee', k.fee]]) $('#' + id).value = v; calcRun(); return; }
+  if (b.dataset.ln === 'borrow') return askBorrow(b.closest('[data-l]').dataset.l);
+  if (b.dataset.ln === 'part' || b.dataset.ln === 'all') {
+    const id = +b.dataset.id, card = b.closest('.lmine'), er = card.querySelector('[data-err]'), amt = b.dataset.ln === 'all' ? 'all' : +($('#rp-' + id).value);
+    const r = E.repay(S, id, amt); if (r.error) { er.textContent = r.error; return; }
+    for (const x of r.ev || []) handle([x]); save(); toast('Paid ' + mon(r.paid) + (r.done ? '. Loan cleared!' : '.'), 'good'); renderLoans(); update();
+  }
+});
 function renderTrain() {
   const el = $('#trainv'), t = U.tr; loadPx();
   if (!t) {
@@ -1445,7 +1593,7 @@ function catchUp(n) {                                            // simulate the
   for (let i = 0; i < n && !S.bust && !S.won; i++) {
     for (const e of E.step(S)) {
       if (e.k === 'close' && e.h && e.h.why !== 'Closed by you') c.close++; else if (e.k === 'margin') c.margin++; else if (e.k === 'news') c.news++;
-      if (['story', 'list', 'delist', 'bust', 'win', 'rank', 'badge'].includes(e.k)) keep.push(e);
+      if (['story', 'list', 'delist', 'bust', 'win', 'rank', 'badge', 'loanmiss', 'loandefault', 'loandone'].includes(e.k)) keep.push(e);
     }
   }
   U.sig = ''; buildChips(); update(); if (M.view === 'news') renderNews(); else if (M.view === 'insights') renderInsights();
@@ -1538,7 +1686,7 @@ if (!M.seen) {
 }
 const th = new URLSearchParams(location.search).get('theme'); if (!th) applyTheme(); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
-const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'train', 'insights', 'profile'].includes(v0) ? v0 : M.view);
+const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'train', 'loans', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
 window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save, catchUp };
 if (wantTest) { const sc = document.createElement('script'); sc.src = location.search.includes('shot') ? 'tools/shot.js' : 'tools/selftest.js'; document.body.append(sc); }

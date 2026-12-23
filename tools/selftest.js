@@ -63,6 +63,18 @@
     click($('#chips [data-id=NVDA]')); ok(/Nvidia/.test($('#tk-n').textContent) && /Size \(NVDA\)/.test($('#size-l').textContent), 'stock ticket is labelled in shares');
     click($('#buy')); ok(P.S.pos.some(p => p.id === 'NVDA' && p.dir > 0 && p.a === 'st'), 'stock long ' + $('#tk-err').textContent + ' size ' + $('#size').value); ok($('#acct').textContent.includes('Stocks wallet'), 'stocks account card');
     click($('#chips [data-id=GOLD]')); click($('#sell')); ok(P.S.pos.some(p => p.id === 'GOLD' && p.dir < 0), 'gold short ' + $('#tk-err').textContent); step(10);
+    // loans: five lenders, an honest bank loan, a shark that needs a tick-box, repaying, and the calculator
+    click($('#nav [data-v=loans]')); ok($$('#lend .lcard').length === 5, 'loans page lists 5 lenders');
+    ok(/Real cost/.test($('#lend [data-l=qp] [data-prev]').textContent) && /a year/.test($('#lend [data-l=dc] [data-prev]').textContent), 'previews show the real yearly cost');
+    click($('#lend [data-l=cu] [data-ln=borrow]')); ok(P.S.loans.length === 1 && P.S.loans[0].kind === 'bank' && $$('#lmine .lmine').length === 1, 'bank loan taken ' + $('#lend [data-l=cu] [data-err]').textContent);
+    click($('#lend [data-l=bt] [data-ln=borrow]')); ok($('#dlg').open && !!$('#lsure') && /loan shark/.test($('#dlg-b').textContent), 'shark asks for confirmation');
+    click($('#dlg-b [data-d=loanok]')); ok(P.S.loans.length === 1 && /Tick the box/.test($('#lerr').textContent), 'shark loan needs the tick-box'); $('#lsure').checked = true; click($('#dlg-b [data-d=loanok]'));
+    ok(P.S.loans.length === 2 && P.S.loans.some(l => l.kind === 'shark'), 'shark loan taken after confirming'); if ($('#dlg').open) $('#dlg').close();
+    click($('#lcalc [data-lp=pay]')); ok(/Predatory/.test($('#lcres').textContent) && /times/.test($('#lcres').textContent), 'calculator flags a payday loan');
+    click($('#lcalc [data-lp=bank]')); ok(/Fair/.test($('#lcres').textContent), 'calculator calls the bank fair');
+    { const sh = P.S.loans.find(l => l.kind === 'shark'); click($('#lmine [data-id="' + sh.id + '"] [data-ln=all]')); ok(P.S.loans.every(l => l.kind !== 'shark') && P.S.badges.includes('sharkfree'), 'shark repaid in full'); }
+    { const b = P.S.loans[0]; $('#rp-' + b.id).value = '5000'; click($('#lmine [data-id="' + b.id + '"] [data-ln=part]')); ok(P.S.loans[0].bal < b.p, 'part repayment lowers the debt'); click($('#lmine [data-ln=all]')); ok(!P.S.loans.length, 'bank loan cleared'); }
+    click($('#nav [data-v=trade]'));
     // transfer
     click($('#acct summary')); $('#tfa').value = '10000'; click($('#tfg')); ok(!$('#tfe').textContent, 'transfer ok ' + $('#tfe').textContent);
     // options
@@ -85,8 +97,8 @@
       ok(!bad.length && Academy.lessons.some(l => l.id === 'stocks'), 'all ' + Academy.lessons.length + ' lessons open and pass: ' + bad.join()); }
     click($('#atabs [data-a=gloss]')); $('#gq').value = 'margin'; $('#gq').dispatchEvent(new Event('input')); ok($('#gl').textContent.includes('Margin call'), 'glossary search');
     // training games
-    click($('#nav [data-v=train]')); ok($$('#trainv .tgrid .card').length === 5, 'training: five games listed');
-    for (const g of ['callit', 'size', 'liq', 'news']) {
+    click($('#nav [data-v=train]')); ok($$('#trainv .tgrid .card').length === 8 && !!$('#trainv [data-g=sharkspot]'), 'training: eight games listed, three on borrowing');
+    for (const g of ['callit', 'size', 'liq', 'news', 'loanreal', 'loancmp', 'sharkspot']) {
       click($('#trainv [data-g=' + g + ']')); ok(!!$('#trainv .tq .opts button') && $$('#trainv .opts button').length >= 2, 'training: ' + g + ' shows a question');
       const n = $$('#trainv .tbar').length; for (let k = 0; k < 12 && !$('#trainv .tres'); k++) { click($('#trainv .opts button')); ok(!!$('#trainv .fb'), 'training: ' + g + ' gives feedback'); click($('#trainv [data-t=next]')); }
       ok(!!$('#trainv .tres') && /\d+ \/ \d+/.test($('#trainv .tres').textContent), 'training: ' + g + ' ends with a score'); click($('#trainv [data-t=quit]'));

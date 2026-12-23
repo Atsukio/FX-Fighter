@@ -40,3 +40,9 @@
   const $ = q => document.querySelector(q), s = location.search; if (!/lesson/.test(s)) return;
   $('#nav [data-v=academy]').click(); $('#llist [data-l=' + (/pairs/.test(s) ? 'pairs' : 'stocks') + ']').click(); setTimeout(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; $('#lread').scrollIntoView(); }, 300);
 })();
+// ?shot&loans opens the Loans page with a bank loan and a payday loan taken; &loans&shark adds a shark; &loans&calc fills the calculator with the payday preset (use a tall window to see it)
+(function () {
+  const $ = q => document.querySelector(q), s = location.search; if (!/loans/.test(s)) return;
+  const P = window.__ps; P.E.borrow(P.S, 'cu', 60000, 'm', 12, 'fx'); P.E.borrow(P.S, 'qp', 20000, 'w', 8, 'fx'); if (/shark/.test(s)) P.E.borrow(P.S, 'bt', 50000, 'w', 0, 'fx');
+  $('#nav [data-v=loans]').click(); if (/calc/.test(s)) { $('#lcalc [data-lp=pay]').click(); }
+})();

@@ -263,3 +263,57 @@ console.log('live ticks ok');
   for (const id of ['SPX', 'NVDA', 'GOLD', 'TSLA']) { const ratio = realised(id, 60) / E.INS[id].sig; assert(ratio > 0.6 && ratio < 1.5, id + ' realised/implied ' + ratio); }
   console.log('stocks wallet tests ok');
 }
+
+// loans: honest and predatory lenders, schedules, penalties, defaults and the real yearly cost
+{
+  { let q = 4242; E.seed(() => { q = (q * 1103515245 + 12345) % 2147483648; return q / 2147483648; }); }
+  const Ln = E.Loans, cu = E.LENDERS.find(l => l.id === 'cu'), ef = E.LENDERS.find(l => l.id === 'ef'), qp = E.LENDERS.find(l => l.id === 'qp'), dc = E.LENDERS.find(l => l.id === 'dc'), bt = E.LENDERS.find(l => l.id === 'bt');
+  // the maths
+  const a = Ln.calc({ amount: 100000, freq: 'm', n: 12, mode: 'amort', q: 0.11, qu: 'y' });
+  near(a.pay, 100000 * (0.11 / 12) / (1 - Math.pow(1 + 0.11 / 12, -12)), 1e-6); near(a.apr, 0.11, 1e-9); assert(a.ear > 0.115 && a.ear < 0.117, 'bank EAR ' + a.ear);
+  const f = Ln.calc({ amount: 100000, freq: 'm', n: 12, mode: 'flat', q: 0.009, qu: 'm', fee: 0 });
+  near(f.pay, 100000 * (1 + 0.009 * 12) / 12, 1e-6); assert(f.apr > 0.19 && f.apr < 0.2, 'flat 0.9% a month is about 19% a year, got ' + f.apr);
+  const w = Ln.calc({ amount: 100000, freq: 'w', n: 8, mode: 'flat', q: 0.03, qu: 'w', fee: 0.05 }); assert(w.ear > 20 && w.mult > 10, '3% a week with a fee is a four-figure yearly cost, got ' + w.ear);
+  const io = Ln.calc({ amount: 100000, freq: 'w', n: 4, mode: 'io', q: 0.15, qu: 'w' }); near(io.pay, 15000, 1e-6); near(io.balloon, 100000, 1e-6); near(io.total, 160000, 1e-6);
+  near(Ln.irr(100000, a.pay, 12, 0) * 12, 0.11, 1e-9); assert(Ln.irr(100, 10, 5, 0) === 0, 'no interest means a zero rate');
+  // the headline always understates the real cost for the tricks
+  for (const L of [ef, qp, dc]) { const c = Ln.offerCalc(L, L.freqs[0], L.ns[L.freqs[0]][1], 100000); assert(c.ear > c.annual * 1.2, L.id + ' real cost is bigger than the poster, ' + c.ear + ' vs ' + c.annual); }
+  assert(Ln.offerCalc(cu, 'm', 12, 100000).ear < 0.13, 'the credit union is honest');
+  assert(Ln.fmtPct(0.116) === '11.6%' && Ln.fmtPct(2335) === '233,500%' && /more than/.test(Ln.fmtPct(1e9)), 'percent text');
+
+  // borrowing: cash in, fee out, net worth falls by the fee only
+  const s = E.create(); const nw0 = E.netWorth(s);
+  assert(E.offer(s, cu).ok && E.offer(s, cu).max === 150000 && E.offer(s, bt).max === 300000, 'limits follow net worth');
+  assert(E.borrow(s, 'cu', 1000, 'm', 12, 'fx').error && E.borrow(s, 'cu', 999000, 'm', 12, 'fx').error && E.borrow(s, 'cu', 50000, 'w', 12, 'fx').error && E.borrow(s, 'cu', 50000, 'm', 7, 'fx').error, 'bad requests are refused');
+  const fx0 = s.w.fx.bal, b = E.borrow(s, 'qp', 50000, 'w', 8, 'fx'); assert(b.loan, 'borrowed ' + JSON.stringify(b)); near(s.w.fx.bal, fx0 + 47500, 1e-6); near(E.netWorth(s), nw0 - 2500, 1e-6); near(E.debt(s), 50000, 1e-6);
+  assert(b.loan.next === s.t + E.PER.w && E.PER.w === 7 * E.HOUR, 'first payment is a loan week away');
+  assert(!E.offer(s, qp).ok || E.offer(s, qp).max <= 10000, 'the limit shrinks as you owe more');
+  // an honest loan pays down to zero on schedule and can be paid early for free
+  const h = E.create(); E.borrow(h, 'cu', 60000, 'm', 6, 'fx'); const pay = h.loans[0].pay, got = h.w.fx.bal; let paid = 0;
+  for (let i = 0; i < 6; i++) { h.loans[0] && (h.loans[0].next = h.t + 1); const ev = E.step(h); paid += ev.filter(e => e.k === 'loanpay').length; }
+  assert(paid === 6 && !h.loans.length && h.lh[0].how === 'paid' && h.badges.includes('debtfree'), 'six monthly payments clear it, paid ' + paid);
+  near(got - h.w.fx.bal, pay * 6, 5); assert(h.lh[0].ip > 0 && h.lh[0].ip < 60000 * 0.06, 'interest was about 3.2% of the amount, got ' + h.lh[0].ip);
+  const e2 = E.create(); E.borrow(e2, 'cu', 60000, 'm', 12, 'fx'); const r1 = E.repay(e2, 1, 20000); assert(r1.paid === 20000 && e2.loans[0].bal === 40000 && e2.loans[0].pay < 60000 * 0.0916 / 1.0, 'part payment lowers the debt and the instalment'); assert(E.repay(e2, 1, 'all').done && !e2.loans.length, 'repay all');
+  // flat-rate lenders want every remaining payment even if you pay early
+  const t = E.create(); E.borrow(t, 'ef', 60000, 'm', 12, 'fx'); const L = t.loans[0]; assert(E.repay(t, 1, 10000).error && /whole remaining/.test(E.repay(t, 1, 10000).error), 'flat lenders refuse part payments');
+  near(E.payoffCost(L), L.pay * 12, 1e-6); assert(E.payoffCost(L) > L.bal, 'paying off early does not save the interest');
+  // missed payments add penalties and trigger a default; collectors take free cash
+  const m = E.create(); E.borrow(m, 'dc', 30000, 'd', 10, 'fx'); for (const id of ['fx', 'cx', 'st', 'op']) m.w[id].bal = 0;
+    m.loans[0].next = m.t + 1; let ev = E.step(m); assert(ev.some(e => e.k === 'loanmiss') && m.loans[0].late === 1 && m.loans[0].pen > 0, 'missed payment adds a penalty');
+  m.loans[0].next = m.t + 1; ev = E.step(m); assert(ev.some(e => e.k === 'loandefault') && m.credit === 1 && m.loans[0].status === 'default', 'two misses in a row is a default');
+  assert(!E.offer(m, cu).ok && /defaulted|late/.test(E.offer(m, cu).why), 'banks refuse after a default');
+  m.w.fx.bal = 100000; const bal0 = m.loans[0].bal; m.loans[0].next = m.t + 1; E.step(m); assert(!m.loans.length || m.loans[0].bal < bal0, 'collections take free cash later');
+  // a shark: interest only, the debt never shrinks, and the collectors close your trades
+  const k = E.create(); E.borrow(k, 'bt', 100000, 'w', 0, 'fx'); const S1 = k.loans[0]; assert(S1.io, 'interest only'); near(S1.pay, 15000, 1e-6); near(S1.got, 90000, 1e-6); S1.next = k.t + 1; E.step(k);
+  near(k.loans[0].bal, 100000, 1e-3); assert(k.loans[0].paid === 1, 'the juice was paid and the debt did not fall');
+  const r2 = E.open(k, 'EUR/USD', 1, 1000, 0, 0, 10); assert(r2.pos, 'a trade is open'); for (const id of ['fx', 'cx', 'st', 'op']) if (id !== 'fx') k.w[id].bal = 0; k.w.fx.bal = 25000;
+  k.loans[0].next = k.t + 1; ev = E.step(k); assert(ev.some(e => e.k === 'loanmiss') && k.loans[0].bal > 100000 + 9000, 'a missed payment compounds the debt');
+  k.loans[0].next = k.t + 1; ev = E.step(k); const d = ev.find(e => e.k === 'loandefault'); assert(d && d.closed === 1 && !k.pos.length, 'the collectors close the open trades');
+  assert(E.offer(E.create({ sc: SC.list[0] }), cu).ok === false, 'no loans in historic replays');
+  // old saves without any loan fields still play
+  const old = E.create(); delete old.loans; delete old.lh; delete old.lid; E.step(old); assert(E.debt(old) === 0 && E.netWorth(old) > 0, 'old saves work');
+  assert(E.borrow(old, 'cu', 20000, 'm', 6, 'fx').loan, 'and can borrow');
+  // insights warns about expensive debt
+  const tip = E.insights(k).tips.find(x => /collect|default/.test(x.title + x.body)); assert(tip, 'insight about the default');
+  console.log('loan tests ok');
+}

@@ -1,6 +1,7 @@
 // FX Fighter engine: forex, crypto and options markets, three separate yen wallets,
 // historic replay scenarios and a coaching module. No DOM in here, so it runs in Node (node test.js).
 (function (root) {
+  const Loans = typeof require !== 'undefined' ? require('./loans.js') : root.Loans;
   const BASE = { USD: 1, EUR: 1.09, GBP: 1.28, AUD: 0.66, NZD: 0.6, JPY: 1 / 150, CAD: 0.73, CHF: 1.13 };
   const CCY = Object.keys(BASE);
   const FXV = 0.00045;                         // per-tick volatility of a currency against the dollar
@@ -93,7 +94,7 @@
     ['option', 'Strike price', 'Close a profitable option'], ['expire', 'Tick tock', 'Let an option expire in the money'],
     ['scholar', 'Teacher\'s pet', 'Pass 5 Academy lessons'], ['history', 'Time traveller', 'Finish a historic replay in profit'],
     ['double', 'Double up', 'Double your starting 300,000 yen'], ['margin', 'Knocked down', 'Get a margin call and keep playing'],
-    ['million', 'Seven figures', 'Reach 1,000,000 yen'], ['goal', 'FX Fighter', 'Reach the 20,000,000 yen goal'],
+    ['million', 'Seven figures', 'Reach 1,000,000 yen'], ['debtfree', 'Debt free', 'Pay a loan back in full'], ['sharkfree', 'Shark escape', 'Pay a loan shark back in full'], ['goal', 'FX Fighter', 'Reach the 20,000,000 yen goal'],
   ];
 
   const SESS = (r => r.map(x => x / (r.reduce((a, b) => a + b) / 24)))(Array.from({ length: 24 }, (_, h) => h < 7 ? 0.75 : h < 12 ? 1.1 : h < 16 ? 1.4 : h < 21 ? 1.0 : 0.65));
@@ -167,7 +168,9 @@ let rnd = Math.random;
     const equity = s.w[a].bal + open + held;
     return { open, used, equity, free: Math.max(0, Math.min(s.w[a].bal, equity - used)), level: used ? equity / used : Infinity, n: ps.length };
   }
-  const netWorth = s => WALLETS.reduce((x, [a]) => x + account(s, a).equity, 0);
+  const grossWorth = s => WALLETS.reduce((x, [a]) => x + account(s, a).equity, 0);
+  const debt = s => (s.loans || []).reduce((x, l) => x + l.bal, 0);                 // what you owe lenders today
+  const netWorth = s => grossWorth(s) - debt(s);
   const rank = s => RANKS[s.rank];
   const leverage = (s, id) => INS[id].kind === 'cx' ? CLEV : INS[id].kind === 'st' ? SLEV : rank(s).lev;                 // the most you may use
   const levOf = (s, id, lev) => Math.max(1, Math.min(leverage(s, id), lev || leverage(s, id)));
@@ -212,7 +215,7 @@ let rnd = Math.random;
       nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, stories: [], users: [], theme: null, themeEnd: 0, nextStory: 0, sid: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
       w: Object.fromEntries(WALLETS.map(([a]) => { const v = (sc ? START_SC : START)[a]; return [a, { bal: Math.round(v * stake), start: Math.round(v * stake) }]; })), fees: 0,
-      peak: 0, rank: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
+      peak: 0, rank: 0, loans: [], lh: [], lid: 0, credit: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
       stats: { n: 0, wins: 0, gross: 0, loss: 0, best: 0, worst: 0, streak: 0, pairs: [] }, badges: [], busted: false, bust: false, won: false,
     };
     if (sc) {
@@ -667,6 +670,7 @@ let rnd = Math.random;
       for (const id of sc.ins) { const m = mid(s, id); if (m < sc.lo[id]) sc.lo[id] = m; if (m > sc.hi[id]) sc.hi[id] = m; }
       if (s.t >= sc.t0 + sc.len * HOUR) { sc.done = true; sc.end = s.t; sc.worth = netWorth(s); ev.push({ k: 'scEnd' }); }
     }
+    if (s.loans && s.loans.length) loans(s, ev);
     settle(s, ev);
     if (s.t % TPC === 0) { s.curve.push(Math.round(netWorth(s))); if (s.curve.length > 600) s.curve = s.curve.filter((_, i) => i % 2 === 0); }
     if (s.t % DAY === 0) { ev.push({ k: 'day', profit: s.today.profit, done: s.goal.done }); checkRank(s, ev); newGoal(s); }
@@ -810,6 +814,106 @@ let rnd = Math.random;
         return { id, to: (p1 / p0 - 1) * 100, lo: (sc.lo[id] / p0 - 1) * 100, hi: (sc.hi[id] / p0 - 1) * 100 }; }) };
   }
 
+  // ---------- loans ----------
+  // Loan time runs fast: one loan day is one game hour (one real hour), a week is 7 of them, a month 30. Payments come out of your wallets by themselves.
+  const LDAY = HOUR, PER = { d: LDAY, w: 7 * LDAY, m: 30 * LDAY }, MINLOAN = 5000, MAXLOANS = 6;
+  const LENDERS = Loans.LENDERS, lender = id => LENDERS.find(l => l.id === id);
+  const payoffCost = l => (l.status === 'default' ? l.bal : l.pre === 'full' && !l.io ? Math.max(l.bal, l.pay * Math.max(0, l.left)) : l.bal);   // flat-rate lenders want every remaining payment even if you pay early
+  function pull(s, amt, first) {                                                // take cash from free (not margin) money, the chosen wallet first
+    let got = 0; const order = [first, ...WALLETS.map(w => w[0])].filter((a, i, r) => a && s.w[a] && r.indexOf(a) === i);
+    for (const a of order) { if (got >= amt - 1e-9) break; const x = Math.min(account(s, a).free, amt - got); if (x > 0) { s.w[a].bal -= x; got += x; } }
+    return got;
+  }
+  const freeCash = s => WALLETS.reduce((x, [a]) => x + account(s, a).free, 0);
+  function offer(s, L) {
+    if (s.sc) return { ok: false, max: 0, why: 'Loans are only in the open market, not in historic replays.' };
+    const gross = netWorth(s), owed = debt(s), ls = s.loans || [];
+    if (ls.length >= MAXLOANS) return { ok: false, max: 0, why: 'You already have ' + MAXLOANS + ' loans open. Pay one off first.' };
+    if (L.kind === 'bank') {
+      if (s.credit) return { ok: false, max: 0, why: 'They turned you down: you defaulted on a loan before, and banks remember.' };
+      if (ls.some(l => l.late || l.status === 'default')) return { ok: false, max: 0, why: 'They will not lend while you have a late or defaulted loan.' };
+    }
+    if (gross < L.min) return { ok: false, max: 0, why: 'You need a net worth of at least ¥' + L.min.toLocaleString('en-US') + ' (you have ¥' + Math.max(0, Math.round(gross)).toLocaleString('en-US') + ').' };
+    let max = L.kind === 'shark' ? Math.max(50000, gross * L.cap) - owed : gross * L.cap - owed;   // sharks lend to the desperate: at least ¥50,000 whatever your record
+    max = Math.floor(max / 1000) * 1000;
+    if (max < MINLOAN) return { ok: false, max: 0, why: 'You have used up what they will lend you (' + Math.round(L.cap * 100) + '% of your net worth, in total).' };
+    return { ok: true, max: Math.min(max, 5e6) };
+  }
+  function borrow(s, lid, amount, freq, n, wallet) {
+    const L = lender(lid); if (!L) return { error: 'Unknown lender.' };
+    const o = offer(s, L); if (!o.ok) return { error: o.why };
+    amount = Math.floor(amount);
+    if (!L.freqs.includes(freq)) return { error: L.name + ' does not offer that payment schedule.' };
+    if (!L.ns[freq].includes(n)) return { error: 'Pick one of the loan lengths on offer.' };
+    if (!(amount >= MINLOAN)) return { error: 'The smallest loan is ¥' + MINLOAN.toLocaleString('en-US') + '.' };
+    if (amount > o.max) return { error: 'The most ' + L.name + ' will lend you right now is ¥' + o.max.toLocaleString('en-US') + '.' };
+    if (!s.w[wallet]) wallet = 'fx';
+    const c = Loans.offerCalc(L, freq, n, amount), io = L.mode === 'io';
+    if (!s.loans) s.loans = []; if (!s.lh) s.lh = [];
+    s.lid = (s.lid || 0) + 1;
+    const l = { id: s.lid, lid: L.id, name: L.name, kind: L.kind, freq, per: PER[freq], n, left: n, p: amount, got: c.got, fee: c.feeAmt, pay: c.pay, r: c.r, bal: amount, next: s.t + PER[freq], t0: s.t,
+      paid: 0, missed: 0, late: 0, ip: 0, tot: 0, pen: 0, status: 'open', io, lf: L.late, miss: L.miss, pre: L.pre, wl: wallet, mode: L.mode,
+      real: io ? c.r * Loans.PPY[freq] : c.ear, post: Loans.posted(L, freq) };
+    s.w[wallet].bal += c.got; s.loans.push(l);
+    return { loan: l };
+  }
+  function finish(s, l, ev, how) {
+    s.loans = s.loans.filter(x => x !== l);
+    (s.lh = s.lh || []).unshift({ name: l.name, kind: l.kind, p: l.p, tot: Math.round(l.tot), ip: Math.round(l.ip), pen: Math.round(l.pen), fee: Math.round(l.fee), how, t: s.t }); if (s.lh.length > 30) s.lh.length = 30;
+    if (how === 'paid') { award(s, 'debtfree', ev); if (l.kind === 'shark') award(s, 'sharkfree', ev); }
+    ev.push({ k: 'loandone', l, how });
+  }
+  function repay(s, id, amt) {                                                  // amt: a number of yen, or 'all'
+    const l = (s.loans || []).find(x => x.id === id); if (!l) return { error: 'That loan is already closed.' };
+    const full = amt === 'all' || amt >= payoffCost(l) - 0.5, cost = payoffCost(l); amt = full ? cost : Math.floor(amt);
+    if (!full) {
+      if (l.status === 'default') { /* collectors take any amount */ }
+      else if (l.pre === 'full' && !l.io) return { error: l.name + ' only takes the whole remaining ¥' + Math.round(cost).toLocaleString('en-US') + ' at once, which is every remaining payment, interest included.' };
+      if (!(amt >= 100)) return { error: 'Enter at least ¥100.' };
+    }
+    const have = freeCash(s); if (amt > have + 1e-9) return { error: 'You only have ¥' + Math.floor(have).toLocaleString('en-US') + ' free to repay with (money tied up as margin does not count).' };
+    const took = pull(s, amt, l.wl), ev = [];
+    l.tot += took;
+    if (full) { l.ip += Math.max(0, took - l.bal); l.bal = 0; finish(s, l, ev, 'paid'); return { paid: took, done: true, ev }; }
+    l.bal = Math.max(0, l.bal - took);
+    if (!l.io && l.status !== 'default' && l.left > 0) l.pay = Loans.amortPay(l.bal, l.r, l.left);
+    if (l.bal <= 0.5) { finish(s, l, ev, 'paid'); return { paid: took, done: true, ev }; }
+    return { paid: took, done: false, ev };
+  }
+  function defaultLoan(s, l, ev, why) {
+    l.status = 'default'; l.late = 0; s.credit = 1;
+    let closed = 0;
+    if (l.kind === 'shark') for (const p of [...s.pos]) { close(s, p.n, 1, 'Collectors', ev); closed++; }
+    const took = pull(s, l.bal, l.wl); l.bal -= took; l.tot += took;
+    ev.push({ k: 'loandefault', l, took, closed, why });
+    if (l.bal <= 0.5) finish(s, l, ev, 'seized');
+  }
+  function duePay(s, l, ev) {
+    const intr = l.bal * l.r; l.next += l.per;
+    if (l.status === 'default') {                                               // collections: they take whatever is free each period
+      const grow = l.kind === 'bank' ? 0 : intr, owe = l.bal + grow, took = pull(s, owe, l.wl);
+      l.bal = owe - took; l.tot += took; if (l.bal <= 0.5) { l.bal = 0; finish(s, l, ev, 'seized'); }
+      return;
+    }
+    const last = !l.io && l.left <= 1, due = l.io ? intr : last ? l.bal + intr : Math.min(l.pay, l.bal + intr), took = pull(s, due, l.wl);
+    l.bal += intr - took; l.tot += took; l.ip += Math.min(took, intr);
+    if (l.n > 0) l.left--;
+    if (took >= due - 0.5) {
+      l.late = 0; l.paid++; if (l.bal < 0.5) l.bal = 0;
+      ev.push({ k: 'loanpay', l, amt: took });
+      if (l.n > 0 && l.left <= 0 && l.bal <= 0.5) finish(s, l, ev, 'paid');
+      return;
+    }
+    l.late++; l.missed++;
+    const pen = l.lf * (l.io ? l.bal : due); l.bal += pen; l.pen += pen;
+    ev.push({ k: 'loanmiss', l, short: due - took, pen });
+    if (l.late >= l.miss) defaultLoan(s, l, ev, 'missed ' + l.late + ' payments in a row');
+    else if (l.n > 0 && l.left <= 0 && l.bal > 0.5) defaultLoan(s, l, ev, 'the loan ended with money still owed');
+  }
+  function loans(s, ev) {
+    for (const l of [...s.loans]) for (let g = 0; g < 400 && s.loans.includes(l) && l.next <= s.t; g++) duePay(s, l, ev);
+  }
+
   // ---------- coaching ----------
   const usd = x => (x < 0 ? '-¥' : '¥') + Math.abs(Math.round(x)).toLocaleString('en-US');
   function insights(s) {
@@ -820,6 +924,13 @@ let rnd = Math.random;
       if (p.kind === 'op' && p.exp - s.t < DAY / 4) tips.push({ tone: 'warn', title: nm + ' expires within 6 hours', body: 'Time value drains fastest at the end. Close it for what is left, or hold only if you expect a move now.' });
     }
     for (const a of ['fx', 'cx', 'st']) { const c = account(s, a); if (c.used && c.level < 1.3) tips.push({ tone: 'bad', title: 'Margin level is ' + Math.round(c.level * 100) + '% in your ' + WNAME[a] + ' wallet', body: 'A margin call happens at 50%. Close a position or move cash in with a transfer.' }); }
+    for (const l of s.loans || []) {
+      const rl = Loans.fmtPct(l.real), nm = l.name;
+      if (l.status === 'default') tips.push({ tone: 'bad', title: nm + ' loan is in default', body: 'You owe ¥' + Math.round(l.bal).toLocaleString('en-US') + ' and collectors take whatever cash is free. Rebuild a little cash and clear it, or the debt follows you.' });
+      else if (l.late) tips.push({ tone: 'bad', title: 'You missed a payment to ' + nm, body: 'Penalties are added to what you owe. Keep free cash in your wallets (not tied up as margin) so payments can come out.' });
+      else if (l.kind !== 'bank') tips.push({ tone: 'warn', title: nm + ' is costing you about ' + rl + ' a year', body: 'The poster said "' + l.post + '". The real yearly cost, once the fee and the way interest is charged are counted, is far bigger. Trading profits rarely beat that, so clear it as soon as you can.' });
+    }
+    { const g = grossWorth(s), d = debt(s); if (d > 0 && d > 0.5 * g) tips.push({ tone: 'warn', title: 'Your debts are ' + Math.round(d / Math.max(1, g) * 100) + '% of what you own', body: 'Borrowed money does not pause when trades go wrong. One bad day can leave you unable to pay and without any trades to fall back on.' }); }
     const fxp = s.pos.filter(p => p.kind === 'fx');
     const dollar = p => (INS[p.id].q === 'USD' ? p.dir : INS[p.id].b === 'USD' ? -p.dir : 0);   // +1: wins when the dollar weakens
     const weak = fxp.filter(p => dollar(p) > 0).length, strong = fxp.filter(p => dollar(p) < 0).length;
@@ -872,7 +983,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    Loans, LENDERS, PER, MINLOAN, offer, borrow, repay, payoffCost, debt, grossWorth, freeCash, create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };
