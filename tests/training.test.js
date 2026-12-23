@@ -68,3 +68,15 @@ console.log('training tests passed');
   assert(T3.STOCKS.filter(e => !e.fun && !/^quiet-[12]$/.test(e.id)).every(e => T3.CHARTS[e.id]), 'every real stock or gold event has a price chart');
   console.log('chart data tests passed (' + n + ' charts)');
 }
+
+// borrowing drills: the answer key follows the maths in loans.js
+{
+  const Ln = require('../loans.js'), band = e => (e < 0.15 ? 0 : e < 0.4 ? 1 : e < 1 ? 2 : 3);
+  for (let i = 0; i < 200; i++) { const r = T.rounds('loanreal', { rng, n: 1 })[0]; assert.strictEqual(r.ans, band(Ln.calc(r.chk).ear), 'real cost band ' + r.head); assert(/real yearly cost/.test(r.q) && r.head.includes('¥'), 'loan text'); }
+  const seen = new Set(); for (let i = 0; i < 100; i++) seen.add(T.rounds('loanreal', { rng, n: 1 })[0].ans); assert(seen.size === 4, 'all four bands occur: ' + [...seen]);
+  const cmp = { 0: 0, 1: 0 }; for (let i = 0; i < 200; i++) { const r = T.rounds('loancmp', { rng, n: 1 })[0], a = Ln.calc(r.chk.A).ear, b = Ln.calc(r.chk.B).ear, firstIsA = /^Loan A/.test(r.head); assert.strictEqual(r.ans, (a < b) === firstIsA ? 0 : 1, 'cheaper loan ' + r.head); cmp[r.ans]++; }
+  assert(cmp[0] > 20 && cmp[1] > 20, 'both answers occur ' + JSON.stringify(cmp));
+  const sp = new Set(); for (let i = 0; i < 80; i++) sp.add(T.rounds('sharkspot', { rng, n: 1 })[0].ans); assert(sp.size === 3, 'fair, trap and shark all occur');
+  assert(T.GAMES.filter(g => g.level === 'Borrowing').length === 3, 'three borrowing games');
+  console.log('borrowing drills ok');
+}

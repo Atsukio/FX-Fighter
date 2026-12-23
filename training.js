@@ -1,6 +1,7 @@
 // Training games for the Train page: short decision drills with instant coaching. DOM-free, runs in Node.
 // Stock events are paraphrased and approximate (rounded, hedged). No quotes from real people. Educational only.
 (function (root) {
+  const Loans = typeof require !== 'undefined' ? require('./loans.js') : root.Loans;
   const pick = (rng, a) => a[Math.floor(rng() * a.length)];
   const shuffle = (rng, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const yen = x => '¥' + Math.round(x).toLocaleString('en-US');
@@ -316,11 +317,68 @@
     const n = pick(rng, NEWS); return { tag: 'News sense', q: 'Is this real news, a rumour, or a scam?', head: n.t, opts: ['Real news', 'A rumour', 'A scam'], ans: n.c, why: n.why };
   }
 
+
+  // ---- borrowing drills (maths shared with the Loans page through loans.js) ----
+  const pctT = x => (Math.round(x * 1000) / 10) + '%', BANDS = ['Under 15% a year', '15% to 40% a year', '40% to 100% a year', 'Over 100% a year'], bandOf = e => (e < 0.15 ? 0 : e < 0.4 ? 1 : e < 1 ? 2 : 3);
+  const per = { d: 'day', w: 'week', m: 'month', y: 'year' };
+  function loanText(o, c) {
+    const pay = yen(c.pay), n = o.n, f = per[o.freq];
+    if (o.mode === 'amort') return 'A bank lends ' + yen(o.amount) + ' at ' + pctT(o.q) + ' a year, repaid in ' + n + ' ' + ({ d: 'daily', w: 'weekly', m: 'monthly' })[o.freq] + ' payments of ' + pay + '.';
+    if (o.mode === 'flat') return 'A lender offers ' + yen(o.amount) + ' at "' + pctT(o.q) + ' a ' + per[o.qu] + ', flat" over ' + n + ' ' + f + 's. You pay ' + pay + ' every ' + f + (o.fee ? ', and a ' + pctT(o.fee) + ' fee is taken from the cash you receive' : '') + '.';
+    return 'A lender gives ' + yen(o.amount) + ' at ' + pctT(o.q) + ' a ' + per[o.qu] + ', interest only. You pay ' + pay + ' every ' + f + ' and the ' + yen(o.amount) + ' itself is due after ' + n + ' payments' + (o.fee ? ', and a ' + pctT(o.fee) + ' fee is taken from the cash you receive' : '') + '.';
+  }
+  function loanRealRound(rng) {
+    for (let t = 0; t < 600; t++) {
+      const mode = pick(rng, ['amort', 'flat', 'flat', 'io']), freq = mode === 'amort' ? 'm' : pick(rng, ['d', 'w', 'm']), amount = pick(rng, [50000, 100000, 200000, 300000]);
+      const n = freq === 'd' ? pick(rng, [10, 20, 30]) : freq === 'w' ? pick(rng, [4, 8, 12]) : pick(rng, [6, 12, 18]);
+      let q, qu = freq;
+      if (mode === 'amort') { qu = 'y'; q = pick(rng, [0.08, 0.11, 0.15, 0.2, 0.3]); }
+      else if (mode === 'flat') q = freq === 'd' ? pick(rng, [0.002, 0.005, 0.01]) : freq === 'w' ? pick(rng, [0.01, 0.03, 0.05]) : pick(rng, [0.005, 0.009, 0.02]);
+      else q = freq === 'd' ? pick(rng, [0.01, 0.03]) : freq === 'w' ? pick(rng, [0.05, 0.15]) : pick(rng, [0.1, 0.4]);
+      const fee = mode === 'amort' ? 0 : pick(rng, [0, 0, 0.02, 0.05]), o = { amount, freq, n, mode, q, qu, fee }, c = Loans.calc(o), e = c.ear;
+      if (!isFinite(e) || [0.15, 0.4, 1].some(x => Math.abs(e - x) / x < 0.2)) continue;
+      const tip = { amort: 'A normal bank loan: interest only on what you still owe, so the yearly rate is close to the headline.', flat: 'A flat rate charges interest on the full amount even as you pay it back, and a fee means you receive less than you owe.', io: 'Interest only: none of the debt goes away, so the interest keeps being charged on the whole amount.' }[mode];
+      return { tag: 'Borrowing', head: loanText(o, c), q: 'Roughly what is the real yearly cost of this loan (APR, with fees and compounding)?', opts: BANDS, ans: bandOf(e), chk: o,
+        why: 'You receive ' + yen(c.got) + ' and repay ' + yen(c.total) + ' in all, so borrowing costs ' + yen(c.cost) + '. Counting how long you hold the money, the real cost is about ' + Loans.fmtPct(e) + ' a year. ' + tip };
+    }
+    return null;
+  }
+  function loanCmpRound(rng) {
+    for (let t = 0; t < 600; t++) {
+      const amount = pick(rng, [100000, 200000]), qa = pick(rng, [0.14, 0.16, 0.18, 0.2, 0.24]), qb = pick(rng, [0.006, 0.007, 0.008, 0.009, 0.01, 0.011, 0.012]), fee = pick(rng, [0, 0.02]);
+      const A = { amount, freq: 'm', n: 12, mode: 'amort', q: qa, qu: 'y', fee: 0 }, B = { amount, freq: 'm', n: 12, mode: 'flat', q: qb, qu: 'm', fee }, a = Loans.calc(A), b = Loans.calc(B);
+      if (qb * 12 >= qa || Math.abs(a.ear - b.ear) < 0.03) continue;
+      const flip = rng() < 0.5, ta = 'Loan A: ' + pctT(qa) + ' a year on what you owe (reducing balance), ' + yen(a.pay) + ' a month for 12 months.', tb = 'Loan B: "only ' + pctT(qb) + ' a month, flat"' + (fee ? ' plus a ' + pctT(fee) + ' fee' : '') + ', ' + yen(b.pay) + ' a month for 12 months.';
+      const first = flip ? tb : ta, second = flip ? ta : tb, cheapA = a.ear < b.ear, ans = flip ? (cheapA ? 1 : 0) : (cheapA ? 0 : 1);
+      return { tag: 'Borrowing', head: first + ' ' + second, q: 'You borrow ' + yen(amount) + ' for a year. Which loan really costs less per year?', opts: ['The first loan', 'The second loan'], ans, chk: { A, B },
+        why: 'Loan A costs about ' + Loans.fmtPct(a.ear) + ' a year and Loan B about ' + Loans.fmtPct(b.ear) + '. Loan B\'s poster rate (' + pctT(qb * 12) + ' a year if you just multiply by 12) looks lower, but a flat rate charges interest on the full amount while you pay it down' + (fee ? ', and the fee comes off your cash' : '') + '. Always compare the yearly rate.' };
+    }
+    return null;
+  }
+  const CASES = [
+    { t: 'A credit union shows "APR 11%, total repayable ¥106,058, no fees, pay off early for free". You can take the contract home to read.', c: 0, why: 'It shows the yearly rate and total cost up front, has no hidden fees and lets you think. That is what a fair lender looks like.' },
+    { t: 'A licensed bank offers ¥200,000 over 24 months at 9% APR, in writing, with a 14-day cooling-off period and a check of your income.', c: 0, why: 'A written yearly rate, time to cancel and an affordability check all protect you. The checks are a good sign, not a nuisance.' },
+    { t: 'A lender puts the yearly rate and total cost on page one, charges a small fixed fee if you are late, and tells you what happens if you cannot pay.', c: 0, why: 'Plain numbers and clear rules for a late payment mean you can compare it with other lenders.' },
+    { t: '"Only 0.5% a day! Cash in 10 minutes!" The yearly rate is not shown, and a 3% fee is taken from the money you receive.', c: 1, why: 'A small daily rate repeats 365 times, and the fee means you owe more than you get. It looks cheap and costs hundreds of percent a year.' },
+    { t: '"Flat 0.9% a month" with a 2% set-up fee. If you repay early you still pay all the remaining interest.', c: 1, why: 'Flat-rate interest on the full amount, a fee and no benefit for paying early push the real rate far above the headline.' },
+    { t: '"Borrow ¥50,000 until payday for just a ¥5,000 fee!" If you cannot repay, you can "roll over" for another ¥5,000.', c: 1, why: 'A ¥5,000 fee on ¥50,000 for two weeks is 10%, which is over 250% a year, and each rollover adds the fee again without reducing the debt.' },
+    { t: 'A "tiny weekly instalments" loan adds a 15% late fee for every missed week, and charges interest on those late fees too.', c: 1, why: 'Penalties that themselves earn interest make debts balloon. Check what being late once really costs.' },
+    { t: 'A man at a bar offers ¥100,000 in cash tonight, no paperwork. You pay ¥15,000 every Friday, and the ¥100,000 is due "whenever I say".', c: 2, why: 'Interest-only cash with no contract and no end date is the loan shark pattern. You can pay for years and owe the full amount.' },
+    { t: 'A message says: "Loan approved, no checks! First send ¥10,000 as a processing fee."', c: 2, why: 'Honest lenders take fees out of the loan, not before it. Asking for money first is a classic scam, and no loan ever arrives.' },
+    { t: 'When you ask what happens if you are late, the lender holds your ID and passbook "as a guarantee" and says he knows where your family lives.', c: 2, why: 'Holding your documents and making threats is illegal and a clear shark sign. Stop and get help from a legal-aid or consumer service.' },
+    { t: '"Ten percent every ten days. Cash only, no contract." (In Japan this is called toichi.)', c: 2, why: '10% every 10 days compounds to many thousands of percent a year. Anything with no contract and an extreme rate is a loan shark.' },
+    { t: 'A car dealer offers 0% finance for 12 months, in writing, and shows the total you repay, which equals the price of the car.', c: 0, why: 'A true 0% offer with the total in writing is fair. Always check the cash price is not raised to pay for it.' },
+  ];
+  function sharkSpotRound(rng) { const e = pick(rng, CASES); return { tag: 'Borrowing', head: e.t, q: 'Is this a fair lender, a deceptive trap, or a loan shark or scam?', opts: ['A fair lender', 'A deceptive trap', 'A loan shark or scam'], ans: e.c, why: e.why }; }
+
   const GAMES = [
     { id: 'callit', title: 'Call it: buy or sell?', blurb: 'Read a headline from a famous past event and make the call: buy, sell or stay out. Stocks, currencies and crypto, from the dot-com bubble to the AI-chip shocks.', rounds: 6, level: 'Start here' },
     { id: 'hilo', title: 'Higher or lower?', blurb: 'Look at a real-looking chart and guess the next hour. A humbling game about how noisy short-term prices are.', rounds: 8, level: 'Easy' },
     { id: 'size', title: 'Size it right', blurb: 'Work out how many units to buy so one stop-out costs only 1% or 2% of your wallet.', rounds: 5, level: 'Core skill' },
     { id: 'liq', title: 'Will it be force-closed?', blurb: 'Leverage maths: given the wallet, margin and a move against you, does the game close your trade?', rounds: 5, level: 'Core skill' },
+    { id: 'loanreal', title: 'What does it really cost?', blurb: 'A lender shows a small-sounding rate per day, week or month. Work out roughly what the loan costs per year.', rounds: 5, level: 'Borrowing' },
+    { id: 'loancmp', title: 'Which loan is cheaper?', blurb: 'Two loans, one with a lower-looking headline rate. Pick the one that really costs less over a year.', rounds: 5, level: 'Borrowing' },
+    { id: 'sharkspot', title: 'Fair lender, trap or shark?', blurb: 'Read what a lender says and does, then sort it: fair, deceptive trap, or loan shark or scam.', rounds: 6, level: 'Borrowing' },
     { id: 'news', title: 'News, rumour or scam?', blurb: 'Sort headlines into confirmed news, unconfirmed rumour and scams. The same filters the Newsroom uses.', rounds: 8, level: 'Easy' }
   ];
 
@@ -335,7 +393,7 @@
       for (let i = 0, g = 0; out.length < n && g < 60; g++) { const r = pool.length ? eventRound(rng, o.SC, pool) : null; if (r && !out.some(x => x.head === r.head)) out.push(r); else if (!pool.length) out.push(stockRound(stocks[i++])); }
       return shuffle(rng, out);
     }
-    const gen = { size: sizeRound, liq: liqRound, news: newsRound }[game]; if (!gen) return out;
+    const gen = { size: sizeRound, liq: liqRound, news: newsRound, loanreal: loanRealRound, loancmp: loanCmpRound, sharkspot: sharkSpotRound }[game]; if (!gen) return out;
     for (let g = 0; out.length < n && g < 200; g++) { const r = gen(rng); if (r && !out.some(x => x.q === r.q && x.head === r.head)) out.push(r); }
     return out;
   }
@@ -345,6 +403,9 @@
       hilo: ['Short-term direction is close to a coin flip, so 4 out of 8 is normal. Edge comes from risk and reward, not guessing.', 'A lucky streak does not mean skill. Over many trades the average wins.', 'Nice run, but do not size up because of it. Luck evens out.'],
       size: ['Practise: risk amount ÷ (stop distance × value per pip). Try it on paper before every trade.', 'Nearly there. Always start from the stop, not from the profit you want.', 'You size like a pro. Keep it small even when you feel sure.'],
       liq: ['Remember the line: the game closes your worst trade when equity is below half the margin held. Use the "Forced close" price on your positions.', 'Good grip. Leverage shrinks the move that closes you out, a lot.', 'Excellent. Now check it on your real trades: the Positions table shows the forced-close price.'],
+      loanreal: ['Turn every rate into a yearly rate before you decide: a rate per day or week repeats 365 or 52 times, and fees and flat rates make it worse.', 'Good. Notice how fees and the flat-rate trick push the real cost above the poster number.', 'Sharp. You can see through the poster rate. Keep asking for the APR and the total repayment.'],
+      loancmp: ['The lower headline is not always the cheaper loan. Flat-rate interest and fees make a loan cost more than they look.', 'Nice. A reducing-balance loan at a higher number can beat a flat-rate loan at a lower one.', 'You compare like a pro: yearly rate and total repaid, not the poster.'],
+      sharkspot: ['Warning signs: no yearly rate shown, pressure, fees before the loan, holding your ID, threats, cash only. Fair lenders are clear and patient.', 'Good eye. Deceptive traps look legal, so check the yearly rate and what a late payment really costs.', 'Excellent. You spot the pattern fast: hidden total cost, pressure and interest-only debts.'],
       news: ['Ask three things: who says so, can I check it, and does it ask me for money or hurry?', 'Good filter. Rumours are the hardest. They might be true but you cannot tell yet.', 'Sharp. Scams share a pattern: guaranteed returns, urgency and a request to send money first.'] }[game] || ['Keep practising.', 'Good.', 'Great.'];
     return tips[p < 0.5 ? 0 : p < 0.85 ? 1 : 2];
   }
