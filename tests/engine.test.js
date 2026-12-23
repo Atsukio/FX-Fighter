@@ -317,3 +317,27 @@ console.log('live ticks ok');
   const tip = E.insights(k).tips.find(x => /collect|default/.test(x.title + x.body)); assert(tip, 'insight about the default');
   console.log('loan tests ok');
 }
+
+// knocked-out endings: a story chosen by what went wrong, built from the real statistics
+{
+  const mk = f => { const z = E.create(); f(z); return E.ending(z); };
+  const h = (n, f) => Array.from({ length: n }, (_, i) => Object.assign({ id: 'EUR/USD', kind: 'fx', dir: 1, gain: i % 2 ? 500 : -900, why: 'Closed by you', t: i }, f || {}));
+  const fix = (z, n, hist) => { z.hist = hist; z.stats.n = n; z.stats.wins = Math.floor(n / 2); };
+  const got = {};
+  got.early = mk(z => fix(z, 3, h(3)));
+  got.quiet = mk(z => fix(z, 30, h(30)));
+  got.burnout = mk(z => fix(z, 150, h(150)));
+  got.margin = mk(z => fix(z, 20, h(20, { why: 'Margin call' })));
+  got.theta = mk(z => fix(z, 20, h(20, { kind: 'op', type: 'C', why: 'Expired' })));
+  got.rugged = mk(z => fix(z, 20, h(20, { kind: 'cx', id: 'BTC' })));
+  got.student = mk(z => { fix(z, 30, h(30)); for (let i = 0; i < 9; i++) z.lessons['l' + i] = { passed: true }; });
+  got.flameout = mk(z => { fix(z, 30, h(30)); z.peak = 1.4e6; });
+  got.legend = mk(z => { fix(z, 30, h(30)); z.peak = 6e6; });
+  got.debtor = mk(z => { fix(z, 30, h(30)); E.borrow(z, 'cu', 50000, 'm', 12, 'fx'); for (const a of ['fx', 'cx', 'st', 'op']) z.w[a].bal = 0; });
+  got.shark = mk(z => { fix(z, 30, h(30)); z.lh = [{ kind: 'shark', how: 'seized', tot: 20000 }]; });
+  for (const id of E.ENDING_IDS) { const e = got[id]; assert(e && e.id === id, 'ending ' + id + ' reachable, got ' + (e && e.id)); assert(e.beats.length === 3 && e.beats.every(b => b.length > 60) && /lived to \d+/.test(e.beats[2]), id + ' has three beats and a life line'); assert(!/undefined|NaN|\[object/.test(JSON.stringify(e)), id + ' has no broken text'); }
+  assert(/margin call/.test(got.margin.beats[0]) && /30 trades/.test(got.quiet.beats[1]), 'cause and trade count are told');
+  assert(/150/.test(got.burnout.beats[0] + got.burnout.beats[1]) && /expired/.test(got.theta.beats[0]), 'statistics and cause appear in the story');
+  const b = E.create(); for (const a of ['fx', 'cx', 'st', 'op']) b.w[a].bal = 100; E.step(b); assert(b.bust && b.end && b.end.beats.length === 3, 'a real knock-out stores its ending');
+  console.log('endings tests ok');
+}

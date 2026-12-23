@@ -75,6 +75,10 @@
     { const sh = P.S.loans.find(l => l.kind === 'shark'); click($('#lmine [data-id="' + sh.id + '"] [data-ln=all]')); ok(P.S.loans.every(l => l.kind !== 'shark') && P.S.badges.includes('sharkfree'), 'shark repaid in full'); }
     { const b = P.S.loans[0]; $('#rp-' + b.id).value = '5000'; click($('#lmine [data-id="' + b.id + '"] [data-ln=part]')); ok(P.S.loans[0].bal < b.p, 'part repayment lowers the debt'); click($('#lmine [data-ln=all]')); ok(!P.S.loans.length, 'bank loan cleared'); }
     click($('#nav [data-v=trade]'));
+    // the knocked-out story: three pages, then the choices
+    P.handle([{ k: 'bust', end: P.E.ending(P.S) }]); ok($('#dlg').open && /page 1 of 4/.test($('#dlg-b').textContent), 'ending story opens on page 1');
+    click($('#dlg-b [data-d=endnext]')); ok(/page 2 of 4/.test($('#dlg-b').textContent), 'story page 2'); click($('#dlg-b [data-d=endnext]')); ok(/lived to \d+/.test($('#dlg-b').textContent) && /Roll credits/.test($('#dlg-b').textContent), 'story page 3 and the credits button'); click($('#dlg-b [data-d=endnext]'));
+    ok(/page 4 of 4/.test($('#dlg-b').textContent) && $$('#dlg-b .cr').length >= 8 && /Starring: You/.test($('#dlg-b').textContent) && !!$('#dlg-b [data-d=restart]'), 'end credits roll the statistics and offer choices'); $('#dlg').close(); P.M.speed = P.M.speed || 1;
     // transfer
     click($('#acct summary')); $('#tfa').value = '10000'; click($('#tfg')); ok(!$('#tfe').textContent, 'transfer ok ' + $('#tfe').textContent);
     // options
