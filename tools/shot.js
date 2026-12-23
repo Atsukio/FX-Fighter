@@ -50,5 +50,5 @@
 (function () {
   const s = location.search; if (!/[?&]end/.test(s)) return;
   const P = window.__ps; P.S.hist = [{ id: 'GBP/JPY', kind: 'fx', dir: -1, gain: -41200, why: 'Margin call', t: 1 }]; P.S.stats.n = 23; P.S.stats.wins = 9; P.S.peak = 1380000; P.S.fees = 5200;
-  P.handle([{ k: 'bust', end: P.E.ending(P.S) }]); if (/p2/.test(s)) { for (let i = 0; i < 3; i++) document.querySelector('#dlg-b [data-d=endnext]').click(); }
+  P.handle([{ k: 'bust', end: P.E.ending(P.S) }]); if (/p2/.test(s)) { for (let i = 0; i < 6; i++) document.querySelector('#dlg-b [data-d=endnext]').click(); }
 })();
