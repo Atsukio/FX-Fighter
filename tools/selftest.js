@@ -174,7 +174,14 @@
     click($('#workbtn')); ok(!!L.shift, 'story: a shift starts'); P.Rpg.settle(P.S, Date.now() + 60000); P.renderStory();
     ok(L.shifts === 1 && P.E.freeCash(P.S) > 0 && L.wages > 0, 'story: the shift pays wages into free cash (' + P.E.freeCash(P.S) + ')');
     for (const e of P.Rpg.check(P.S, P.E.netWorth(P.S))) P.handle([]); if ($('#dlg').open) $('#dlg').close();
-    { const m = $('#mus'); ok(!!m, 'music button present'); click(m); click(m); }
+    {
+      const m = $('#mus'); ok(!!m && m.getAttribute('aria-pressed') === 'false' && !(P.M.snd && P.M.snd.on), 'sound button present and muted by default');
+      click(m); ok(!$('#audp').hidden && !!$('#aud-m') && !!$('#aud-e') && !$('#aud-on').checked && $('#aud-m').disabled, 'sound panel opens with two volume sliders, off and locked');
+      $('#aud-on').checked = true; $('#aud-on').dispatchEvent(new Event('change')); ok(P.M.snd.on && !$('#aud-m').disabled, 'sound can be turned on');
+      $('#aud-m').value = 20; $('#aud-m').dispatchEvent(new Event('input')); $('#aud-m').dispatchEvent(new Event('change')); ok(Math.abs(P.M.snd.mv - 0.2) < 0.01, 'music volume is adjustable');
+      $('#aud-e').value = 90; $('#aud-e').dispatchEvent(new Event('input')); ok(Math.abs(P.M.snd.sv - 0.9) < 0.01, 'effects volume is adjustable');
+      $('#aud-on').checked = false; $('#aud-on').dispatchEvent(new Event('change')); ok(!P.M.snd.on, 'sound can be muted again'); click(m);
+    }
     ok(document.documentElement.scrollWidth <= innerWidth + 1, 'story: no sideways scroll at ' + innerWidth + ' ' + [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('#fx')).slice(0, 4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right)).join(' | '));
     ok(document.documentElement.scrollWidth <= innerWidth + 1, 'no sideways scroll at ' + innerWidth);
   } catch (e) { out.push('FAIL exception ' + e.message + '\n' + e.stack); }

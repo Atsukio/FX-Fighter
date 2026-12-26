@@ -397,7 +397,8 @@ body[data-mode=free] #spd{display:none}
 @keyframes stampk{0%{transform:scale(2.4) rotate(-12deg);opacity:0}100%{opacity:1}}
 .shake{animation:shk .5s steps(10)}@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 nav button[data-dot]:not([data-dot="0"])::after{content:"";display:inline-block;width:8px;height:8px;background:var(--cheese);border:2px solid var(--ink);margin-left:5px;animation:blink .8s steps(2) infinite}
-.musb{border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:2px 9px;font-weight:800;font-family:"Courier New",monospace;min-height:28px}.musb[aria-pressed=false]{opacity:.55}
+.audw{position:relative;display:inline-block}.musb{border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:3px 8px;min-height:30px;line-height:0}.musb[aria-pressed=false]{opacity:.8}
+.audp{position:absolute;z-index:60;top:36px;left:0;width:230px;display:grid;gap:8px;padding:12px;background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 color-mix(in srgb,var(--ink) 30%,transparent);font-size:14px}.audp[hidden]{display:none}.audp label{display:grid;gap:4px;font-weight:700}.audp .audt{display:flex;gap:8px;align-items:center}.audp input{width:auto;min-height:0;height:auto;padding:0;margin:0;border:0;background:none}.audp input[type=checkbox]{width:20px;height:20px;accent-color:var(--cheese)}.audp input[type=range]{width:100%;height:22px;accent-color:var(--cheese)}
 /* dialogs and effect layer */
 .sdlg{display:flex;gap:14px;align-items:flex-start;min-height:132px}.sdlg .pt{flex:none;border:3px solid var(--ink);line-height:0;background:var(--panel2);padding:2px}.sdlg .pt.narr{display:grid;place-items:center;width:92px;height:92px}.sdlg .sb{flex:1}.sdlg .sn{font-size:18px;display:block;margin:2px 0 6px}
 #dlg.px .etx{font-family:"Courier New",ui-monospace,Consolas,monospace;font-size:17px;line-height:1.5}.ivq{border:2px solid var(--line);margin:0 0 10px;padding:8px}.ivo{display:flex;gap:8px;padding:4px 0;cursor:pointer}
@@ -419,7 +420,7 @@ nav button[data-dot]:not([data-dot="0"])::after{content:"";display:inline-block;
     <div class="nw"><small>Net worth · goal ¥20,000,000</small><b id="nw" class="num">¥300,000</b><div class="quest" role="img" aria-label="Progress to the 20 million yen goal" id="quest"><i id="qb"></i></div></div>
   </div>
   <div class="sim">
-    <span class="clk num" id="clk">Day 1 08:00</span><button class="musb" id="mus" aria-pressed="true" aria-label="Music on or off" title="Music"><span>♪</span></button>
+    <span class="clk num" id="clk">Day 1 08:00</span><span class="audw"><button class="musb" id="mus" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-label="Sound settings" title="Sound: off"></button><div class="audp" id="audp" hidden><label class="audt"><input type="checkbox" id="aud-on"> <b>Sound</b> <span class="sm mute" id="aud-s">off</span></label><label>Music <input type="range" id="aud-m" min="0" max="100" aria-label="Music volume"></label><label>Effects <input type="range" id="aud-e" min="0" max="100" aria-label="Sound effects volume"></label><p class="sm mute" style="margin:6px 0 0">Muted until you turn it on.</p></div></span>
     <div class="spd" id="spd" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause">&#10074;&#10074;</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="10">10x</button><button data-s="30">30x</button></div>
     <div class="sess" id="sess" title="Markets open now (game clock, GMT)"><span data-s="Sydney">Sydney</span><span data-s="Tokyo">Tokyo</span><span data-s="London">London</span><span data-s="New York">New York</span></div>
     <div class="goal" id="goal"><span id="goal-t" class="sm"></span><div class="bar2"><i id="goal-b"></i></div></div>
@@ -606,14 +607,14 @@ function handle(ev) {
       const n = e.n; U.news++;
       if (n.wire) toast((n.kind === 'leak' ? '🤫 ' : '📰 ') + n.src + ': ' + n.text, n.kind === 'leak' ? 'gold' : '', 5500);
       else if (n.real || n.big) { toast((n.up ? '▲ ' : '▼ ') + n.text, n.real ? 'gold' : '', n.real ? 7000 : 4500); slow(n.real ? 1 : 3); }
-    } else if (e.k === 'close') { if (e.h && e.h.why !== 'Closed by you') toast(e.h.id + ' ' + e.h.why.toLowerCase() + ': ' + sgn(e.h.gain, 2), e.h.gain >= 0 ? 'good' : 'bad'); }
+    } else if (e.k === 'close') { if (e.h && e.h.why !== 'Closed by you') sfx(e.h.gain >= 0 ? 'coin' : 'bad'); if (e.h && e.h.why !== 'Closed by you') toast(e.h.id + ' ' + e.h.why.toLowerCase() + ': ' + sgn(e.h.gain, 2), e.h.gain >= 0 ? 'good' : 'bad'); }
     else if (e.k === 'story') { if (e.st === 'new' && M.view !== 'news') { U.unread = (U.unread || 0) + 1; badge(); } if (M.view === 'news') U.nsig = ''; }
     else if (e.k === 'halt') { toast('⛔ ' + e.id + ' trading halted. You cannot open trades on it for a while.', 'bad', 6000); U.sig = ''; buildChips(); }
     else if (e.k === 'resume') { toast('✅ ' + e.id + ' has reopened', 'good'); U.sig = ''; buildChips(); }
     else if (e.k === 'list' || e.k === 'delist') { U.sig = ''; buildChips(); renderTrade(); }
     else if (e.k === 'fill') toast('Order filled: ' + INS[e.p.id].name, 'good');
     else if (e.k === 'cancel') toast('Order cancelled: ' + e.why, 'bad');
-    else if (e.k === 'margin') { toast('Margin call! Your worst trade was closed (' + sgn(e.h.gain, 2) + ')', 'bad', 7000); slow(1); }
+    else if (e.k === 'margin') { sfx('error'); toast('Margin call! Your worst trade was closed (' + sgn(e.h.gain, 2) + ')', 'bad', 7000); slow(1); }
     else if (e.k === 'goal') toast('Daily goal done! +' + mon(e.bonus) + ' bonus in your forex wallet', 'gold', 6000);
     else if (e.k === 'rank') toast('Rank up: ' + e.r.name + '!', 'gold', 6000);
     else if (e.k === 'badge') toast('Badge: ' + e.b[1] + ' - ' + e.b[2], 'gold', 6000);
@@ -625,7 +626,7 @@ function handle(ev) {
         '<p>' + (l.bal > 0.5 ? 'You still owe <b>' + mon(l.bal) + '</b>, and they will keep taking free cash' + (l.kind === 'bank' ? '' : ' while interest keeps adding to the debt') + '. ' : 'That cleared the debt. ') + 'Your credit record is damaged, so banks will refuse you from now on.</p><p class="sm mute">Real defaults also mean court letters, lost assets and years of damaged credit. In this game it is just a lesson: check the Loans tab and the Academy for how to avoid it.</p><div class="dbtns"><button class="btn" data-d="close">OK</button><button class="btn alt" data-d="learn">Open the Academy</button></div>'); }
     else if (e.k === 'day') toast('Day over. Today: ' + sgn(e.profit, 0), e.profit >= 0 ? 'good' : '');
     else if (e.k === 'scEnd') { setSpeed(0, true); replayEnd(); }
-    else if (e.k === 'win') { if (window.Music) Music.setTheme('victory'); setSpeed(0, true); endStory(E.victory(S, e.stage || 0)); }
+    else if (e.k === 'win') { sfx('level'); if (window.Music) Music.setTheme('victory'); setSpeed(0, true); endStory(E.victory(S, e.stage || 0)); }
     else if (e.k === 'bust') { if (window.Music) Music.setTheme('fall'); setSpeed(0, true); endStory(e.end || S.end || E.ending(S)); }
   }
 }
@@ -1732,7 +1733,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const fxBox = document.createElement('div'); fxBox.id = 'fx'; fxBox.setAttribute('popover', 'manual'); document.body.append(fxBox);
 function fxShow() { try { if (fxBox.matches(':popover-open')) fxBox.hidePopover(); fxBox.showPopover(); } catch (e) { } clearTimeout(U.fxT); U.fxT = setTimeout(() => { try { fxBox.hidePopover(); } catch (e) { } fxBox.innerHTML = ''; }, 3200); }
 function fxBurst(kind, x, y, n) {
-  if (endReduced()) return; fxShow(); const cols = ['#ff5e7e', '#ffd23f', '#4cd3a0', '#59b8ff', '#b58cff', '#ff9a3c'];
+  sfx(kind === 'coin' ? 'coin' : 'level'); if (endReduced()) return; fxShow(); const cols = ['#ff5e7e', '#ffd23f', '#4cd3a0', '#59b8ff', '#b58cff', '#ff9a3c'];
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'); p.className = 'fxp'; p.style.left = x + 'px'; p.style.top = y + 'px';
     if (kind === 'coin') p.innerHTML = px8('coin', 16); else { p.style.background = cols[i % cols.length]; const s = 6 + (i % 3) * 2; p.style.width = p.style.height = s + 'px'; }
@@ -1741,18 +1742,34 @@ function fxBurst(kind, x, y, n) {
   }
 }
 function fxFrom(el, kind, n) { const r = el && el.getBoundingClientRect(); fxBurst(kind, r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top + r.height / 2 : innerHeight / 3, n || 18); }
-function fxStamp(text, tone) { fxShow(); const d = document.createElement('div'); d.className = 'fxstamp ' + (tone || ''); d.textContent = text; fxBox.append(d); setTimeout(() => d.remove(), 1700); }
+function fxStamp(text, tone) { sfx(tone === 'bad' ? 'bad' : 'good'); sfx('stamp'); fxShow(); const d = document.createElement('div'); d.className = 'fxstamp ' + (tone || ''); d.textContent = text; fxBox.append(d); setTimeout(() => d.remove(), 1700); }
 function fxShake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 600); }
 function countUp(el, to, from) { if (!el) return; if (endReduced()) { el.textContent = mon(to); return; } let i = 0; const a = from == null ? 0 : from, t = setInterval(() => { i++; el.textContent = mon(a + (to - a) * Math.min(1, i / 12)); if (i >= 12) clearInterval(t); }, 40); }
 const hop = () => { const a = $('#v-story .hero .ava'); if (a) { a.classList.remove('hop'); void a.getBoundingClientRect(); a.classList.add('hop'); setTimeout(() => a.classList.remove('hop'), 600); } };
 
-// --- music ---
+// --- sound: music and effects, muted until the player turns it on, each with its own volume (saved in M.snd) ---
+const snd = () => (M.snd = Object.assign({ on: false, mv: 0.5, sv: 0.7 }, M.snd || {}));
 const musicTheme = v => { if (window.Music) Music.setTheme(Music.themeFor(v)); };
-function musicUi() { const b = $('#mus'); if (!b) return; const on = M.mus !== false; b.setAttribute('aria-pressed', on); b.title = on ? 'Music on' + (window.Music ? ' (' + Music.THEMES[Music.theme].name + ')' : '') + '. Click to mute.' : 'Music off. Click to turn on.'; b.firstChild.textContent = on ? '♪' : '♪̸'; }
-function musicOn() { if (M.mus === false || !window.Music) return; Music.start(); musicUi(); }
-addEventListener('pointerdown', musicOn, { once: true }); addEventListener('keydown', musicOn, { once: true });
+const sfx = n => { if (window.Music && snd().on) Music.sfx(n); };
+function musicUi() {
+  const b = $('#mus'), s = snd(); if (!b) return; b.setAttribute('aria-pressed', s.on); b.title = 'Sound: ' + (s.on ? 'on' : 'off');
+  b.innerHTML = '<svg class="pxi" viewBox="0 0 8 8" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true">' + (s.on ? '<path d="M3 0h1v8H3zM2 1h1v6H2zM0 3h2v2H0z" fill="#ffd23f"/><path d="M5 2h1v1H5zM6 3h1v2H6zM5 5h1v1H5z" fill="#ffd23f"/>' : '<path d="M3 0h1v8H3zM2 1h1v6H2zM0 3h2v2H0z" fill="#9aa3c0"/><path d="M5 2h1v1H5zM6 3h1v1H6zM7 2h1v1H7zM5 5h1v1H5zM6 4h1v1H6zM7 5h1v1H7z" fill="#ff6d60"/>') + '</svg>';
+  $('#aud-on').checked = s.on; $('#aud-s').textContent = s.on ? (window.Music && Music.on ? 'on' : 'on') : 'off'; $('#aud-m').value = Math.round(s.mv * 100); $('#aud-e').value = Math.round(s.sv * 100);
+  $('#aud-m').disabled = $('#aud-e').disabled = !s.on;
+}
+function soundSet(on) {
+  const s = snd(); s.on = !!on; if (window.Music) { Music.setVolume(s.mv); Music.setSfxVolume(s.sv); Music.setMuted(!s.on); if (s.on) { Music.setTheme(Music.themeFor(M.view)); Music.sfx('click'); } } save(); musicUi();
+}
+$('#mus').onclick = e => { e.stopPropagation(); const p = $('#audp'); p.hidden = !p.hidden; $('#mus').setAttribute('aria-expanded', !p.hidden); };
+document.addEventListener('click', e => { const p = $('#audp'); if (p && !p.hidden && !e.target.closest('.audw')) { p.hidden = true; $('#mus').setAttribute('aria-expanded', false); } });
+document.addEventListener('keydown', e => { const p = $('#audp'); if (e.key === 'Escape' && p && !p.hidden) { p.hidden = true; $('#mus').focus(); } });
+$('#aud-on').onchange = e => soundSet(e.target.checked);
+$('#aud-m').oninput = e => { const s = snd(); s.mv = e.target.value / 100; if (window.Music) Music.setVolume(s.mv); };
+$('#aud-e').oninput = e => { const s = snd(); s.sv = e.target.value / 100; if (window.Music) Music.setSfxVolume(s.sv); };
+$('#aud-m').onchange = $('#aud-e').onchange = () => { save(); sfx('coin'); };
 document.addEventListener('visibilitychange', () => { if (window.Music) Music.hush(document.hidden); });
-$('#mus').onclick = () => { M.mus = M.mus === false; if (M.mus === false) Music.stop(); else Music.start(); save(); musicUi(); };
+document.addEventListener('click', e => { if (e.target.closest('.pxb,.cand')) sfx('click'); });
+if (window.Music) { const s = snd(); Music.setVolume(s.mv); Music.setSfxVolume(s.sv); if (s.on) { const go1 = () => Music.setMuted(false); addEventListener('pointerdown', go1, { once: true }); addEventListener('keydown', go1, { once: true }); } }   // a browser only allows sound after a click
 
 // --- pixel scene: time of day and the home you can afford change the picture ---
 function sceneSvg(home) {

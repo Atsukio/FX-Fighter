@@ -71,3 +71,6 @@
     } else { for (let i = 0; i < 3; i++) $('#dlg-b button[data-d=endnext]').click(); }
   } else P.go('story');
 })();
+
+// ?shot&aud opens the sound panel
+(function () { if (!/[?&]aud/.test(location.search)) return; document.querySelector('#mus').click(); })();

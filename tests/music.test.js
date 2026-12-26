@@ -15,4 +15,5 @@ assert.notDeepStrictEqual(Mu.bar('story', 0).steps, Mu.bar('story', 1).steps); o
 assert.notDeepStrictEqual(Mu.bar('story', 0).steps.map(s => s.lead), Mu.bar('market', 0).steps.map(s => s.lead)); ok('themes sound different');
 assert.strictEqual(Mu.themeFor('story'), 'story'); assert.strictEqual(Mu.themeFor('loans'), 'loans'); assert.strictEqual(Mu.themeFor('academy'), 'learn'); assert.strictEqual(Mu.themeFor('zzz'), 'market'); ok('each screen maps to a theme');
 assert.strictEqual(Mu.on, false); Mu.setTheme('fall'); assert.strictEqual(Mu.theme, 'fall'); ok('theme can be set before playing');
+assert.strictEqual(Mu.muted, true); assert(Mu.SFX_NAMES.includes('coin') && Mu.SFX_NAMES.length >= 6); Mu.sfx('coin'); Mu.setSfxVolume(2); assert.strictEqual(Mu.sfxVol, 1); Mu.setSfxVolume(0.4); ok('sound starts muted, has effects and a separate effects volume');
 console.log('music tests passed');
