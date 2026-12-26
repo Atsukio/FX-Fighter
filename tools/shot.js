@@ -58,3 +58,16 @@
   const P = window.__ps; P.S.hist = [{ id: 'USD/JPY', kind: 'fx', dir: 1, gain: 2300000, why: 'Take profit', t: 1 }]; P.S.stats.n = 212; P.S.stats.wins = 118; P.S.peak = 20400000; P.S.won = true;
   P.handle([{ k: 'win', stage: 0 }]); if (/p2/.test(s)) { for (let i = 0; i < 5; i++) document.querySelector('#dlg-b [data-d=endnext]').click(); }
 })();
+
+// ?shot&story shows the Story page (a hired animal mid-run); &story&pick shows the choose-your-animal screen; &story&dlg shows a typed dialog
+(function () {
+  const s = location.search; if (!/[?&]story/.test(s)) return;
+  const P = window.__ps, $ = q => document.querySelector(q);
+  if (!/pick/.test(s)) {
+    P.newStory(P.Rpg.make(/dlg/.test(s) ? 6 : 3)); if (!/dlg/.test(s)) {
+      $('#dlg').close(); const L = P.Rpg.lifeOf(P.S); P.S.rpg.lv = 4; L.job = { emp: "Mochi's Bakery", role: 'Barista', tier: 1, wage: 3100, culture: 'team', since: 0, shifts: 5 }; L.hired = 1; L.wages = 5400; L.rej = 7; L.home = 1; L.e0 = 62; L.eAt = Date.now();
+      L.apps = [{ id: 901, emp: "Pebble's Print Shop", role: 'Stock Clerk', st: 'interview', wage: 3000 }, { id: 902, emp: "Willow's Cafe", role: 'Cashier', st: 'rejected', why: 'We went with a fox who had more experience.' }, { id: 903, emp: "Burrow's Laundromat", role: 'Sweeper', st: 'ghosted', why: 'No reply. Not even a sad email.' }];
+      P.E.earn(P.S, 4200); P.S.rpg.ch = 1; P.renderStory();
+    } else { for (let i = 0; i < 3; i++) $('#dlg-b button[data-d=endnext]').click(); }
+  } else P.go('story');
+})();

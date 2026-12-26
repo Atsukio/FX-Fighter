@@ -152,6 +152,30 @@
     ok(P.S.sc.done && $('#dlg').open && $('#dlg-b').textContent.includes('What really happened'), 'replay ended with report');
     $('#dlg').close();
     // colours resolved for the canvas, layout
+    // story mode: pick a pixel animal, start with nothing, apply, interview, get hired, work a shift
+    if ($('#dlg').open) $('#dlg').close();
+    click($('#nav [data-v=story]')); ok($$('#storyv .cand').length === 3 && $$('#storyv .cand svg.ava').length === 3, 'story: three generated animals to choose');
+    ok($$('#storyv .cand svg.ava rect').length > 60, 'story: animals are drawn as pixel rectangles');
+    click($('#storyv .cand')); click($('#dlg-b [data-d="storygo:0"]'));
+    ok(P.S.rpg && P.S.rpg.hero && P.E.netWorth(P.S) === 0 && P.E.freeCash(P.S) === 0, 'story: the run starts with no money');
+    ok($('#dlg').open && !!$('#dlg-b .pt svg') && /Prologue/.test($('#dlg-b').textContent), 'story: the prologue dialog opens with a portrait');
+    for (let i = 0; i < 12 && $('#dlg').open; i++) { const b = $('#dlg-b button[data-d=endnext]'); if (!b) break; click(b); }
+    ok(!$('#dlg').open, 'story: the dialog can be clicked through');
+    ok($$('#storyv .job').length === 6 && !!$('#storyv .scene svg') && !!$('#storyv .hero'), 'story: scene, hero card and six job listings');
+    click($('#storyv [data-r^="apply"]')); const L = P.Rpg.lifeOf(P.S); ok(L.apps.length === 1 && /Waiting/.test($('#storyv .apps').textContent), 'story: an application is waiting');
+    L.apps[0].end = 'rejected'; L.apps[0].why = 'We went with a cousin.'; P.Rpg.settle(P.S, Date.now() + 200000); P.renderStory();
+    ok(L.rej === 1 && /Rejected/.test($('#storyv .apps').textContent) && /cousin/.test($('#storyv .apps').textContent), 'story: a rejection shows its reason');
+    click($$('#storyv [data-r^="apply"]').find(b => !b.disabled)); L.apps[0].end = 'interview'; P.Rpg.settle(P.S, Date.now() + 400000); P.renderStory();
+    click($('#storyv [data-r^="iv:"]')); ok($('#dlg').open && $$('#dlg-b input[type=radio]').length >= 6, 'story: the interview asks questions');
+    click($('#dlg-b [data-d^="ivgo"]')); ok(/An offer|Not this time/.test($('#dlg-b').textContent), 'story: the interview gives a result');
+    if ($('#dlg').open) $('#dlg').close();
+    { const a = L.apps[0]; a.st = 'offer'; a.exp = Date.now() + 9e5; P.renderStory(); click($('#storyv [data-r^="ivoffer"]')); click($('#dlg-b [data-d^="acc"]')); }
+    ok(!!L.job && L.hired === 1, 'story: accepting the offer gives you a job'); P.renderStory();
+    click($('#workbtn')); ok(!!L.shift, 'story: a shift starts'); P.Rpg.settle(P.S, Date.now() + 60000); P.renderStory();
+    ok(L.shifts === 1 && P.E.freeCash(P.S) > 0 && L.wages > 0, 'story: the shift pays wages into free cash (' + P.E.freeCash(P.S) + ')');
+    for (const e of P.Rpg.check(P.S, P.E.netWorth(P.S))) P.handle([]); if ($('#dlg').open) $('#dlg').close();
+    { const m = $('#mus'); ok(!!m, 'music button present'); click(m); click(m); }
+    ok(document.documentElement.scrollWidth <= innerWidth + 1, 'story: no sideways scroll at ' + innerWidth + ' ' + [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('#fx')).slice(0, 4).map(e => e.tagName + '.' + e.className + ':' + Math.round(e.getBoundingClientRect().right)).join(' | '));
     ok(document.documentElement.scrollWidth <= innerWidth + 1, 'no sideways scroll at ' + innerWidth);
   } catch (e) { out.push('FAIL exception ' + e.message + '\n' + e.stack); }
   const pre = document.createElement('pre'); pre.id = 'selftest-out'; pre.textContent = out.join('\n') + '\nERRORS: ' + JSON.stringify(errs) + '\nDONE'; document.body.append(pre);

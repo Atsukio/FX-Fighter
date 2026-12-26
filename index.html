@@ -359,6 +359,54 @@ dialog{border-radius:8px;background:var(--panel)}.toast{border-radius:6px}.tour 
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.legend button{padding:5px 12px;border-radius:4px;background:var(--panel2);font-size:13px;font-weight:600;color:var(--mute)}.legend button[aria-pressed=true]{color:var(--cheese);box-shadow:inset 0 0 0 1px var(--cheese)}
 body[data-mode=free] #spd{display:none}
 .fbars{display:flex;gap:6px;align-items:flex-end;height:90px}.fb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.fb i{display:block;width:100%;min-height:2px;background:var(--cheese);border-radius:3px 3px 0 0}.fb small{font-size:11px;color:var(--mute);margin-top:3px}
+/* ---- Story mode: 8-bit look ---- */
+#v-story{overflow-x:clip}
+#v-story,#dlg.px{--pxk:var(--ink);--pxs:color-mix(in srgb,var(--ink) 30%,transparent)}
+.ava,.pxi,.scenesvg{image-rendering:pixelated}
+.pxh,.sdlg .sn{font-family:"Courier New",ui-monospace,Consolas,monospace;font-weight:800;letter-spacing:.02em}
+.pxc,#dlg.px{border:3px solid var(--pxk,var(--ink))!important;border-radius:0!important;box-shadow:4px 4px 0 var(--pxs,#0004)!important}
+#v-story .card{border-radius:0}#v-story .card.pxc{margin-bottom:12px}
+.pxb{border:3px solid var(--ink)!important;border-radius:0!important;box-shadow:0 4px 0 var(--ink);font-family:"Courier New",ui-monospace,Consolas,monospace;font-weight:800;transition:none}
+.pxb:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.pxb:disabled{opacity:.5;box-shadow:0 2px 0 var(--ink)}
+.scene{position:relative;height:150px;margin:0 0 12px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pxs,#0004);overflow:hidden;background:#5fb8f5}
+.scenesvg{position:absolute;inset:0;width:100%;height:100%}
+.scene .scav{position:absolute;left:12%;bottom:6px;line-height:0}.scene .scav .ava{animation:bob 1.2s steps(2) infinite;background:none;filter:drop-shadow(0 4px 0 #0003)}
+.cl{animation:drift 60s linear infinite}.cl.c2{animation-duration:90s;animation-direction:reverse}
+@keyframes drift{from{transform:translateX(-6px)}to{transform:translateX(10px)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes hopk{0%{transform:translateY(0)}35%{transform:translateY(-22px)}60%{transform:translateY(0)}78%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+.ava.hop{animation:hopk .6s steps(8)!important}
+.ava.talk{animation:bob .5s steps(2) 6}
+.hero .ava{vertical-align:middle}
+.hrow{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.plv{border:3px solid var(--ink);background:var(--cheese);color:#181a20;text-align:center;padding:2px 10px;font-family:"Courier New",monospace;font-weight:800;line-height:1.1}.plv span{font-size:11px;display:block}.plv b{font-size:26px}.hero .stats .card span{display:block}
+.pxbar{height:18px;border:3px solid var(--ink);background:var(--panel2);overflow:hidden}
+.pxbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#4cd3a0 0 6px,#2fae80 6px 8px);transition:width .8s steps(12)}
+.pxbar.en i{background:repeating-linear-gradient(90deg,#ffd23f 0 6px,#d9a800 6px 8px);transition:width .5s steps(8)}
+.pxbar.shim i{background:repeating-linear-gradient(135deg,#59b8ff 0 8px,#3a8fd6 8px 16px);animation:stripe .5s steps(4) infinite;transition:width .2s steps(4)}
+@keyframes stripe{to{background-position:16px 0}}
+.cands{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:12px 0}
+.cand{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:3px solid var(--ink)!important;box-shadow:4px 4px 0 var(--pxs,#0004)!important;cursor:pointer;color:var(--ink);transition:none}
+.cand:hover,.cand:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pxs,#0004)!important}.cand:hover .ava{animation:bob .5s steps(2) infinite}
+.job,.home{display:flex;flex-direction:column;gap:3px}.job .btn,.home .btn{margin-top:auto}.home.on{background:color-mix(in srgb,var(--cheese) 20%,var(--panel))}
+.arow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:2px dashed var(--line)}.arow:first-child{border-top:0}.arow>div{flex:1}
+.chip{font-family:"Courier New",monospace;font-weight:800;font-size:12px;border:2px solid var(--ink);padding:1px 8px;background:var(--panel2);white-space:nowrap}
+.chip.rejected,.chip.ghosted{background:var(--dnbg);color:var(--dn);transform:rotate(-3deg)}.chip.interview,.chip.offer{background:var(--cheese);color:#181a20;animation:blink .8s steps(2) infinite}.chip.hired{background:var(--upbg);color:var(--up);transform:rotate(-2deg)}
+@keyframes blink{50%{opacity:.55}}
+.arow.rejected .chip,.arow.ghosted .chip,.arow.hired .chip{animation:stampk .4s steps(5) 1}
+@keyframes stampk{0%{transform:scale(2.4) rotate(-12deg);opacity:0}100%{opacity:1}}
+.shake{animation:shk .5s steps(10)}@keyframes shk{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+nav button[data-dot]:not([data-dot="0"])::after{content:"";display:inline-block;width:8px;height:8px;background:var(--cheese);border:2px solid var(--ink);margin-left:5px;animation:blink .8s steps(2) infinite}
+.musb{border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:2px 9px;font-weight:800;font-family:"Courier New",monospace;min-height:28px}.musb[aria-pressed=false]{opacity:.55}
+/* dialogs and effect layer */
+.sdlg{display:flex;gap:14px;align-items:flex-start;min-height:132px}.sdlg .pt{flex:none;border:3px solid var(--ink);line-height:0;background:var(--panel2);padding:2px}.sdlg .pt.narr{display:grid;place-items:center;width:92px;height:92px}.sdlg .sb{flex:1}.sdlg .sn{font-size:18px;display:block;margin:2px 0 6px}
+#dlg.px .etx{font-family:"Courier New",ui-monospace,Consolas,monospace;font-size:17px;line-height:1.5}.ivq{border:2px solid var(--line);margin:0 0 10px;padding:8px}.ivo{display:flex;gap:8px;padding:4px 0;cursor:pointer}
+#fx{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+.fxp{position:fixed;display:block;line-height:0;will-change:transform}
+.fxstamp{position:fixed;left:50%;top:38%;translate:-50% -50%;font:800 clamp(34px,9vw,76px) "Courier New",monospace;letter-spacing:.05em;padding:4px 20px;border:8px solid;transform:rotate(-8deg);animation:stampk2 1.6s steps(8) both;text-shadow:4px 4px 0 #0005;background:#fffdf3cc}
+.fxstamp.bad{color:#d4372b;border-color:#d4372b}.fxstamp.good{color:#0a8c63;border-color:#0a8c63}
+@keyframes stampk2{0%{transform:scale(3) rotate(-18deg);opacity:0}18%{transform:scale(1) rotate(-8deg);opacity:1}80%{opacity:1}100%{opacity:0}}
+@media(max-width:600px){.scene{height:120px}.sdlg{flex-direction:column;align-items:center;text-align:left}}
 </style>
 </head>
 <body>
@@ -366,12 +414,12 @@ body[data-mode=free] #spd{display:none}
   <div class="bar">
     <a class="brand" href="#trade" aria-label="FX Fighter"><img src="icon.svg" width="32" height="32" alt="" decoding="async">FX Fighter</a>
     <nav id="nav" role="tablist" aria-label="Sections">
-      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="train">Train</button><button role="tab" data-v="loans">Loans</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
+      <button role="tab" data-v="trade">Trade</button><button role="tab" data-v="story">Story</button><button role="tab" data-v="news">News<i class="nbadge" id="nbadge" hidden></i></button><button role="tab" data-v="replays">Replays</button><button role="tab" data-v="academy">Academy</button><button role="tab" data-v="train">Train</button><button role="tab" data-v="loans">Loans</button><button role="tab" data-v="insights">Insights</button><button role="tab" data-v="profile">Profile</button>
     </nav>
     <div class="nw"><small>Net worth · goal ¥20,000,000</small><b id="nw" class="num">¥300,000</b><div class="quest" role="img" aria-label="Progress to the 20 million yen goal" id="quest"><i id="qb"></i></div></div>
   </div>
   <div class="sim">
-    <span class="clk num" id="clk">Day 1 08:00</span>
+    <span class="clk num" id="clk">Day 1 08:00</span><button class="musb" id="mus" aria-pressed="true" aria-label="Music on or off" title="Music"><span>♪</span></button>
     <div class="spd" id="spd" role="group" aria-label="Speed"><button data-s="0" aria-label="Pause">&#10074;&#10074;</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="10">10x</button><button data-s="30">30x</button></div>
     <div class="sess" id="sess" title="Markets open now (game clock, GMT)"><span data-s="Sydney">Sydney</span><span data-s="Tokyo">Tokyo</span><span data-s="London">London</span><span data-s="New York">New York</span></div>
     <div class="goal" id="goal"><span id="goal-t" class="sm"></span><div class="bar2"><i id="goal-b"></i></div></div>
@@ -474,6 +522,7 @@ body[data-mode=free] #spd{display:none}
   <div class="lessons" id="lessons"><div class="card" id="llist"></div><div class="card" id="lread"></div></div>
   <div class="card" id="gloss" hidden><label for="gq">Search terms</label><input id="gq" placeholder="spread, margin, strike…" autocomplete="off"><div id="gl" style="margin-top:12px"></div></div></section>
 
+<section id="v-story" class="view"><div id="storyv"></div></section>
 <section id="v-loans" class="view"><h1 class="h1 disp">Loans</h1><div id="loansv"></div></section>
 <section id="v-train" class="view"><h1 class="h1 disp">Train</h1><div id="trainv"></div></section>
 
@@ -493,7 +542,7 @@ body[data-mode=free] #spd{display:none}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <dialog id="dlg"><div id="dlg-b"></div></dialog>
-<script src="loans.js"></script><script src="engine.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script><script src="stocksim.js"></script><script src="stockdata.js"></script>
+<script src="loans.js"></script><script src="engine.js"></script><script src="rpg.js"></script><script src="music.js"></script><script src="scenarios.js"></script><script src="academy.js"></script><script src="visuals.js"></script><script src="training.js"></script><script src="stocksim.js"></script><script src="stockdata.js"></script>
 <script>
 {
 const E = Engine, SC = Scenarios, AC = Academy, VZ = Visuals;
@@ -576,8 +625,8 @@ function handle(ev) {
         '<p>' + (l.bal > 0.5 ? 'You still owe <b>' + mon(l.bal) + '</b>, and they will keep taking free cash' + (l.kind === 'bank' ? '' : ' while interest keeps adding to the debt') + '. ' : 'That cleared the debt. ') + 'Your credit record is damaged, so banks will refuse you from now on.</p><p class="sm mute">Real defaults also mean court letters, lost assets and years of damaged credit. In this game it is just a lesson: check the Loans tab and the Academy for how to avoid it.</p><div class="dbtns"><button class="btn" data-d="close">OK</button><button class="btn alt" data-d="learn">Open the Academy</button></div>'); }
     else if (e.k === 'day') toast('Day over. Today: ' + sgn(e.profit, 0), e.profit >= 0 ? 'good' : '');
     else if (e.k === 'scEnd') { setSpeed(0, true); replayEnd(); }
-    else if (e.k === 'win') { setSpeed(0, true); endStory(E.victory(S, e.stage || 0)); }
-    else if (e.k === 'bust') { setSpeed(0, true); endStory(e.end || S.end || E.ending(S)); }
+    else if (e.k === 'win') { if (window.Music) Music.setTheme('victory'); setSpeed(0, true); endStory(E.victory(S, e.stage || 0)); }
+    else if (e.k === 'bust') { if (window.Music) Music.setTheme('fall'); setSpeed(0, true); endStory(e.end || S.end || E.ending(S)); }
   }
 }
 // the knocked-out story: three pages of dialogue built from the real cause and your statistics
@@ -612,6 +661,7 @@ function endStory(en, page) {
     const tick = () => { if (!go || !dlg.open || !c.isConnected) return; y += U.endSpeed > 1 ? 3 : 0.6; c.scrollTop = y; if (c.scrollTop < y - 1) return; requestAnimationFrame(tick); }; setTimeout(() => requestAnimationFrame(tick), 600); } }
 }
 function dlgAct(a) {
+  if (rpgAct(a)) return;
   if (a === 'endnext') { if (!U.endDone) { U.endFin(); return; } if (U.endp.en.win && U.endp.en.stage === 0 && U.endp.page >= 2) return; endStory(U.endp.en, U.endp.page + 1); return; }
   if (a === 'chase') { const r = E.chase(S); dlg.close(); if (!r.error) { save(); update(); setSpeed(dflt()); toast('New goal: ' + mon(r.target) + '. Good luck.', 'gold', 6000); } return; }
   if (a === 'retire') { dlg.close(); toast('You retire a legend. Start a fresh run any time from the Profile tab.', 'gold', 7000); return; }
@@ -634,13 +684,13 @@ function go(v) {
   M.view = v; U.edit = null; document.body.dataset.view = v; sheet(null); if (v !== 'replays') stkPause();
   for (const el of $$('.view')) el.classList.toggle('on', el.id === 'v-' + v);
   for (const b of $$('#nav button')) b.setAttribute('aria-selected', b.dataset.v === v);
-  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain(); else if (v === 'loans') renderLoans();
+  if (v === 'trade') { U.sig = ''; renderTrade(); } else if (v === 'news') { U.unread = 0; renderNews(); } else if (v === 'replays') renderReplays(); else if (v === 'academy') renderAcademy(); else if (v === 'train') renderTrain(); else if (v === 'loans') renderLoans(); else if (v === 'story') { U.rdot = 0; const nb = $('#nav [data-v=story]'); if (nb) nb.dataset.dot = 0; renderStory(); }
   else if (v === 'insights') renderInsights(); else renderProfile();
-  history.replaceState(null, '', '#' + v); scrollTo(0, 0); update();
+  history.replaceState(null, '', '#' + v); scrollTo(0, 0); musicTheme(v); update();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'train', 'loans', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['trade', 'news', 'replays', 'academy', 'train', 'loans', 'story', 'insights', 'profile'].includes(v) && v !== M.view) go(v); });
 
 function setSpeed(i, quiet) {
   if (M.mode === 'free' && !i && !S.bust && !S.won) i = 1;      // the open market never pauses; only replays can
@@ -1653,7 +1703,7 @@ function loop() {
     return;
   }
   // the open market: real time, never paused. A full tick (2.5 game minutes) lands every 150 real seconds, and prices move every second in between.
-  S.live = true; if (S.bust || S.won) return;
+  S.live = true; rpgTick(now); if (S.bust || S.won) return;
   acc += Math.min(dt, AWAY_MAX) / REAL; let n = Math.floor(acc); acc -= n;
   if (dt > 3 && n > 2) { S.live = false; S.dr = {}; catchUp(n); S.live = true; return; }
   n = Math.min(n, 40);
@@ -1667,6 +1717,210 @@ function loop() {
 setInterval(loop, 200);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (M.mode !== 'free') last = Date.now(); } else if (M.mode !== 'free') last = Date.now(); else loop(); });
 addEventListener('pagehide', save); setInterval(save, 20000);
+
+// ---------- Story mode (RPG): pixel animals, a job hunt from zero, chapters, effects and music ----------
+const RP = () => !!(S && S.rpg && S.rpg.hero);
+const PXI = {
+  coin: [['..yyyy..', '.yYYYYy.', 'yYYwwYYy', 'yYYwYYYy', 'yYYwYYYy', 'yYYYYYYy', '.yYYYYy.', '..yyyy..'], { y: '#b8860b', Y: '#ffd23f', w: '#fff3a0' }],
+  bolt: [['.....yy.', '....yyY.', '...yyY..', '..yyyyY.', '....yY..', '...yY...', '..yY....', '.y......'], { y: '#c98a00', Y: '#ffd23f' }],
+  star: [['...yy...', '...yy...', 'yyyyyyyy', '.yyyyyy.', '..yyyy..', '.yy..yy.', 'yy....yy', '........'], { y: '#ffd23f' }],
+};
+const px8 = (k, size) => { const [rows, pal] = PXI[k]; let r = ''; rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + pal[c] + '"/>'; })); return '<svg class="pxi" viewBox="0 0 8 8" width="' + (size || 16) + '" height="' + (size || 16) + '" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>'; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// --- effects: chunky stepped animations on a popover layer so they sit above open dialogs. They are skipped for reduced motion. ---
+const fxBox = document.createElement('div'); fxBox.id = 'fx'; fxBox.setAttribute('popover', 'manual'); document.body.append(fxBox);
+function fxShow() { try { if (fxBox.matches(':popover-open')) fxBox.hidePopover(); fxBox.showPopover(); } catch (e) { } clearTimeout(U.fxT); U.fxT = setTimeout(() => { try { fxBox.hidePopover(); } catch (e) { } fxBox.innerHTML = ''; }, 3200); }
+function fxBurst(kind, x, y, n) {
+  if (endReduced()) return; fxShow(); const cols = ['#ff5e7e', '#ffd23f', '#4cd3a0', '#59b8ff', '#b58cff', '#ff9a3c'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'fxp'; p.style.left = x + 'px'; p.style.top = y + 'px';
+    if (kind === 'coin') p.innerHTML = px8('coin', 16); else { p.style.background = cols[i % cols.length]; const s = 6 + (i % 3) * 2; p.style.width = p.style.height = s + 'px'; }
+    fxBox.append(p); const a = (kind === 'coin' ? -Math.PI / 2 + (Math.random() - 0.5) * 1.6 : Math.random() * Math.PI * 2), v = 90 + Math.random() * (kind === 'coin' ? 140 : 190), dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+    p.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + dx * 0.6 + 'px,' + (dy * 0.6 - 30) + 'px) rotate(' + (Math.random() * 360 | 0) + 'deg)', opacity: 1, offset: 0.45 }, { transform: 'translate(' + dx + 'px,' + (dy + 160) + 'px) rotate(' + (Math.random() * 720 | 0) + 'deg)', opacity: 0 }], { duration: 900 + Math.random() * 700, easing: 'steps(14)' }).onfinish = () => p.remove();
+  }
+}
+function fxFrom(el, kind, n) { const r = el && el.getBoundingClientRect(); fxBurst(kind, r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top + r.height / 2 : innerHeight / 3, n || 18); }
+function fxStamp(text, tone) { fxShow(); const d = document.createElement('div'); d.className = 'fxstamp ' + (tone || ''); d.textContent = text; fxBox.append(d); setTimeout(() => d.remove(), 1700); }
+function fxShake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 600); }
+function countUp(el, to, from) { if (!el) return; if (endReduced()) { el.textContent = mon(to); return; } let i = 0; const a = from == null ? 0 : from, t = setInterval(() => { i++; el.textContent = mon(a + (to - a) * Math.min(1, i / 12)); if (i >= 12) clearInterval(t); }, 40); }
+const hop = () => { const a = $('#v-story .hero .ava'); if (a) { a.classList.remove('hop'); void a.getBoundingClientRect(); a.classList.add('hop'); setTimeout(() => a.classList.remove('hop'), 600); } };
+
+// --- music ---
+const musicTheme = v => { if (window.Music) Music.setTheme(Music.themeFor(v)); };
+function musicUi() { const b = $('#mus'); if (!b) return; const on = M.mus !== false; b.setAttribute('aria-pressed', on); b.title = on ? 'Music on' + (window.Music ? ' (' + Music.THEMES[Music.theme].name + ')' : '') + '. Click to mute.' : 'Music off. Click to turn on.'; b.firstChild.textContent = on ? '♪' : '♪̸'; }
+function musicOn() { if (M.mus === false || !window.Music) return; Music.start(); musicUi(); }
+addEventListener('pointerdown', musicOn, { once: true }); addEventListener('keydown', musicOn, { once: true });
+document.addEventListener('visibilitychange', () => { if (window.Music) Music.hush(document.hidden); });
+$('#mus').onclick = () => { M.mus = M.mus === false; if (M.mus === false) Music.stop(); else Music.start(); save(); musicUi(); };
+
+// --- pixel scene: time of day and the home you can afford change the picture ---
+function sceneSvg(home) {
+  const h = new Date().getHours(), night = h < 6 || h >= 20, dusk = (h >= 18 && h < 20) || (h >= 5 && h < 7), sky = night ? ['#141a3a', '#1d2550', '#2a3270'] : dusk ? ['#5b4a8a', '#c0607a', '#f4a261'] : ['#5fb8f5', '#8fd3ff', '#bfe8ff'];
+  let r = ''; const R = (x, y, w, hh, c) => { r += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="' + c + '"/>'; }, win = night ? '#ffd23f' : '#bfe3ff';
+  R(0, 0, 160, 8, sky[0]); R(0, 8, 160, 6, sky[1]); R(0, 14, 160, 6, sky[2]); r += '<g transform="translate(40 0)">';
+  if (night) { for (let i = 0; i < 30; i++) R((i * 37 + 5) % 150 - 40, (i * 13) % 12, 1, 1, '#fff8c4'); R(52, 3, 5, 5, '#f5f3d0'); R(54, 3, 3, 3, sky[0]); } else R(52, 3, 5, 5, dusk ? '#ffd27a' : '#fff3a0');
+  r += '<g class="cl"><rect x="6" y="4" width="8" height="2" fill="' + (night ? '#3a4272' : '#fff') + '"/><rect x="8" y="3" width="4" height="1" fill="' + (night ? '#3a4272' : '#fff') + '"/></g><g class="cl c2"><rect x="30" y="8" width="7" height="2" fill="' + (night ? '#3a4272' : '#fff') + '"/><rect x="32" y="7" width="3" height="1" fill="' + (night ? '#3a4272' : '#fff') + '"/></g>';
+  const hill = night ? '#1d3b3a' : '#59b36e'; R(-40, 17, 160, 3, hill); R(4, 16, 14, 1, hill); R(10, 15, 6, 1, hill); R(40, 16, 18, 1, hill); R(46, 15, 8, 1, hill);
+  R(-40, 20, 160, 4, night ? '#2e2a3a' : '#8a6a44'); R(-40, 20, 160, 1, night ? '#2c6a45' : '#3c9a56');
+  if (home === 0) { R(40, 17, 11, 1, '#8a5a2b'); R(40, 15, 11, 1, '#8a5a2b'); R(41, 18, 1, 2, '#5a3a1b'); R(49, 18, 1, 2, '#5a3a1b'); R(55, 8, 1, 12, '#3a3a44'); R(54, 7, 3, 2, '#ffd23f'); if (night) R(53, 9, 5, 4, '#ffd23f33'); }
+  else if (home === 1) { R(38, 10, 18, 10, '#a66a4d'); R(37, 9, 20, 1, '#6b3a2a'); R(39, 8, 18, 1, '#6b3a2a'); R(40, 12, 3, 3, win); R(46, 12, 3, 3, win); R(51, 12, 3, 3, win); R(46, 16, 4, 4, '#4b2c1d'); }
+  else if (home === 2) { R(36, 7, 22, 13, '#d1bf9f'); R(35, 6, 24, 1, '#7a4a35'); R(40, 10, 4, 4, win); R(50, 10, 4, 4, win); R(45, 15, 4, 5, '#5a3a24'); R(37, 18, 3, 2, '#e46a82'); }
+  else if (home === 3) { R(30, 6, 30, 14, '#ecdcc4'); R(29, 5, 32, 1, '#a0472f'); R(28, 4, 34, 1, '#a0472f'); R(33, 9, 4, 4, win); R(41, 9, 4, 4, win); R(53, 9, 4, 4, win); R(46, 14, 4, 6, '#6a4a2c'); for (let i = 0; i < 6; i++) R(31 + i * 4, 18, 2, 2, ['#ff6b8a', '#ffd23f', '#b58cff'][i % 3]); R(28, 19, 34, 1, '#fff'); }
+  else { R(40, 0, 16, 20, '#8da2c8'); R(39, 0, 18, 1, '#5d6f99'); for (let y = 2; y < 18; y += 3) for (let x = 42; x < 55; x += 4) R(x, y, 2, 2, (x + y) % 3 ? win : '#4a5c85'); R(46, 16, 4, 4, '#2a3552'); R(30, 10, 6, 10, '#2f8a4a'); R(28, 12, 10, 4, '#3aa35a'); R(32, 17, 2, 3, '#6a4a2c'); }
+  return '<svg class="scenesvg" viewBox="0 0 160 24" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">' + r + '</g></svg>';
+}
+
+// --- dialogs: typed pages with a pixel portrait ---
+const portrait = who => !who ? '<div class="pt narr">' + px8('star', 40) + '</div>' : '<div class="pt">' + Rpg.svg(who === 'hero' ? S.rpg.hero : Rpg.CAST[who], 84) + '</div>';
+function rpgDlg(d) { U.rq = U.rq || []; U.rq.push(d); rpgPump(); }
+function rpgPump() { if (dlg.open || U.rbusy || !(U.rq || []).length || !RP()) return; const d = U.rq.shift(); U.rbusy = true; storyDlg(d, 0); }
+function storyDlg(d, page) {
+  const p = d.pages[page], last = page === d.pages.length - 1, nm = p.who === 'hero' ? S.rpg.hero.name : p.name || (p.who ? '' : 'Narrator'); clearInterval(U.endT);
+  modal('<div class="sdlg"><div class="sp">' + portrait(p.who) + '</div><div class="sb"><p class="sm mute" style="margin:0">' + esc(d.title || '') + ' · ' + (page + 1) + '/' + d.pages.length + '</p><b class="sn">' + esc(nm) + '</b><p id="etx" class="etx" data-d="endnext" aria-label="' + esc(p.text) + '" title="Click to show all, then continue"></p></div></div>' +
+    '<div class="dbtns"><button class="btn pxb" data-d="endnext">Show all</button><button class="btn alt pxb" data-d="endspeed" aria-pressed="' + (U.endSpeed > 1) + '">Speed up ▶▶</button><button class="btn alt pxb" data-d="endskip">Skip</button></div>',
+    () => { clearInterval(U.endT); dlg.classList.remove('px'); U.endp = null; U.rbusy = false; if (d.after) d.after(); setTimeout(rpgPump, 350); });
+  dlg.classList.add('px'); U.endp = { rpg: 1, d, page }; if (!U.endSpeed) U.endSpeed = 1;
+  endType(p.text, last ? d.cta || 'Continue' : 'Continue');
+  const pt = $('#dlg-b .pt .ava'); if (pt && !endReduced()) pt.classList.add('talk');
+}
+function rpgAct(a) {
+  const e = U.endp;
+  if (e && e.rpg && dlg.open && (a === 'endnext' || a === 'endskip' || a === 'endspeed')) {
+    if (a === 'endnext') { if (!U.endDone) U.endFin(); else if (e.page + 1 < e.d.pages.length) storyDlg(e.d, e.page + 1); else dlg.close(); }
+    else if (a === 'endskip') { if (e.page < e.d.pages.length - 1) storyDlg(e.d, e.d.pages.length - 1); else dlg.close(); }
+    else { U.endSpeed = U.endSpeed > 1 ? 1 : 3; for (const b of $$('#dlg-b [data-d=endspeed]')) b.setAttribute('aria-pressed', U.endSpeed > 1); }
+    return true;
+  }
+  const [c, arg] = a.split(':'), id = +arg;
+  if (c === 'iv') { ivDlg(id); return true; }
+  if (c === 'ivgo') { ivGo(id); return true; }
+  if (c === 'acc') { dlg.close(); rpgDo('acc', id); return true; }
+  if (c === 'dec') { dlg.close(); rpgDo('dec', id); return true; }
+  if (c === 'storygo') { dlg.close(); newStory(U.cands[+arg]); return true; }
+  return false;
+}
+function ivDlg(id) {
+  const L = Rpg.lifeOf(S), a = L && L.apps.find(x => x.id === id); if (!a || a.st !== 'interview') return;
+  modal('<h2 class="disp pxh">Interview: ' + esc(a.role) + '</h2><p class="sm mute">' + esc(a.emp) + ' · ' + esc(Rpg.CULT[a.culture][1]) + '</p>' +
+    a.qs.map((q, i) => '<fieldset class="ivq"><legend><b>' + esc(q.q) + '</b></legend>' + q.o.map((o, j) => '<label class="ivo"><input type="radio" name="q' + i + '" value="' + j + '"' + (j === 0 ? ' checked' : '') + '> <span>' + esc(o.t) + '</span></label>').join('') + '</fieldset>').join('') +
+    '<div class="dbtns"><button class="btn pxb" data-d="ivgo:' + id + '">Answer</button><button class="btn alt pxb" data-d="close">Not now</button></div>');
+  dlg.classList.add('px'); dlg.onclose = () => dlg.classList.remove('px');
+}
+function ivGo(id) {
+  const L = Rpg.lifeOf(S), a = L && L.apps.find(x => x.id === id); if (!a) return;
+  const picks = a.qs.map((q, i) => +(($('#dlg-b input[name=q' + i + ']:checked') || {}).value || 0)), r = Rpg.answer(S, id, picks, Date.now());
+  if (!r.ok) { toast(r.error, 'bad'); dlg.close(); return; }
+  save();
+  modal('<h2 class="disp pxh">' + (r.offer ? 'An offer!' : 'Not this time') + '</h2><p>' + esc(r.text) + '</p>' + (r.offer ? '<p><b>' + esc(a.role) + '</b> at <b>' + esc(a.emp) + '</b>, about <b>' + mon(a.wage) + '</b> a shift.</p><div class="dbtns"><button class="btn pxb" data-d="acc:' + id + '">Accept the job</button><button class="btn alt pxb" data-d="dec:' + id + '">Decline</button></div>' : '<p class="sm mute">Every "no" is practice, and each one makes the next application a little stronger.</p><div class="dbtns"><button class="btn pxb" data-d="close">Keep looking</button></div>'));
+  dlg.classList.add('px'); dlg.onclose = () => { dlg.classList.remove('px'); renderStory(); };
+  if (r.offer) { fxStamp('OFFER!', 'good'); fxFrom($('#dlg-b h2'), 'confetti', 24); } else { fxStamp('REJECTED', 'bad'); fxShake(dlg); }
+  renderStory();
+}
+
+// --- the world ticks ---
+let rpgLast = 0;
+function rpgTick(now) {
+  if (!RP()) return;
+  if (M.view === 'story') rpgFrame(now);
+  if (now - rpgLast < 1000) return; rpgLast = now;
+  const ev = Rpg.settle(S, now).concat(Rpg.check(S, E.netWorth(S)));
+  if (ev.length) { rpgHandle(ev); save(); }
+  rpgPump();
+}
+function rpgHandle(ev) {
+  let shown = 0; const T = (t, tone, ms) => { if (shown++ < 4) toast(t, tone, ms || 4500); }, onS = M.view === 'story';
+  for (const e of ev) {
+    if (e.k === 'shift') { T('Shift done: +' + mon(e.pay) + (e.tip ? ' (with a tip!)' : ''), 'good'); if (onS) { fxFrom($('#workbtn'), 'coin', 10 + Math.min(14, e.pay / 1000 | 0)); hop(); countUp($('#r-cash'), E.freeCash(S), U.rcash); } }
+    else if (e.k === 'rejected') { T('Rejected by ' + e.app.emp, 'bad'); if (onS) { fxStamp('REJECTED', 'bad'); fxShake($('#v-story .apps')); } }
+    else if (e.k === 'ghosted') { T(e.app.emp + ' never replied. Ghosted.', 'bad'); if (onS) fxStamp('GHOSTED', 'bad'); }
+    else if (e.k === 'interview') { T('Interview invite from ' + e.app.emp + '!', 'gold', 7000); U.rdot = (U.rdot || 0) + 1; if (onS) fxFrom($('#v-story .apps'), 'confetti', 12); }
+    else if (e.k === 'promo') { T('Promoted to ' + e.job.role + '!', 'gold', 7000); if (onS) { fxFrom($('#workbtn'), 'confetti', 30); fxStamp('PROMOTED', 'good'); } }
+    else if (e.k === 'layoff') { T('Laid off from ' + e.job.emp + '. Time to apply again.', 'bad', 8000); if (onS) { fxShake($('#v-story')); fxStamp('LAID OFF', 'bad'); } }
+    else if (e.k === 'late') T('Rent missed (' + e.n + '/3)! Keep free cash for the landlord.', 'bad', 7000);
+    else if (e.k === 'evicted') { T('Evicted! Your home just got smaller.', 'bad', 8000); fxShake($('#v-story')); }
+    else if (e.k === 'event') T(e.text, e.tone === 'good' ? 'good' : 'bad');
+    else if (e.k === 'level') { T('Level ' + e.level + ': ' + e.title + '!', 'gold', 7000); fxBurst('confetti', innerWidth / 2, innerHeight / 3, 36); fxStamp('LEVEL UP', 'good'); }
+    else if (e.k === 'chapter') {
+      const c = e.chapter, H = S.rpg.hero, pgs = Rpg.pages(c.outro, H).concat(e.next ? Rpg.pages(e.next.intro, H) : []);
+      fxBurst('coin', innerWidth / 2, innerHeight / 2, 30); fxBurst('confetti', innerWidth / 2, innerHeight / 3, 30); fxStamp('CHAPTER CLEAR', 'good'); T('Chapter complete: ' + c.title + ' (+' + mon(e.reward) + ')', 'gold', 8000);
+      rpgDlg({ title: c.title + ' · complete', pages: pgs, cta: e.next ? 'Next: ' + e.next.title : 'The end', after: () => { renderStory(); } });
+    }
+  }
+  if ((U.rdot || 0) > 0 && onS) U.rdot = 0;
+  const nb = $('#nav [data-v=story]'); if (nb) nb.dataset.dot = M.view === 'story' ? 0 : (U.rdot || 0);
+  if (onS) renderStory();
+}
+function rpgDo(a, id) {
+  const now = Date.now(); let r = { ok: true };
+  if (a === 'apply') r = Rpg.apply(S, id, now); else if (a === 'work') r = Rpg.work(S, now); else if (a === 'acc') { r = Rpg.accept(S, id, now); if (r.ok) { fxStamp('HIRED!', 'good'); fxBurst('confetti', innerWidth / 2, innerHeight / 3, 40); hop(); } }
+  else if (a === 'dec') r = Rpg.decline(S, id); else if (a === 'quit') r = Rpg.quit(S, now); else if (a === 'home') { r = Rpg.upgrade(S, id, now); if (r.ok && id > 0) { fxBurst('confetti', innerWidth / 2, innerHeight / 3, 24); fxStamp('NEW HOME', 'good'); } }
+  else if (a === 'refresh') { const L = Rpg.lifeOf(S); if (now - (L.boardAt - 300000) < 30000) r = { ok: false, error: 'The board was only just updated. Try again in a moment.' }; else Rpg.refreshBoard(S, now, true); }
+  if (!r.ok) toast(r.error || 'Not possible.', 'bad'); else if (a === 'apply') toast('Application sent. You will hear back soon (or not).'); save(); renderStory(); update();
+}
+function newStory(hero) {
+  M.mode = 'free'; S = initState(E.create({ clockMin: utcMin(), broke: true })); S.rpg = null; Rpg.start(S, hero, Date.now());
+  U = Object.assign(U, { edit: null, opt: null, sig: '', news: 0, rq: [], rbusy: false, rdot: 0 }); M.sel = {}; setSpeed(dflt(), true); save(); go('story');
+  rpgDlg({ title: 'Prologue', pages: Rpg.pages(Rpg.CHAPTERS[0].intro, hero), cta: 'Start looking' });
+}
+
+// --- the Story page ---
+const oddsWord = p => p < 0.2 ? ['Long shot', 'dn'] : p < 0.35 ? ['Tough', 'dn'] : p < 0.5 ? ['Fair', ''] : p < 0.65 ? ['Good', 'up'] : ['Strong', 'up'];
+function candCard(c, i, d) { const t = Rpg.TRAITS[c.trait]; return '<button class="card cand" ' + (d ? 'data-d="storygo:' : 'data-r="pick:') + i + '"><span class="candav">' + Rpg.svg(c, 120) + '</span><b class="pxh">' + esc(c.name) + '</b><span class="sm mute">' + esc(Rpg.speciesName(c.species)) + ' · ' + esc(c.trait) + '</span><span class="sm">' + esc(t[0]) + '</span></button>'; }
+function renderStory() {
+  const el = $('#storyv'); if (!el) return;
+  if (!RP()) {
+    if (!U.cands) U.cands = Rpg.cast(U.rseed = Math.floor(Math.random() * 1e6), 3);
+    el.innerHTML = '<h1 class="h1 disp pxh">Story mode</h1><p class="lead">Start with <b>nothing</b>: no cash, no job, a park bench. Hunt for work (and collect a few rejections), earn wages, find a home, then grow your first yen into a fortune in the market. Everything is procedurally generated, so no run is the same. Pick your animal.</p>' +
+      '<div class="cands">' + U.cands.map((c, i) => candCard(c, i)).join('') + '</div><p><button class="btn alt pxb" data-r="reroll">Reroll the animals ⚄</button></p>' +
+      '<p class="sm mute">Starting a story run replaces your current open-market run (your Academy progress and badges are kept). Educational only: real traders mostly lose money.</p>';
+    return;
+  }
+  const L = Rpg.lifeOf(S), H = S.rpg.hero, now = Date.now(), nw = E.netWorth(S), st = Rpg.status(S, nw), ch = Rpg.current(S), prog = ch && ch.prog(S, nw), home = Rpg.HOUSING[L.home], en = Rpg.energyAt(L, now), t = Rpg.TRAITS[H.trait];
+  U.rcash = E.freeCash(S);
+  const bar = (id, p, cls) => '<div class="pxbar ' + (cls || '') + '"><i id="' + id + '" style="width:' + (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + '%"></i></div>';
+  let h = '<div class="scene">' + sceneSvg(L.home) + '<span class="scav">' + Rpg.svg(H, 96) + '</span></div>';
+  h += '<div class="card hero pxc"><div class="hrow"><div><h1 class="h1 disp pxh" style="margin:0">' + esc(H.name) + ' <small class="mute">the ' + esc(Rpg.speciesName(H.species)) + '</small></h1><p class="sm mute" style="margin:2px 0 8px">' + esc(H.trait) + ': ' + esc(t[0]) + '</p></div><div class="plv"><span>LV</span><b id="r-lv">' + st.level + '</b></div></div>' +
+    '<p class="sm" style="margin:0 0 2px"><b>' + esc(st.title) + '</b> · XP <span id="r-xp">' + st.xp + '</span>' + (st.next ? ' / ' + st.next : ' (max)') + '</p>' + bar('r-xpb', st.into / st.span) +
+    '<p class="sm" style="margin:8px 0 2px">' + px8('bolt', 14) + ' Energy <span id="r-en">' + Math.floor(en) + '</span>/100 · rests ' + (home.regen >= 1 ? 'faster' : 'slower') + ' at your ' + esc(home.name.toLowerCase()) + '</p>' + bar('r-enb', en / 100, 'en') +
+    '<div class="stats" style="margin:10px 0 0"><div class="card"><span class="mute sm">Free cash</span><b class="num" id="r-cash">' + mon(E.freeCash(S)) + '</b></div><div class="card"><span class="mute sm">Net worth</span><b class="num" id="r-nw">' + mon(nw) + '</b></div><div class="card"><span class="mute sm">Wages earned</span><b class="num">' + mon(L.wages) + '</b></div><div class="card"><span class="mute sm">Rejections</span><b class="num">' + L.rej + '</b></div></div></div>';
+  if (ch) h += '<div class="card pxc quest2"><p class="sm mute" style="margin:0">Chapter ' + (S.rpg.ch + 1) + ' of ' + Rpg.CHAPTERS.length + '</p><h2 class="disp pxh" style="margin:2px 0 4px">' + esc(ch.title) + '</h2><p style="margin:0 0 6px">' + esc(ch.obj) + ' <span class="sm mute">Reward ' + mon(ch.reward) + '</span></p>' + bar('r-chb', prog.n / prog.of) + '<p class="sm mute" style="margin:4px 0 0" id="r-cht">' + (prog.money ? mon(prog.n) + ' / ' + mon(prog.of) : prog.n + ' / ' + prog.of) + '</p><p style="margin:8px 0 0"><button class="btn alt sm pxb" data-r="intro">Replay the scene</button></p></div>';
+  else h += '<div class="card pxc"><h2 class="disp pxh">The story is complete</h2><p>You reached the end of the Meadow story. Keep trading, or start a new run with a new animal.</p></div>';
+  const j = L.job;
+  h += '<div class="card pxc work"><h2 class="disp pxh" style="margin:0 0 6px">Work</h2>' + (j ? '<p style="margin:0"><b>' + esc(j.role) + '</b> at ' + esc(j.emp) + '</p><p class="sm mute" style="margin:2px 0 8px">About ' + mon(j.wage) + ' a shift · ' + j.shifts + ' shifts here · ' + esc(Rpg.CULT[j.culture][0]) + ' workplace</p><div class="pxbar shim" id="r-shw"' + (L.shift ? '' : ' hidden') + '><i id="r-sh" style="width:0"></i></div><div class="dbtns" style="margin-top:8px"><button class="btn pxb" id="workbtn" data-r="work">' + (L.shift ? 'Working…' : 'Work a shift') + '</button><button class="btn alt sm pxb" data-r="quit">Quit</button></div>' : '<p class="mute" style="margin:0">You are unemployed. Apply on the board below. Every application gets an answer (or silence).</p><button class="btn pxb" id="workbtn" data-r="work" disabled style="margin-top:8px">Work a shift</button>') + '</div>';
+  h += '<h2 class="disp pxh hh">Job board <button class="btn alt sm pxb" data-r="refresh">Look for more</button></h2><div class="tgrid">' + L.board.map(b => { const o = oddsWord(Rpg.odds(S, b)), low = (S.rpg.lv || 1) < b.req; return '<div class="card pxc job"><b>' + esc(b.role) + '</b><span class="sm">' + esc(b.emp) + '</span><span class="num">' + mon(b.wage) + ' <small class="mute">a shift</small></span><span class="sm mute">' + b.comp + ' applicants · ' + esc(Rpg.CULT[b.culture][0]) + '</span><span class="sm mute">' + esc(b.perk) + '</span><span class="sm ' + (low ? 'dn' : 'mute') + '">Level ' + b.req + '+ preferred</span><span class="sm">Your odds: <b class="' + o[1] + '">' + o[0] + '</b></span><button class="btn sm pxb" data-r="apply:' + b.id + '"' + (b.up ? ' disabled' : '') + '>' + (b.up ? 'Applied' : 'Apply') + '</button></div>'; }).join('') + '</div>';
+  h += '<h2 class="disp pxh hh">Applications</h2><div class="card pxc apps">' + (L.apps.length ? L.apps.slice(0, 12).map(a => {
+    const lab = { sent: 'Waiting…', interview: 'Interview!', offer: 'Offer!', rejected: 'Rejected', ghosted: 'Ghosted', hired: 'Hired', declined: 'Declined', expired: 'Expired', withdrawn: 'Withdrawn' }[a.st] || a.st;
+    return '<div class="arow ' + a.st + '"><div><b>' + esc(a.role) + '</b> <span class="sm mute">at ' + esc(a.emp) + '</span>' + (a.why && (a.st === 'rejected' || a.st === 'ghosted') ? '<br><span class="sm mute">' + esc(a.why) + '</span>' : '') + '</div><span class="chip ' + a.st + '">' + lab + '</span>' + (a.st === 'interview' ? '<button class="btn sm pxb" data-r="iv:' + a.id + '">Interview</button>' : a.st === 'offer' ? '<button class="btn sm pxb" data-r="ivoffer:' + a.id + '">View offer</button>' : '') + '</div>';
+  }).join('') : '<p class="mute" style="margin:0">Nothing sent yet.</p>') + '</div>';
+  h += '<h2 class="disp pxh hh">Home</h2><div class="tgrid">' + Rpg.HOUSING.map((x, i) => '<div class="card pxc home' + (i === L.home ? ' on' : '') + '"><b>' + esc(x.name) + '</b><span class="sm mute">' + esc(x.blurb) + '</span><span class="sm">Rent ' + (x.rent ? mon(x.rent) + ' an hour' : 'free') + ' · rest x' + x.regen + '</span>' + (i === L.home ? '<span class="chip hired">You live here</span>' : '<button class="btn sm pxb' + (i < L.home ? ' alt' : '') + '" data-r="home:' + i + '">' + (i < L.home ? 'Move down' : 'Move in (deposit ' + mon(x.rent * 2) + ')') + '</button>') + '</div>').join('') + '</div><p class="sm mute">Rent comes out of free cash every real hour. Miss it three times in a row and you are evicted a step down.' + (L.arrears ? ' <b class="dn">Missed ' + L.arrears + '/3 right now.</b>' : '') + '</p>';
+  h += '<h2 class="disp pxh hh">Diary</h2><div class="card pxc">' + (L.log.slice(0, 12).map(x => '<p class="sm ' + (x.tone === 'good' ? 'up' : x.tone === 'bad' ? 'dn' : 'mute') + '" style="margin:2px 0">• ' + esc(x.text) + '</p>').join('') || '<p class="mute">Nothing yet.</p>') + '</div>';
+  h += '<p style="margin-top:14px"><button class="btn alt sm pxb" data-r="newrun">Start a new story with another animal</button></p>';
+  el.innerHTML = h; U.sdone = { xp: st.xp };
+}
+function rpgFrame(now) {                                           // cheap live updates, no re-render
+  if (!RP()) return; const L = Rpg.lifeOf(S), en = Rpg.energyAt(L, now), set = (id, v) => { const x = $(id); if (x) x.textContent = v; };
+  set('#r-en', Math.floor(en)); const b = $('#r-enb'); if (b) b.style.width = en + '%';
+  const nw = E.netWorth(S); set('#r-nw', mon(nw)); if (!U.ccount) set('#r-cash', mon(E.freeCash(S)));
+  const st = Rpg.status(S, nw), xb = $('#r-xpb'); if (xb) xb.style.width = Math.min(100, st.into / st.span * 100) + '%'; set('#r-xp', st.xp); set('#r-lv', st.level);
+  const ch = Rpg.current(S); if (ch) { const p = ch.prog(S, nw), cb = $('#r-chb'); if (cb) cb.style.width = Math.min(100, p.n / p.of * 100) + '%'; set('#r-cht', p.money ? mon(p.n) + ' / ' + mon(p.of) : p.n + ' / ' + p.of); }
+  const sh = $('#r-sh'), w = $('#r-shw'), wb = $('#workbtn');
+  if (sh && w) { if (L.shift) { w.hidden = false; sh.style.width = Math.min(100, (now - L.shift.start) / (L.shift.end - L.shift.start) * 100) + '%'; } else w.hidden = true; }
+  if (wb && L.job) { const busy = !!L.shift, tired = en < Rpg.SHIFT_COST; wb.disabled = busy || tired; wb.textContent = busy ? 'Working…' : tired ? 'Resting…' : 'Work a shift'; }
+}
+$('#v-story').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b || b.disabled) return; const [c, arg] = b.dataset.r.split(':'), id = +arg;
+  if (c === 'reroll') { U.cands = Rpg.cast(U.rseed = Math.floor(Math.random() * 1e6), 3); renderStory(); }
+  else if (c === 'pick') modal('<h2 class="disp pxh">Start a story run?</h2><p>You will start as <b>' + esc(U.cands[id].name) + '</b> the ' + esc(Rpg.speciesName(U.cands[id].species)) + ' with <b>¥0</b>. This replaces your current open-market run (net worth ' + mon(E.netWorth(S)) + '). Academy progress and badges are kept.</p><div class="dbtns"><button class="btn pxb" data-d="storygo:' + id + '">Begin</button><button class="btn alt pxb" data-d="close">Cancel</button></div>');
+  else if (c === 'newrun') { U.cands = Rpg.cast(U.rseed = Math.floor(Math.random() * 1e6), 3); modal('<h2 class="disp pxh">Start a new story?</h2><p>Pick another animal. Your current story run will be replaced.</p><div class="cands">' + U.cands.map((c, i) => candCard(c, i, 1)).join('') + '</div><div class="dbtns"><button class="btn alt pxb" data-d="close">Cancel</button></div>'); }
+  else if (c === 'intro') { const ch = Rpg.current(S); if (ch) rpgDlg({ title: ch.title, pages: Rpg.pages(ch.intro, S.rpg.hero), cta: 'Got it' }); }
+  else if (c === 'ivoffer') ivOffer(id);
+  else if (c === 'iv') ivDlg(id);
+  else rpgDo(c, id);
+});
+function ivOffer(id) { const L = Rpg.lifeOf(S), a = L.apps.find(x => x.id === id); if (!a || a.st !== 'offer') return; modal('<h2 class="disp pxh">Offer</h2><p><b>' + esc(a.role) + '</b> at <b>' + esc(a.emp) + '</b>, about <b>' + mon(a.wage) + '</b> a shift.</p><div class="dbtns"><button class="btn pxb" data-d="acc:' + id + '">Accept</button><button class="btn alt pxb" data-d="dec:' + id + '">Decline</button></div>'); }
+
+musicUi(); musicTheme(M.view);
 
 // ---------- guided tour ----------
 const TOUR = [
@@ -1726,7 +1980,7 @@ const th = new URLSearchParams(location.search).get('theme'); if (!th) applyThem
 const wantTest = location.hash === '#selftest' || location.search.includes('selftest') || location.search.includes('shot');
 const v0 = location.hash.slice(1); go(['trade', 'news', 'replays', 'academy', 'train', 'loans', 'insights', 'profile'].includes(v0) ? v0 : M.view);
 setSpeed(M.speed, true);
-window.__ps = { E, get S() { return S; }, M, U, go, handle, update, trade, loop, save, catchUp };
+window.__ps = { Rpg, rpgTick, renderStory, newStory, E, get S() { return S; }, M, U, go, handle, update, trade, loop, save, catchUp };
 if (wantTest) { const sc = document.createElement('script'); sc.src = location.search.includes('shot') ? 'tools/shot.js' : 'tools/selftest.js'; document.body.append(sc); }
 }
 </script>

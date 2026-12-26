@@ -46,6 +46,8 @@ It is an original game and uses none of the original series' artwork or assets.
 | **Options** | Buy calls and puts in the Options wallet. Black-Scholes pricing, 1, 3 and 7 day expiries, payoff chart, cash settled. |
 | **Historic replays** | Six replays based on real forex and crypto events, each in a funny parody version too (13 modes with free play). Never in date order. |
 | **Newsroom** | Headlines with real outlet names, unconfirmed whispers that arrive *before* the move (insider chatter), and late reports published *after* the market already moved. |
+| **Story mode** | An 8-bit pixel RPG layer. Pick a generated animal (12 species, random names, traits and accessories) and start with **no money** on a park bench. Apply for jobs (rejections, ghosting, interviews with answer choices), work shifts, manage energy and rent, move up from a bench to a penthouse, then grow your first yen in the market through 14 story chapters with a talking cast. Everything is procedurally generated, so no run is the same. Stamps, coin bursts, confetti and shakes mark the big moments (all off with reduced motion). |
+| **Music** | Procedural 8-bit lofi music (no audio files) with a theme for each part of the game: meadow lofi for Story, trading floor, library hours for lessons, a back-alley tune for loans, a fanfare for victory and a slow one for the fall. Mute with the note button. |
 | **Loans** | Borrow play money from five made-up lenders, from an honest credit union to flat-rate and payday lenders and a loan shark. Daily, weekly and monthly payment schedules, penalties, defaults and collectors. A calculator shows the real yearly cost behind a small-sounding rate. |
 | **Academy** | 34 short lessons for complete beginners, each with a three question quiz: start with what trading is and how forex works, then going long and short, your first trade, pips, leverage, interest rates, risk and drawdown, scams and traps, charts, support and resistance, candlestick patterns, volatility, blockchain and wallets, the life stories of crypto coins, options, psychology, practice, and borrowing and loan sharks, moving to real money. 95 term glossary. Each lesson pays a ¥2,000 bonus. |
 | **Endings** | Run out of money and you get a story followed by end credits, not a game-over box: 11 different endings based on what really happened (a margin call, a loan shark, a lost fortune, burnout, or simply deciding to quit), with your own statistics. |
@@ -92,6 +94,8 @@ index.html        the whole UI (HTML, CSS and the UI script)
 engine.js         market, accounts, leverage, options, news, coach (no DOM)
 scenarios.js      historic replays, parody twins and the newsroom items
 academy.js        lessons, quizzes and glossary
+rpg.js            Story mode: pixel animal generator, job market and daily life, chapters (no DOM)
+music.js          procedural 8-bit lofi themes and player (Web Audio)
 tests/            engine tests
 tools/            local server, UI self-test, GIF capture
 docs/             README media

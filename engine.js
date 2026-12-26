@@ -208,14 +208,14 @@ let rnd = Math.random;
 
   // create() starts free play; create({ sc }) starts a historic replay from a scenario object (see scenarios.js)
   function create(opts) {
-    const sc = opts && opts.sc, stake = Math.max(0.1, Math.min(1, ((opts && opts.stake) || 300000) / 300000));
+    const sc = opts && opts.sc, broke = !!(opts && opts.broke), stake = Math.max(0.1, Math.min(1, ((opts && opts.stake) || 300000) / 300000));
     for (const k of Object.keys(INS)) if (INS[k].alt) delete INS[k];
     altSig = '';
     const s = {
       ver: 4, t: 0, v: { ...BASE }, c: Object.fromEntries([...COINS, ...STOCKS].map(c => [c.id, c.base])), hot: {}, hotm: {}, vm: {}, shocks: [], cal: [], news: [],
       nextNews: 60, nextCNews: 80, sc: null, alts: [], nextAlt: 0, stories: [], users: [], theme: null, themeEnd: 0, nextStory: 0, sid: 0, halts: {}, nextHalt: 0, stake,
       candles: Object.fromEntries(Object.keys(INS).map(id => [id, []])),
-      w: Object.fromEntries(WALLETS.map(([a]) => { const v = (sc ? START_SC : START)[a]; return [a, { bal: Math.round(v * stake), start: Math.round(v * stake) }]; })), fees: 0,
+      w: Object.fromEntries(WALLETS.map(([a]) => { const v = (sc ? START_SC : START)[a]; return [a, { bal: broke ? 0 : Math.round(v * stake), start: broke ? 0 : Math.round(v * stake) }]; })), fees: 0,
       peak: 0, rank: 0, loans: [], lh: [], lid: 0, credit: 0, pos: [], orders: [], hist: [], curve: [], id: 1, lessons: {},
       stats: { n: 0, wins: 0, gross: 0, loss: 0, best: 0, worst: 0, streak: 0, pairs: [] }, badges: [], busted: false, bust: false, won: false,
     };
@@ -547,7 +547,7 @@ let rnd = Math.random;
       }
       if (s.w[a].bal < 0) s.w[a].bal = 0;
     }
-    if (!s.pos.length && !s.bust && WALLETS.every(([a]) => s.w[a].bal < 3000)) { s.orders = []; s.bust = true; s.end = ending(s); ev.push({ k: 'bust', end: s.end }); }
+    if (!s.pos.length && !s.bust && !s.rpg && WALLETS.every(([a]) => s.w[a].bal < 3000)) { s.orders = []; s.bust = true; s.end = ending(s); ev.push({ k: 'bust', end: s.end }); }
   }
   // A live tick: once a second the open market moves a little, like an exchange feed. The random drift of the last full tick (2.5 game minutes = LIVE real seconds)
   // is paid out smoothly over those seconds, plus a little noise; orders, stops and margin calls are checked every time.
@@ -826,6 +826,7 @@ let rnd = Math.random;
     return got;
   }
   const freeCash = s => WALLETS.reduce((x, [a]) => x + account(s, a).free, 0);
+  const spend = (s, amt, first) => pull(s, amt, first), earn = (s, amt, a) => { a = a && s.w[a] ? a : 'fx'; s.w[a].bal += amt; return amt; };   // Story mode: pay for living costs, receive wages
   function offer(s, L) {
     if (s.sc) return { ok: false, max: 0, why: 'Loans are only in the open market, not in historic replays.' };
     const gross = netWorth(s), owed = debt(s), ls = s.loans || [];
@@ -1036,7 +1037,7 @@ let rnd = Math.random;
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    ending, ENDING_IDS, GOALS, targetOf, baseOf, chase, victory, Loans, LENDERS, PER, MINLOAN, offer, borrow, repay, payoffCost, debt, grossWorth, freeCash, create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    ending, ENDING_IDS, GOALS, targetOf, baseOf, chase, victory, Loans, LENDERS, PER, MINLOAN, offer, borrow, repay, payoffCost, debt, grossWorth, freeCash, spend, earn, create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };
