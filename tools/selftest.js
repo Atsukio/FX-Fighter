@@ -83,6 +83,11 @@
       done(); nx(); done(); ok(/page 3 of 4/.test($('#dlg-b').textContent) && /lived to \d+/.test($('#etx').textContent) && /Roll credits/.test($('#dlg-b').textContent), 'story page 3 ends with a life line and the credits button'); nx();
       ok(/page 4 of 4/.test($('#dlg-b').textContent) && $$('#dlg-b .cr').length >= 8 && /Starring: You/.test($('#dlg-b').textContent) && !!$('#dlg-b [data-d=restart]'), 'end credits roll the statistics and offer choices'); $('#dlg').close(); }
     P.handle([{ k: 'bust', end: P.E.ending(P.S) }]); click($('#dlg-b [data-d=endskip]')); ok(/page 4 of 4/.test($('#dlg-b').textContent), 'skip story jumps to the credits'); $('#dlg').close(); P.M.speed = P.M.speed || 1;
+    // reaching 20 million: a typed story, then the choice to chase 100 million
+    { const nx = () => click($('#dlg-b [data-d=endnext]')), done = () => { if (!P.U.endDone) nx(); };
+      P.S.won = true; P.handle([{ k: 'win', stage: 0 }]); ok($('#dlg').open && /Victory/.test($('#dlg-b').textContent) && /page 1 of 3/.test($('#dlg-b').textContent), 'victory story opens');
+      done(); nx(); done(); nx(); done(); ok(/page 3 of 3/.test($('#dlg-b').textContent) && /moonwolf_88|hundred/.test($('#dlg-b').textContent) === true && !!$('#dlg-b [data-d=chase]') && !!$('#dlg-b [data-d=retire]'), 'the story ends with a choice');
+      click($('#dlg-b [data-d=chase]')); ok(P.S.stage === 1 && !P.S.won && /100,000,000/.test($('.nw small').textContent), 'chasing sets the 100 million goal'); P.S.stage = 0; P.update(); ok(/20,000,000/.test($('.nw small').textContent), 'goal label follows the stage'); }
     // transfer
     click($('#acct summary')); $('#tfa').value = '10000'; click($('#tfg')); ok(!$('#tfe').textContent, 'transfer ok ' + $('#tfe').textContent);
     // options

@@ -341,3 +341,16 @@ console.log('live ticks ok');
   const b = E.create(); for (const a of ['fx', 'cx', 'st', 'op']) b.w[a].bal = 100; E.step(b); assert(b.bust && b.end && b.end.beats.length === 3, 'a real knock-out stores its ending');
   console.log('endings tests ok');
 }
+
+// the chase: 20 million, then a story and a new goal of 100 million
+{
+  const w = E.create(); assert(E.targetOf(w) === 2e7 && E.baseOf(w) === 300000 && !w.stage, 'stage 0 target is 20 million');
+  for (const a of ['fx', 'cx', 'st', 'op']) w.w[a].bal = 0; w.w.fx.bal = 2.1e7; w.pos = []; w.bust = false;
+  let ev = []; for (let i = 0; i < 700 && !w.won; i++) ev = ev.concat(E.step(w)); const win = ev.find(e => e.k === 'win'); assert(w.won && win && win.stage === 0 && w.badges.includes('goal'), 'reaching 20 million wins stage 0');
+  const v0 = E.victory(w, 0); assert(v0.win && v0.stage === 0 && v0.beats.length === 3 && /moonwolf_88/.test(v0.beats[1]) && /100,000,000/.test(v0.beats[1] + v0.beats[2]) && !/undefined|NaN/.test(JSON.stringify(v0)), 'the story names the new goal');
+  assert(E.chase(w).target === 1e8 && w.stage === 1 && !w.won && E.baseOf(w) === 2e7 && E.targetOf(w) === 1e8, 'chase raises the target and restarts the quest bar');
+  for (let i = 0; i < 20; i++) E.step(w); assert(!w.won, 'twenty million no longer wins');
+  w.w.fx.bal = 1.1e8; ev = []; for (let i = 0; i < 700 && !w.won; i++) ev = ev.concat(E.step(w)); assert(w.won && ev.some(e => e.k === 'win' && e.stage === 1) && w.badges.includes('goal2'), 'reaching 100 million is the last victory');
+  const v1 = E.victory(w, 1); assert(v1.beats.length === 3 && /lived to \d+/.test(v1.beats[2]) && /moonwolf_88/.test(v1.beats[1]), 'final victory story'); assert(E.chase(w).error, 'no goal beyond 100 million');
+  console.log('chase tests ok');
+}

@@ -576,7 +576,7 @@ function handle(ev) {
         '<p>' + (l.bal > 0.5 ? 'You still owe <b>' + mon(l.bal) + '</b>, and they will keep taking free cash' + (l.kind === 'bank' ? '' : ' while interest keeps adding to the debt') + '. ' : 'That cleared the debt. ') + 'Your credit record is damaged, so banks will refuse you from now on.</p><p class="sm mute">Real defaults also mean court letters, lost assets and years of damaged credit. In this game it is just a lesson: check the Loans tab and the Academy for how to avoid it.</p><div class="dbtns"><button class="btn" data-d="close">OK</button><button class="btn alt" data-d="learn">Open the Academy</button></div>'); }
     else if (e.k === 'day') toast('Day over. Today: ' + sgn(e.profit, 0), e.profit >= 0 ? 'good' : '');
     else if (e.k === 'scEnd') { setSpeed(0, true); replayEnd(); }
-    else if (e.k === 'win') { setSpeed(0, true); modal('<h2 class="disp">Goal reached: ¥20,000,000</h2><p>You turned ¥300,000 into ¥20,000,000. That took skill, patience and a little luck. Real markets are rarely this kind, which is exactly why we practise with play money.</p><p class="sm mute">Keep playing, try a historic replay, or start a fresh run from the Profile tab.</p><div class="dbtns"><button class="btn" data-d="keep">Keep playing</button><button class="btn alt" data-d="replays">Try a historic replay</button></div>'); }
+    else if (e.k === 'win') { setSpeed(0, true); endStory(E.victory(S, e.stage || 0)); }
     else if (e.k === 'bust') { setSpeed(0, true); endStory(e.end || S.end || E.ending(S)); }
   }
 }
@@ -590,28 +590,32 @@ function endType(full, label) {
   U.endT = setInterval(() => { if (!el.isConnected || !dlg.open) return clearInterval(U.endT); i += U.endSpeed > 1 ? 4 : 1; if (i >= full.length) return U.endFin(); el.textContent = full.slice(0, i); }, 35);
 }
 function endStory(en, page) {
-  page = page || 0; M.ends = M.ends || []; if (!M.ends.includes(en.id)) { M.ends.push(en.id); save(); }
+  page = page || 0; M.ends = M.ends || []; if (!en.win && !M.ends.includes(en.id)) { M.ends.push(en.id); save(); }
   if (page === 0 || !U.endSpeed) U.endSpeed = page === 0 ? 1 : U.endSpeed;
   clearInterval(U.endT);
-  const st = en.stats, credits = page === 3, heads = ['The fall', 'What really happened', 'The end'];
+  const st = en.stats, win0 = en.win && en.stage === 0, credits = page === 3 && !win0, heads = en.win ? ['The summit', 'A measly amount', win0 ? 'The new target' : 'The end'] : ['The fall', 'What really happened', 'The end'];
   const role = (r, v) => '<div class="cr"><span>' + r + '</span><b>' + v + '</b></div>', big = t => '<div class="crh">' + t + '</div>';
   const roll = '<div class="crd" id="crd"><div class="cri"><div class="crs">FX FIGHTER presents</div>' + big(en.name) + '<div class="crs">Starring: You, a trader</div>' +
     role('Career', st.days + (st.days === 1 ? ' day' : ' days')) + role('Trades placed', st.n) + role('Winners', st.wr + '%') + role('Best trade', st.best ? '+' + mon(st.best) + (st.bestId ? ' (' + st.bestId + ')' : '') : 'none') + role('Worst trade', st.worst ? mon(st.worst) + (st.worstId ? ' (' + st.worstId + ')' : '') : 'none') +
     role('Peak net worth', mon(st.peak)) + role('Highest rank', st.rank) + role('Margin calls', st.mc) + role('Paid to the exchange in fees', mon(st.fees)) + (st.loansN ? role('Loans taken', st.loansN) + role('Paid to lenders', mon(st.loanPaid)) + role('Of which interest', mon(st.loanInt)) : '') + (st.owed ? role('Still owed', mon(st.owed)) : '') + role('Lessons passed', st.lessons) + role('Badges earned', st.badges) +
     '<div class="crs">No real money was harmed in the making of this game.</div><div class="crs">Past results do not predict future prices.</div><div class="crh">Thanks for playing</div></div></div>';
   const spd = '<button class="btn alt" data-d="endspeed" aria-pressed="' + (U.endSpeed > 1) + '">Speed up ▶▶</button>';
-  const label = page === 2 ? 'Roll credits' : 'Continue';
-  modal('<p class="sm mute" style="margin:0">Ending ' + M.ends.length + ' of ' + E.ENDING_IDS.length + ' found · page ' + (page + 1) + ' of 4</p><h2 class="disp" style="margin:4px 0">' + en.name + '</h2><p class="sm mute" style="margin:0 0 8px"><b>' + (credits ? 'End credits' : heads[page]) + '</b></p>' +
+  const label = page === 2 ? (win0 ? 'Decide' : 'Roll credits') : 'Continue', btns = win0 && page === 2
+    ? '<div class="dbtns"><button class="btn" data-d="chase">Chase ¥100,000,000</button><button class="btn alt" data-d="retire">Retire a legend</button><button class="btn alt" data-d="replays">Try a historic replay</button></div>'
+    : '<div class="dbtns"><button class="btn" data-d="endnext">Show all</button>' + spd + '<button class="btn alt" data-d="endskip">Skip story</button></div>';
+  modal('<p class="sm mute" style="margin:0">' + (en.win ? 'Victory' : 'Ending ' + M.ends.length + ' of ' + E.ENDING_IDS.length + ' found') + ' · page ' + (page + 1) + ' of ' + (win0 ? 3 : 4) + '</p><h2 class="disp" style="margin:4px 0">' + en.name + '</h2><p class="sm mute" style="margin:0 0 8px"><b>' + (credits ? 'End credits' : heads[page]) + '</b></p>' +
     (credits ? roll + '<div class="dbtns" style="margin:0 0 8px">' + spd + '<button class="btn alt" data-d="endskip">Skip credits</button></div><p class="sm mute">It is only a simulator: the wallets cost nothing. Check the Insights tab for what went wrong. What next?</p><ul class="sm"><li><b>Start again</b>: a fresh ¥300,000 and a new world.</li><li><b>Comeback</b>: a smaller ¥100,000 stake for the same ¥20,000,000 goal. You keep your lessons and badges.</li><li><b>Look around</b>: each new Academy lesson pays ¥2,000.</li></ul><div class="dbtns"><button class="btn" data-d="restart">Start again</button><button class="btn alt" data-d="comeback">Comeback with ¥100,000</button><button class="btn alt" data-d="close">Look around first</button></div>'
-      : '<p id="etx" class="etx" data-d="endnext" aria-label="' + en.beats[page].replace(/"/g, '&quot;') + '" title="Click to show all, then continue"></p><div class="dbtns"><button class="btn" data-d="endnext">Show all</button>' + spd + '<button class="btn alt" data-d="endskip">Skip story</button></div>'), () => clearInterval(U.endT));
+      : '<p id="etx" class="etx" data-d="endnext" aria-label="' + en.beats[page].replace(/"/g, '&quot;') + '" title="Click to show all, then continue"></p>' + btns), () => clearInterval(U.endT));
   U.endp = { en, page };
   if (!credits) endType(en.beats[page], label);
   else { const c = $('#crd'); if (c && !endReduced()) { let y = 0, go = true; const stop = () => { go = false; }; c.addEventListener('wheel', stop, { passive: true }); c.addEventListener('touchstart', stop, { passive: true }); c.addEventListener('pointerdown', stop); U.crd = c;
     const tick = () => { if (!go || !dlg.open || !c.isConnected) return; y += U.endSpeed > 1 ? 3 : 0.6; c.scrollTop = y; if (c.scrollTop < y - 1) return; requestAnimationFrame(tick); }; setTimeout(() => requestAnimationFrame(tick), 600); } }
 }
 function dlgAct(a) {
-  if (a === 'endnext') { if (!U.endDone) { U.endFin(); return; } endStory(U.endp.en, U.endp.page + 1); return; }
-  if (a === 'endskip') { if (U.endp.page < 3) endStory(U.endp.en, 3); else { const c = $('#crd'); if (c) c.scrollTop = c.scrollHeight; } return; }
+  if (a === 'endnext') { if (!U.endDone) { U.endFin(); return; } if (U.endp.en.win && U.endp.en.stage === 0 && U.endp.page >= 2) return; endStory(U.endp.en, U.endp.page + 1); return; }
+  if (a === 'chase') { const r = E.chase(S); dlg.close(); if (!r.error) { save(); update(); setSpeed(dflt()); toast('New goal: ' + mon(r.target) + '. Good luck.', 'gold', 6000); } return; }
+  if (a === 'retire') { dlg.close(); toast('You retire a legend. Start a fresh run any time from the Profile tab.', 'gold', 7000); return; }
+  if (a === 'endskip') { const last = U.endp.en.win && U.endp.en.stage === 0 ? 2 : 3; if (U.endp.page < last) endStory(U.endp.en, last); else { const c = $('#crd'); if (c) c.scrollTop = c.scrollHeight; } return; }
   if (a === 'endspeed') { U.endSpeed = U.endSpeed > 1 ? 1 : 3; for (const b of $$('#dlg-b [data-d=endspeed]')) b.setAttribute('aria-pressed', U.endSpeed > 1); return; }
   if (a === 'close') dlg.close();
   else if (a === 'restart') { dlg.close(); newGame(M.mode === 'sc' && S.sc ? { sc: SC.byId[S.sc.id] } : null); }
@@ -1110,7 +1114,7 @@ $('#tools').addEventListener('click', e => { const b = e.target.closest('button'
 new ResizeObserver(() => drawChart()).observe(cv);
 
 // ---------- live updates ----------
-function questBar(w) { const p = Math.max(0, Math.min(1, Math.log(Math.max(w, 1) / 300000) / Math.log(E.GOAL / 300000))); $('#qb').style.width = (p * 100).toFixed(1) + '%'; $('#quest').title = nf(w / E.GOAL * 100, 1) + '% of the way to ' + mon(E.GOAL) + ' (the bar uses a log scale)'; }
+function questBar(w) { const T = E.targetOf(S), B = E.baseOf(S), p = Math.max(0, Math.min(1, Math.log(Math.max(w, 1) / B) / Math.log(T / B))); $('#qb').style.width = (p * 100).toFixed(1) + '%'; $('#quest').title = nf(w / T * 100, 1) + '% of the way to ' + mon(T) + ' (the bar uses a log scale)'; $('.nw small').textContent = 'Net worth · goal ' + mon(T); }
 function sessionBar(c) { const h = c.hour, open = { Sydney: h >= 21 || h < 6, Tokyo: h < 9, London: h >= 8 && h < 17, 'New York': h >= 13 && h < 22 }; for (const el of $$('#sess span')) el.classList.toggle('on', !!open[el.dataset.s]); }
 function update() {
   const w = E.netWorth(S), rk = E.rank(S), nxt = E.RANKS[S.rank + 1], c = E.clock(S);

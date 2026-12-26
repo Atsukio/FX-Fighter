@@ -30,7 +30,8 @@
   const TPC = 6, DAY = TPC * 96, HOUR = DAY / 24, WARM = DAY * 8 + DAY / 3, KEEP = 800, DAYOFF = Math.floor(WARM / DAY) - 1;
   const START = { fx: 170000, cx: 50000, op: 40000, st: 40000 };     // 300,000 yen of capital in total
   const START_SC = { fx: 200000, cx: 60000, op: 40000, st: 0 };    // historic replays have no stocks, so they start as before
-  const GOAL = 20000000;                                   // the quest: turn it into 20 million yen
+  const GOALS = [20000000, 100000000];                     // stage 0: 20 million; after that, the chase for 100 million
+  const GOAL = GOALS[0];                                   // the quest: turn it into 20 million yen
   const WALLETS = [['fx', 'Forex'], ['cx', 'Crypto'], ['st', 'Stocks'], ['op', 'Options']];
   const WNAME = { fx: 'forex', cx: 'crypto', st: 'stocks', op: 'options' };
   // Exchange fees, a percentage of each trade's value, like popular exchanges charge: forex margin 0.02% and crypto margin 0.05% of the
@@ -41,7 +42,7 @@
   const RANKS = [
     { name: 'Rookie', at: 0, lev: 500 }, { name: 'Sparring partner', at: 600000, lev: 500 },
     { name: 'Challenger', at: 1500000, lev: 500 }, { name: 'Contender', at: 4000000, lev: 500 },
-    { name: 'Champion', at: 10000000, lev: 500 }, { name: 'Legend', at: 20000000, lev: 500 },
+    { name: 'Champion', at: 10000000, lev: 500 }, { name: 'Legend', at: 20000000, lev: 500 }, { name: 'Mythic', at: 100000000, lev: 500 },
   ];
   const NEWS = {
     USD: [['American shoppers buy everything twice', 'US factories run out of things left to fix', 'Record harvest of American tech profits'],
@@ -94,7 +95,7 @@
     ['option', 'Strike price', 'Close a profitable option'], ['expire', 'Tick tock', 'Let an option expire in the money'],
     ['scholar', 'Teacher\'s pet', 'Pass 5 Academy lessons'], ['history', 'Time traveller', 'Finish a historic replay in profit'],
     ['double', 'Double up', 'Double your starting 300,000 yen'], ['margin', 'Knocked down', 'Get a margin call and keep playing'],
-    ['million', 'Seven figures', 'Reach 1,000,000 yen'], ['debtfree', 'Debt free', 'Pay a loan back in full'], ['sharkfree', 'Shark escape', 'Pay a loan shark back in full'], ['goal', 'FX Fighter', 'Reach the 20,000,000 yen goal'],
+    ['million', 'Seven figures', 'Reach 1,000,000 yen'], ['debtfree', 'Debt free', 'Pay a loan back in full'], ['sharkfree', 'Shark escape', 'Pay a loan shark back in full'], ['goal2', 'Hundred million', 'Reach 100,000,000 yen'], ['goal', 'FX Fighter', 'Reach the 20,000,000 yen goal'],
   ];
 
   const SESS = (r => r.map(x => x / (r.reduce((a, b) => a + b) / 24)))(Array.from({ length: 24 }, (_, h) => h < 7 ? 0.75 : h < 12 ? 1.1 : h < 16 ? 1.4 : h < 21 ? 1.0 : 0.65));
@@ -729,7 +730,7 @@ let rnd = Math.random;
     while (s.rank < RANKS.length - 1 && w >= RANKS[s.rank + 1].at) { s.rank++; ev.push({ k: 'rank', r: rank(s) }); }
     if (w >= 2 * (START.fx + START.cx + START.op + START.st)) award(s, 'double', ev);
     if (w >= 1e6) award(s, 'million', ev);
-    if (w >= GOAL && !s.won) { s.won = true; award(s, 'goal', ev); ev.push({ k: 'win' }); }
+    if (w >= targetOf(s) && !s.won) { const st = s.stage || 0; s.won = true; award(s, st ? 'goal2' : 'goal', ev); ev.push({ k: 'win', stage: st }); }
     s.peak = Math.max(s.peak, w);
   }
 
@@ -1013,11 +1014,29 @@ let rnd = Math.random;
     if (n < 6) return sh(ENDINGS[9][1], cause, 'You tried it, watched a few candles, placed ' + n + ' trade' + (n === 1 ? '' : 's') + ' and decided it was not for you. That is a perfectly good result: the only losing move would have been to chase it.', 'You went back to gardening, grew very good tomatoes and never once checked the yen. ' + life + ' ' + fact, 'early');
     return sh(ENDINGS[10][1], cause, 'No drama, no villain. You simply ran out of money after ' + n + ' trades over ' + dd + ', and you decided that was enough. Plenty of traders leave quietly, and most of them are happier for it. You ended up near ' + quiet[1] + '.', quiet[0] + ' ' + life + ' ' + fact, 'quiet');
   }
+
+  // ---------- the chase: after 20 million comes 100 million ----------
+  const targetOf = s => GOALS[Math.min(s.stage || 0, GOALS.length - 1)], baseOf = s => ((s.stage || 0) ? GOALS[Math.min(s.stage, GOALS.length) - 1] : 300000);
+  function chase(s) { if (!s.won || (s.stage || 0) >= GOALS.length - 1) return { error: 'There is no higher goal.' }; s.stage = (s.stage || 0) + 1; s.won = false; return { target: targetOf(s) }; }
+  // The victory story: three beats built from the real run. Stage 0 ends with the choice to chase 100 million; stage 1 is the last victory.
+  function victory(s, stage) {
+    const en = ending(s), st = en.stats, w = Math.round(netWorth(s)), plural = (x, one, many) => x + ' ' + (x === 1 ? one : many);
+    const run = st.n + ' trades over ' + plural(st.days, 'day', 'days'), bestT = st.best ? ' Your best trade, ' + (st.bestId || 'one of them') + ', made ' + usd(st.best) + '.' : '';
+    const borrowed = st.loansN ? ' You borrowed ' + plural(st.loansN, 'time', 'times') + ' along the way and paid ' + usd(st.loanInt) + ' in interest.' : '', scars = st.mc ? ' You survived ' + plural(st.mc, 'margin call', 'margin calls') + '.' : '';
+    if (!stage) return { id: 'win0', name: 'The summit', win: true, stage: 0, stats: st, beats: [
+      'The screen reads ' + usd(w) + '. You started with ¥300,000, and after ' + run + ' you are standing on the number the whole game was pointing at. ' + st.wr + '% of your trades won.' + scars + borrowed + bestT + ' Your rank now says Legend.',
+      'Then your phone buzzes. A stranger on a trading forum, moonwolf_88, has seen your result: "Twenty million? Cute. Come back when it\'s a hundred." You laugh and tell yourself it does not matter. But the number no longer feels like a mountain. It feels like a flat stretch of road, and the pass ahead is ¥100,000,000.',
+      'A hundred million is five times higher. At that size a bad day of 5% costs ' + usd(5e6) + ', and the markets neither know nor care how far you have come. Real traders who chase one more round tend to hand it back, and in real life most traders lose money. Here it costs nothing. Do you go for ¥100,000,000, or hang up your boots a legend?'] };
+    return { id: 'win1', name: 'The hundred-million legend', win: true, stage: 1, stats: st, beats: [
+      usd(w) + '. The screen shows it and you read it twice, because you do not quite believe it. ' + run + ' ago this was ¥300,000.' + scars + borrowed + bestT,
+      'moonwolf_88 has gone quiet, and then posts: "ok. respect." You do not reply. You are thinking about the first ¥300,000, about the ' + plural(st.lessons, 'lesson', 'lessons') + ' you passed, and about every stop loss that saved you from yourself.',
+      'You close the laptop. Somewhere a market is still moving, as markets always do, but you are no longer the person who needs to watch it. ' + 'You lived to ' + (68 + ((s.t || 0) % 27)) + ', and people still ask how you did it. You always say the same thing: small risks, a plan, and quitting while it is fun.'] };
+  }
   const ENDING_IDS = ENDINGS.map(e => e[0]);
 
   const api = {
     INS, WALLETS, RANKS, BADGES, PLACE, START, GOAL, LEVS, TPC, DAY, HOUR, WARM, SESS, CLEV, LESSON_BONUS,
-    ending, ENDING_IDS, Loans, LENDERS, PER, MINLOAN, offer, borrow, repay, payoffCost, debt, grossWorth, freeCash, create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
+    ending, ENDING_IDS, GOALS, targetOf, baseOf, chase, victory, Loans, LENDERS, PER, MINLOAN, offer, borrow, repay, payoffCost, debt, grossWorth, freeCash, create, step, micro, LIVE, restore, halted, FEE, notional, THEMES, CATS, theme, pairOf, nameOf, quote, mid, qv, multOf, account, netWorth, maxUnits, marginFor, leverage, levOf, levels, rank, clock, timeAt, when, goalAt, allowed,
     open, place, close, setStops, buyOption, transfer, lesson, report, pnl, exitPx, optQuote, optMid, intrinsic, expiries, strikes, bs, insights,
     seed: f => { rnd = f; },
   };
